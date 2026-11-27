@@ -63,6 +63,15 @@ public abstract class LivingEntityMixin {
         return !Unshaken.protects(self, source);
     }
 
+    /** Unshaken, client side: burn ticks still make the hurt sound, but don't tilt the camera. */
+    @Inject(method = "handleDamageEvent", at = @At("TAIL"))
+    private void oad2$unshakenCamera(DamageSource source, CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (Unshaken.protects(self, source)) {
+            self.hurtTime = 0;
+        }
+    }
+
     /** Economy: research chance for mobs a player kills to drop their loot again. */
     @Inject(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V", at = @At("TAIL"))
     private void oad2$bonusMobLoot(ServerLevel level, DamageSource source, boolean playerKilled, CallbackInfo ci) {
