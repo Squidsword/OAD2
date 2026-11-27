@@ -1,6 +1,7 @@
 package squidsword.oad2;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -8,7 +9,10 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -16,6 +20,7 @@ import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.research.ResearchCommands;
 import squidsword.oad2.research.ResearchMining;
+import squidsword.oad2.veins.OreVeins;
 import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2CreativeTabs;
 import squidsword.oad2.platform.NeoForgePlatformHelper;
@@ -46,6 +51,13 @@ public class Oad2NeoForge {
                 ResearchMining.onBlockBroken((Level) event.getLevel(), event.getPlayer(), event.getPos(), event.getState());
             }
         });
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> OreVeins.tick(event.getServer()));
+        NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, event -> {
+            if (event.getLevel() instanceof ServerLevel level) {
+                OreVeins.onChunkLoad(level, event.getChunk());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> OreVeins.revertAll(event.getServer()));
         Oad2Common.init();
     }
 }

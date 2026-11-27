@@ -2,7 +2,10 @@ package squidsword.oad2;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,6 +13,7 @@ import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.research.ResearchCommands;
 import squidsword.oad2.research.ResearchMining;
+import squidsword.oad2.veins.OreVeins;
 import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2CreativeTabs;
 import squidsword.oad2.registry.Oad2Items;
@@ -27,6 +31,9 @@ public class Oad2Fabric implements ModInitializer {
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> Oad2Bonuses.onEquipmentChange(entity, slot, current));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> ResearchCommands.register(dispatcher));
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> ResearchMining.onBlockBroken(level, player, pos, state));
+        ServerTickEvents.END_SERVER_TICK.register(OreVeins::tick);
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> OreVeins.onChunkLoad(level, chunk));
+        ServerLifecycleEvents.SERVER_STOPPING.register(OreVeins::revertAll);
         Oad2Common.init();
     }
 }

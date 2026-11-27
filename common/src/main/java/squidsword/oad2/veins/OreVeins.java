@@ -1,10 +1,334 @@
 package squidsword.oad2.veins;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.platform.Services;
+import squidsword.oad2.registry.Oad2Blocks;
+import squidsword.oad2.research.Oad2OreBlock;
+import squidsword.oad2.research.ResearchData;
+import squidsword.oad2.research.ResearchDiscovery;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Queue;
+
+/**
+ * Invisible copies of diamond veins that show as OAD2 ore only while exposed and near a player.
+ *
+ * <p>Veins are never stored. Each chunk's veins are a pure function of the world seed and chunk position, so old chunks work with no
+ * retrogen. A vein block is ore only while it touches air or fluid and a player is within {@link #SHOW_RADIUS}. Once nobody is within
+ * {@link #HIDE_RADIUS}, it reverts to stone or deepslate. Mining it while shown is the only way to keep it.
+ */
 public final class OreVeins {
 
+    public static final int SHOW_RADIUS = 32;
+    public static final int HIDE_RADIUS = 48;
+    public static final int RESEARCH_RADIUS = 64;
+    private static final int TICK_INTERVAL = 20;
+    private static final int MAX_VEIN_BLOCKS = 8;
+    private static final long SALT = 0x0AD2_5EED_CAFEL;
+
+    /** One placement type of vanilla diamond: veins per chunk, and whether height is trapezoid (true) or uniform from -64 to -4. */
+    private record Placement(double perChunk, boolean trapezoid) {
+    }
+
+    private static final List<Placement> DIAMOND_PLACEMENTS = List.of(
+            new Placement(7, true), new Placement(4, true), new Placement(2, false), new Placement(1 / 9.0, true));
+
+    public record Vein(long id, BlockPos origin, double u, long shapeSeed) {
+    }
+
+    private record Shown(Oad2Tier tier, BlockPos origin, Map<BlockPos, BlockState> blocks, List<BlockPos> shape) {
+    }
+
+    private static final Map<Long, List<Vein>> CACHE = new LinkedHashMap<>(256, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Long, List<Vein>> eldest) {
+            return size() > 4096;
+        }
+    };
+    private static final Map<Long, Shown> SHOWN = new HashMap<>();
+    private static final Queue<LevelChunk> TO_HEAL = new ArrayDeque<>();
+    private static int ticks;
+
+    public static void tick(MinecraftServer server) {
+        ServerLevel level = server.getLevel(Level.OVERWORLD);
+        if (level == null) {
+            return;
+        }
+        while (!TO_HEAL.isEmpty()) {
+            heal(level, TO_HEAL.poll());
+        }
+        if (++ticks % TICK_INTERVAL != 0) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator()) {
+                showNear(level, player);
+            }
+        }
+        updateShown(level);
+    }
+
+    public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
+        if (level.dimension() == Level.OVERWORLD) {
+            TO_HEAL.add(chunk);
+        }
+    }
+
+    /** Puts every shown ore back to stone or deepslate, so nothing is left behind when the server stops. */
+    public static void revertAll(MinecraftServer server) {
+        ServerLevel level = server.getLevel(Level.OVERWORLD);
+        if (level != null) {
+            SHOWN.values().forEach(shown -> revert(level, shown));
+        }
+        SHOWN.clear();
+        CACHE.clear();
+    }
+
+    // Showing and hiding
+
+    private static void showNear(ServerLevel level, ServerPlayer player) {
+        BlockPos center = player.blockPosition();
+        int chunkRadius = (SHOW_RADIUS + MAX_VEIN_BLOCKS) / 16 + 1;
+        int chunkX = center.getX() >> 4;
+        int chunkZ = center.getZ() >> 4;
+        double reach = (SHOW_RADIUS + MAX_VEIN_BLOCKS) * (SHOW_RADIUS + MAX_VEIN_BLOCKS);
+        for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
+            for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+                if (!level.hasChunk(chunkX + dx, chunkZ + dz)) {
+                    continue;
+                }
+                for (Vein vein : veins(level, chunkX + dx, chunkZ + dz)) {
+                    if (!SHOWN.containsKey(vein.id()) && vein.origin().distSqr(center) <= reach) {
+                        resolve(level, vein).ifPresent(shown -> SHOWN.put(vein.id(), shown));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Decides what a vein becomes, using the best research among players near it. Empty means it stays stone. */
+    private static Optional<Shown> resolve(ServerLevel level, Vein vein) {
+        Optional<Oad2Tier> lane = OreLanes.lane(vein.u());
+        if (lane.isEmpty()) {
+            return Optional.empty();
+        }
+        Oad2Tier tier = lane.get();
+        int maxSize = 0;
+        for (ServerPlayer player : level.players()) {
+            if (player.blockPosition().distSqr(vein.origin()) > RESEARCH_RADIUS * RESEARCH_RADIUS) {
+                continue;
+            }
+            ResearchData research = Services.PLATFORM.getResearch(player);
+            if (OreLanes.covers(research, tier, vein.u())) {
+                maxSize = Math.max(maxSize, ResearchDiscovery.maxVeinSize(research.mined(tier)));
+            }
+        }
+        if (maxSize == 0) {
+            return Optional.empty();
+        }
+        RandomSource random = new XoroshiroRandomSource(vein.shapeSeed());
+        List<BlockPos> fullShape = shape(vein.origin(), random);
+        double sizeRoll = random.nextDouble();
+        int size = ResearchDiscovery.MIN_VEIN_SIZE + (int) (sizeRoll * (maxSize - ResearchDiscovery.MIN_VEIN_SIZE + 1));
+        return Optional.of(new Shown(tier, vein.origin(), new HashMap<>(), fullShape.subList(0, Math.min(size, fullShape.size()))));
+    }
+
+    private static void updateShown(ServerLevel level) {
+        Iterator<Shown> iterator = SHOWN.values().iterator();
+        while (iterator.hasNext()) {
+            Shown shown = iterator.next();
+            if (!anyPlayerWithin(level, shown.origin(), HIDE_RADIUS)) {
+                revert(level, shown);
+                iterator.remove();
+                continue;
+            }
+            if (!anyPlayerWithin(level, shown.origin(), SHOW_RADIUS)) {
+                continue;
+            }
+            boolean revealed = false;
+            for (BlockPos pos : shown.shape()) {
+                if (shown.blocks().containsKey(pos) || !level.isLoaded(pos)) {
+                    continue;
+                }
+                BlockState base = level.getBlockState(pos);
+                if (isBase(base) && isExposed(level, pos)) {
+                    level.setBlock(pos, oreFor(shown.tier(), base), Block.UPDATE_CLIENTS);
+                    shown.blocks().put(pos, base);
+                    revealed = true;
+                }
+            }
+            if (revealed) {
+                celebrate(level, shown);
+            }
+        }
+    }
+
+    private static void revert(ServerLevel level, Shown shown) {
+        shown.blocks().forEach((pos, base) -> {
+            if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof Oad2OreBlock) {
+                level.setBlock(pos, base, Block.UPDATE_CLIENTS);
+            }
+        });
+    }
+
+    /**
+     * Reverts ores left over from a crash or a chunk saved while they were showing. Only reads loaded blocks: reading an unloaded one
+     * would load its chunk, which queues another heal, and so on forever.
+     */
+    private static void heal(ServerLevel level, LevelChunk chunk) {
+        for (Vein vein : veins(level, chunk.getPos().x(), chunk.getPos().z())) {
+            if (SHOWN.containsKey(vein.id())) {
+                continue;
+            }
+            for (BlockPos pos : shape(vein.origin(), new XoroshiroRandomSource(vein.shapeSeed()))) {
+                if (!level.isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof Oad2OreBlock && !Services.PLATFORM.isPlayerPlaced(level, pos)) {
+                    level.setBlock(pos, isDeepslateOre(state) ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
+    private static void celebrate(ServerLevel level, Shown shown) {
+        BlockPos pos = shown.blocks().keySet().iterator().next();
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.4F);
+        for (BlockPos block : shown.blocks().keySet()) {
+            level.sendParticles(ParticleTypes.END_ROD, block.getX() + 0.5, block.getY() + 0.5, block.getZ() + 0.5, 3, 0.4, 0.4, 0.4, 0.01);
+        }
+    }
+
+    // Vein layout
+
+    /** The invisible veins in a chunk, copying vanilla diamond's placements at {@link OreLanes#DENSITY} times the density. */
+    public static List<Vein> veins(ServerLevel level, int chunkX, int chunkZ) {
+        long key = (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
+        return CACHE.computeIfAbsent(key, ignored -> {
+            RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ SALT, key);
+            List<Vein> veins = new ArrayList<>();
+            int bottom = level.getMinY();
+            for (Placement placement : DIAMOND_PLACEMENTS) {
+                double expected = placement.perChunk() * OreLanes.DENSITY;
+                int count = (int) expected + (random.nextDouble() < expected - (int) expected ? 1 : 0);
+                for (int i = 0; i < count; i++) {
+                    int x = (chunkX << 4) + random.nextInt(16);
+                    int z = (chunkZ << 4) + random.nextInt(16);
+                    int y = placement.trapezoid()
+                            ? bottom - 80 + random.nextIntBetweenInclusive(0, 80) + random.nextIntBetweenInclusive(0, 80)
+                            : random.nextIntBetweenInclusive(-64, -4);
+                    double u = random.nextDouble();
+                    long shapeSeed = random.nextLong();
+                    if (y >= bottom) {
+                        veins.add(new Vein(shapeSeed ^ key, new BlockPos(x, y, z), u, shapeSeed));
+                    }
+                }
+            }
+            return veins;
+        });
+    }
+
+    /** A vein's blocks, grown one neighbor at a time from its origin. Bigger veins always contain the smaller ones. */
+    private static List<BlockPos> shape(BlockPos origin, RandomSource random) {
+        List<BlockPos> blocks = new ArrayList<>(List.of(origin));
+        while (blocks.size() < MAX_VEIN_BLOCKS) {
+            BlockPos next = blocks.get(random.nextInt(blocks.size())).relative(Direction.getRandom(random));
+            if (!blocks.contains(next)) {
+                blocks.add(next);
+            }
+        }
+        return blocks;
+    }
+
+    // Helpers
+
+    private static boolean isBase(BlockState state) {
+        return state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE);
+    }
+
+    private static boolean isExposed(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos next = pos.relative(direction);
+            if (!level.isLoaded(next)) {
+                continue;
+            }
+            BlockState neighbor = level.getBlockState(next);
+            if (neighbor.isAir() || !neighbor.getFluidState().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static BlockState oreFor(Oad2Tier tier, BlockState base) {
+        return (base.is(Blocks.DEEPSLATE) ? Oad2Blocks.DEEPSLATE_ORES : Oad2Blocks.ORES).get(tier).defaultBlockState();
+    }
+
+    private static boolean isDeepslateOre(BlockState state) {
+        return Oad2Blocks.DEEPSLATE_ORES.containsValue(state.getBlock());
+    }
+
+    private static boolean anyPlayerWithin(ServerLevel level, BlockPos pos, int radius) {
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator() && player.blockPosition().distSqr(pos) <= (double) radius * radius) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static String describe(ServerPlayer player) {
-        return "Ore veins are not implemented yet";
+        ServerLevel level = (ServerLevel) player.level();
+        BlockPos center = player.blockPosition();
+        int near = 0;
+        int inLane = 0;
+        int covered = 0;
+        ResearchData research = Services.PLATFORM.getResearch(player);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (Vein vein : veins(level, (center.getX() >> 4) + dx, (center.getZ() >> 4) + dz)) {
+                    if (vein.origin().distSqr(center) > SHOW_RADIUS * SHOW_RADIUS) {
+                        continue;
+                    }
+                    near++;
+                    Optional<Oad2Tier> lane = OreLanes.lane(vein.u());
+                    if (lane.isPresent()) {
+                        inLane++;
+                        if (OreLanes.covers(research, lane.get(), vein.u())) {
+                            covered++;
+                        }
+                    }
+                }
+            }
+        }
+        long shownBlocks = SHOWN.values().stream().mapToLong(shown -> shown.blocks().size()).sum();
+        BlockPos nearest = SHOWN.values().stream().flatMap(shown -> shown.blocks().keySet().stream())
+                .min((a, b) -> Double.compare(a.distSqr(center), b.distSqr(center))).orElse(null);
+        return "Veins within " + SHOW_RADIUS + ": " + near + ", in an ore lane: " + inLane + ", covered by your research: " + covered
+                + ". Shown veins: " + SHOWN.size() + " (" + shownBlocks + " blocks)"
+                + (nearest == null ? "" : ". Nearest shown ore: " + nearest.toShortString());
     }
 }
