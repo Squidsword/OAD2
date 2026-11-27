@@ -13,10 +13,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 
 import net.minecraft.world.level.block.Block;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public enum Oad2Tier implements StringRepresentable {
@@ -26,6 +30,9 @@ public enum Oad2Tier implements StringRepresentable {
     AETHERIUM("aetherium", 0x84B1FA, 0x54E5FC, 0x54E5FC, "IV", 128, 0.1F, 18, UniformInt.of(7, 11)),
     EMPYRIUM("empyrium", 0xF98E05, 0xFDEF76, 0xFDEF76, "V", 180, 0.15F, 15, UniformInt.of(8, 12)),
     ETERNIUM("eternium", 0xFEAEF9, 0xC3ECFD, 0xFED7B9, "VI", 256, 0.2F, 25, UniformInt.of(9, 13));
+
+    /** Effective armor cap: 23 points is 92% reduction, exactly what full Eternium reaches. Vanilla's is 20 (80%). */
+    public static final float ARMOR_CAP = 23;
 
     public static final Codec<Oad2Tier> CODEC = StringRepresentable.fromEnum(Oad2Tier::values);
 
@@ -47,10 +54,10 @@ public enum Oad2Tier implements StringRepresentable {
         this.oreExperience = oreExperience;
         this.armorMaterial = new ArmorMaterial(
                 armorDurability,
-                ArmorMaterials.DIAMOND.defense(),
+                defense(ordinal()),
                 enchantability,
                 SoundEvents.ARMOR_EQUIP_DIAMOND,
-                ArmorMaterials.DIAMOND.toughness(),
+                toughness(ordinal()),
                 knockbackResistance,
                 TagKey.create(Registries.ITEM, Constants.id("repairs_" + id + "_armor")),
                 ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id(id)));
@@ -62,6 +69,24 @@ public enum Oad2Tier implements StringRepresentable {
         TagKey<Block> incorrectBlocks = TagKey.create(Registries.BLOCK, Constants.id("incorrect_for_" + id + "_tool"));
         TagKey<Item> toolMaterials = TagKey.create(Registries.ITEM, Constants.id(id + "_tool_materials"));
         this.toolMaterial = new ToolMaterial(incorrectBlocks, toolDurability, toolSpeed, attackBonus, enchantability, toolMaterials);
+    }
+
+    /**
+     * Tiers alternate: Pink Sapphire adds +1 toughness per piece, Black Opal one armor point, and so on. Armor points land on the
+     * chestplate, then leggings, then helmet. The order lives here, not in a static field, because enum constants are built before
+     * the enum's static fields are set.
+     */
+    private static Map<ArmorType, Integer> defense(int tier) {
+        List<ArmorType> order = List.of(ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.HELMET);
+        Map<ArmorType, Integer> defense = new EnumMap<>(ArmorMaterials.DIAMOND.defense());
+        for (ArmorType type : order.subList(0, (tier + 1) / 2)) {
+            defense.merge(type, 1, Integer::sum);
+        }
+        return defense;
+    }
+
+    private static float toughness(int tier) {
+        return ArmorMaterials.DIAMOND.toughness() + (tier + 2) / 2;
     }
 
     public String id() {
