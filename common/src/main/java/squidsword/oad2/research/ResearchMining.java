@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Blocks;
+import squidsword.oad2.registry.Oad2Items;
 
 import java.util.List;
 import java.util.Optional;
@@ -74,8 +75,9 @@ public final class ResearchMining {
             }
         }
 
-        if (isExcavationTool(tool) && tool.isDamaged()
-                && serverLevel.getRandom().nextDouble() * 100 < research.value(ResearchUpgrade.EXCAVATION, 1)) {
+        Oad2Tier toolTier = Oad2Items.TIERS.get(tool.getItem());
+        if (toolTier != null && isExcavationTool(tool) && tool.isDamaged()
+                && serverLevel.getRandom().nextDouble() * 100 < research.value(ResearchUpgrade.EXCAVATION, 1, toolTier)) {
             tool.setDamageValue(tool.getDamageValue() - 1);
         }
     }

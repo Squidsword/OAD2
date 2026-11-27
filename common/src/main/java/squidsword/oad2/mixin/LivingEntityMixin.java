@@ -12,7 +12,11 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.world.item.ItemStack;
+import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.Oad2Bonuses;
+import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.ResearchUpgrade;
@@ -26,19 +30,21 @@ public abstract class LivingEntityMixin {
     @Shadow
     protected abstract void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled);
 
-    /** Resilience: research damage reduction for every armor piece a player wears. */
+    /** Resilience: research damage reduction for every OAD2 armor piece a player wears, each counting research up to its own tier. */
     @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
     private float oad2$researchDamageReduction(float damage) {
         if (!((Object) this instanceof Player player) || damage <= 0) {
             return damage;
         }
-        int pieces = 0;
+        ResearchData research = Services.PLATFORM.getResearch(player);
+        double percent = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (Oad2Bonuses.isArmorIn(player.getItemBySlot(slot), slot)) {
-                pieces++;
+            ItemStack piece = player.getItemBySlot(slot);
+            Oad2Tier tier = Oad2Items.TIERS.get(piece.getItem());
+            if (tier != null && Oad2Bonuses.isArmorIn(piece, slot)) {
+                percent += research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0, tier);
             }
         }
-        double percent = Services.PLATFORM.getResearch(player).value(ResearchUpgrade.DAMAGE_REDUCTION, 0) * pieces;
         return (float) (damage * Math.max(0, 1 - percent / 100));
     }
 

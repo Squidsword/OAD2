@@ -76,6 +76,17 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return upgrade.effects().get(effect).step() * completed(upgrade) * (1 + archiveBonus() / 100);
     }
 
+    /** Like {@link #value}, but only counting research up to an item's own tier. Research from higher tiers doesn't reach lower gear. */
+    public double value(ResearchUpgrade upgrade, int effect, Oad2Tier upTo) {
+        int levels = 0;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            if (tier.ordinal() <= upTo.ordinal()) {
+                levels += level(tier, upgrade);
+            }
+        }
+        return upgrade.effects().get(effect).step() * levels * (1 + archiveBonus() / 100);
+    }
+
     public int archived(Oad2Tier tier) {
         return archived.getOrDefault(tier, 0);
     }

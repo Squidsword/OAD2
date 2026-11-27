@@ -14,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 import squidsword.oad2.Constants;
+import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
@@ -49,15 +51,19 @@ public final class Oad2Bonuses {
 
     private static Map<Holder<Attribute>, Double> researchBonuses(ResearchData research, ItemStack stack, EquipmentSlot slot) {
         Map<Holder<Attribute>, Double> bonuses = new HashMap<>();
+        Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
+        if (tier == null) {
+            return bonuses;
+        }
         if (slot == EquipmentSlot.MAINHAND) {
             if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) {
-                bonuses.put(Attributes.ATTACK_DAMAGE, research.value(ResearchUpgrade.COMBAT, 0));
+                bonuses.put(Attributes.ATTACK_DAMAGE, research.value(ResearchUpgrade.COMBAT, 0, tier));
             }
             if (stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS)) {
-                bonuses.put(Attributes.MINING_EFFICIENCY, research.value(ResearchUpgrade.EXCAVATION, 0));
+                bonuses.put(Attributes.MINING_EFFICIENCY, research.value(ResearchUpgrade.EXCAVATION, 0, tier));
             }
         } else if (isArmorIn(stack, slot)) {
-            bonuses.put(Attributes.ARMOR_TOUGHNESS, research.value(ResearchUpgrade.TOUGHNESS, 0));
+            bonuses.put(Attributes.ARMOR_TOUGHNESS, research.value(ResearchUpgrade.TOUGHNESS, 0, tier));
         }
         bonuses.values().removeIf(amount -> amount == 0);
         return bonuses;

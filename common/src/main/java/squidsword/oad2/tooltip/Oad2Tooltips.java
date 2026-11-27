@@ -58,7 +58,7 @@ public final class Oad2Tooltips {
             ResearchData research = Services.PLATFORM.getResearch(player);
             for (ResearchUpgrade upgrade : researchFor(stack)) {
                 for (int i = 0; i < upgrade.effects().size(); i++) {
-                    double value = research.value(upgrade, i);
+                    double value = research.value(upgrade, i, tier);
                     if (value > 0) {
                         lines.add(researchLine(upgrade.effects().get(i), value, tier));
                     }
