@@ -13,8 +13,8 @@ public enum ResearchUpgrade implements StringRepresentable {
             new Effect("excavation_efficiency", 1, false), new Effect("excavation_durability", 4, true)),
     DAMAGE_REDUCTION(ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 0.5F, true)),
     TOUGHNESS(ResearchSection.RESILIENCE, "toughness", 1, 24, new Effect("toughness", 1, false)),
-    MOB_LOOT(ResearchSection.ECONOMY, "mob_loot", 2, 12, new Effect("mob_loot", 8, true)),
-    CROP_HARVEST(ResearchSection.ECONOMY, "crop_harvest", 2, 12, new Effect("crop_harvest", 8, true)),
+    MOB_LOOT(ResearchSection.ECONOMY, "mob_loot", 2, 8, new Effect("mob_loot", 8, true)),
+    CROP_HARVEST(ResearchSection.ECONOMY, "crop_harvest", 2, 6, new Effect("crop_harvest", 8, true)),
     BONUS_ORE(ResearchSection.ECONOMY, "bonus_ore", 2, 12, new Effect("bonus_ore", 6, true));
 
     public static final Codec<ResearchUpgrade> CODEC = StringRepresentable.fromEnum(ResearchUpgrade::values);
