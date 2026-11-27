@@ -7,9 +7,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -57,6 +55,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int DIAMOND = 0xFF55FFFF;
 
     private static final int REVIEW_BUTTON_WIDTH = 100;
+    private static final float GEAR_ICON_SCALE = 0.75F;
+    private static final int GEAR_ICON_SIZE = 12;
+    private static final int GEAR_ICON_STEP = 13;
     private static final int ARCHIVE_TAB = Oad2Tier.values().length + 1;
     private static final int ARCHIVE_ROW_HEIGHT = 28;
     private static final int ARCHIVE_INTRO_HEIGHT = 36;
@@ -361,14 +362,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         for (int pip = 0; pip < max; pip++) {
             graphics.fill(pipX + pip * 7, y + 5, pipX + pip * 7 + 5, y + 10, pip < level ? color : LOCKED);
         }
+        List<Item> gear = upgrade.gear().items(tier);
         int gearX = pipX + max * 7 + 4;
-        upgrade.gearSlot().ifPresent(slot -> {
-            Item gear = Oad2Items.ARMOR.get(tier).get(armorType(slot));
-            graphics.item(new ItemStack(gear), gearX, y);
-            if (isInside(mouseX, mouseY, gearX, y, 16, 16) && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
-                graphics.setTooltipForNextFrame(font, AppliesToTooltip.lines(tier, List.of(gear)), Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
-            }
-        });
+        for (int i = 0; i < gear.size(); i++) {
+            extractSmallItem(graphics, gear.get(i), gearX + i * GEAR_ICON_STEP, y + 1);
+        }
+        if (!gear.isEmpty() && isInside(mouseX, mouseY, gearX, y + 1, gear.size() * GEAR_ICON_STEP, GEAR_ICON_SIZE)
+                && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+            graphics.setTooltipForNextFrame(font, AppliesToTooltip.lines(tier, gear), Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
+        }
 
         if (upgrade.effects().isEmpty()) {
             graphics.text(font, upgrade.description(), left + 6, y + 16, maxed ? MASTERED : TEXT_DIM, false);
@@ -680,13 +682,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
-    private static ArmorType armorType(EquipmentSlot slot) {
-        return switch (slot) {
-            case HEAD -> ArmorType.HELMET;
-            case CHEST -> ArmorType.CHESTPLATE;
-            case LEGS -> ArmorType.LEGGINGS;
-            default -> ArmorType.BOOTS;
-        };
+    private static void extractSmallItem(GuiGraphicsExtractor graphics, Item item, int x, int y) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.pose().scale(GEAR_ICON_SCALE, GEAR_ICON_SCALE);
+        graphics.item(new ItemStack(item), 0, 0);
+        graphics.pose().popMatrix();
     }
 
     private static Component name(Item item) {
