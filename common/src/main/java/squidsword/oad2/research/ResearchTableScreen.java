@@ -58,6 +58,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final float GEAR_ICON_SCALE = 0.75F;
     private static final int GEAR_ICON_SIZE = 12;
     private static final int GEAR_ICON_STEP = 13;
+    /** A translucent wash over gear icons so they read as secondary to the upgrade's values. */
+    private static final int GEAR_DIM = 0x4D2F2639;
+    /** Room for the pips row above a full-height buy button. */
+    private static final int UPGRADE_ROW_HEIGHT = 12 + 22 + 3;
     private static final int ARCHIVE_TAB = Oad2Tier.values().length + 1;
     private static final int ARCHIVE_ROW_HEIGHT = 28;
     private static final int ARCHIVE_INTRO_HEIGHT = 36;
@@ -344,7 +348,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 y += SECTION_HEIGHT;
             }
             int contentHeight = Math.max(1, upgrade.effects().size()) * 10;
-            int height = Math.max(UPGRADE_BUTTON_HEIGHT + 6, 16 + contentHeight + 2);
+            int height = Math.max(UPGRADE_ROW_HEIGHT, 16 + contentHeight + 2);
             entries.add(new PaneEntry(Kind.UPGRADE, null, upgrade, null, y, height));
             y += height + 2;
         }
@@ -358,16 +362,26 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int color = opaque(tier.nameColor());
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
         graphics.text(font, upgrade.displayName(), left + 6, y + 4, TEXT, false);
-        int pipX = left + 12 + font.width(upgrade.displayName());
+
+        // Right column: progress pips sit above the buy button (or MAX), right-aligned.
+        int buttonX = left + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
+        int pipRight = buttonX + UPGRADE_BUTTON_WIDTH;
         for (int pip = 0; pip < max; pip++) {
-            graphics.fill(pipX + pip * 7, y + 5, pipX + pip * 7 + 5, y + 10, pip < level ? color : LOCKED);
+            int pipX = pipRight - (max - pip) * 7 + 2;
+            graphics.fill(pipX, y + 4, pipX + 5, y + 9, pip < level ? color : LOCKED);
         }
+
+        // Middle column: the gear this works through, right-aligned against the action column and slightly dimmed.
         List<Item> gear = upgrade.gear().items(tier);
-        int gearX = pipX + max * 7 + 4;
+        int gearRight = buttonX - 8;
+        int gearX = gearRight - gear.size() * GEAR_ICON_STEP;
+        int gearY = y + (height - GEAR_ICON_SIZE) / 2;
         for (int i = 0; i < gear.size(); i++) {
-            extractSmallItem(graphics, gear.get(i), gearX + i * GEAR_ICON_STEP, y + 1);
+            int iconX = gearX + i * GEAR_ICON_STEP;
+            extractSmallItem(graphics, gear.get(i), iconX, gearY);
+            graphics.fill(iconX, gearY, iconX + GEAR_ICON_SIZE, gearY + GEAR_ICON_SIZE, GEAR_DIM);
         }
-        if (!gear.isEmpty() && isInside(mouseX, mouseY, gearX, y + 1, gear.size() * GEAR_ICON_STEP, GEAR_ICON_SIZE)
+        if (!gear.isEmpty() && isInside(mouseX, mouseY, gearX, gearY, gear.size() * GEAR_ICON_STEP, GEAR_ICON_SIZE)
                 && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
             graphics.setTooltipForNextFrame(font, AppliesToTooltip.lines(tier, gear), Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
         }
@@ -387,8 +401,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.text(font, line, left + 6, y + 16 + i * 10, TEXT, false);
         }
 
-        int buttonX = left + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
-        int buttonY = y + (height - UPGRADE_BUTTON_HEIGHT) / 2;
+        int buttonY = upgradeButtonY(y, height);
         if (maxed) {
             graphics.centeredText(font, Component.translatable("research.oad2.max"), buttonX + UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, MASTERED);
             return;
@@ -581,7 +594,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             for (PaneEntry entry : paneLayout()) {
                 int y = top + entry.y();
                 if (entry.kind() == Kind.UPGRADE) {
-                    int buttonY = y + (entry.height() - UPGRADE_BUTTON_HEIGHT) / 2;
+                    int buttonY = upgradeButtonY(y, entry.height());
                     if (press(mouseX, mouseY, buttonX, buttonY, ResearchTableMenu.upgradeButton(tier, entry.upgrade()))) {
                         return true;
                     }
@@ -680,6 +693,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int g = (argb >> 8 & 0xFF) / divisor;
         int b = (argb & 0xFF) / divisor;
         return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    /** The buy button sits under the pips, at the bottom of the row. */
+    private static int upgradeButtonY(int y, int height) {
+        return y + height - UPGRADE_BUTTON_HEIGHT - 3;
     }
 
     private static void extractSmallItem(GuiGraphicsExtractor graphics, Item item, int x, int y) {
