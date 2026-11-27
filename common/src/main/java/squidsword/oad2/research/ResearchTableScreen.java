@@ -340,9 +340,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 entries.add(new PaneEntry(Kind.SECTION, section.displayName(), null, null, y, SECTION_HEIGHT));
                 y += SECTION_HEIGHT;
             }
-            int contentHeight = upgrade.effects().isEmpty()
-                    ? 10 + (upgrade.gearSlot().isPresent() ? 18 : 0)
-                    : upgrade.effects().size() * 10;
+            int contentHeight = Math.max(1, upgrade.effects().size()) * 10;
             int height = Math.max(UPGRADE_BUTTON_HEIGHT + 6, 16 + contentHeight + 2);
             entries.add(new PaneEntry(Kind.UPGRADE, null, upgrade, null, y, height));
             y += height + 2;
@@ -361,20 +359,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         for (int pip = 0; pip < max; pip++) {
             graphics.fill(pipX + pip * 7, y + 5, pipX + pip * 7 + 5, y + 10, pip < level ? color : LOCKED);
         }
+        int gearX = pipX + max * 7 + 4;
+        upgrade.gearSlot().ifPresent(slot -> graphics.item(new ItemStack(Oad2Items.ARMOR.get(tier).get(armorType(slot))), gearX, y));
 
         if (upgrade.effects().isEmpty()) {
             graphics.text(font, upgrade.description(), left + 6, y + 16, maxed ? MASTERED : TEXT_DIM, false);
-            upgrade.gearSlot().ifPresent(slot -> {
-                Component label = Component.translatable("research.oad2.applies_to");
-                graphics.text(font, label, left + 6, y + 31, TEXT_DIM, false);
-                int iconX = left + 9 + font.width(label);
-                for (Oad2Tier gearTier : Oad2Tier.values()) {
-                    if (gearTier.ordinal() >= tier.ordinal()) {
-                        graphics.item(new ItemStack(Oad2Items.ARMOR.get(gearTier).get(armorType(slot))), iconX, y + 26);
-                        iconX += 17;
-                    }
-                }
-            });
         }
         int completed = tier.ordinal() * max + level;
         for (int i = 0; i < upgrade.effects().size(); i++) {
