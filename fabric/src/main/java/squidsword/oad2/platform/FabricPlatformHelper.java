@@ -4,6 +4,7 @@ import squidsword.oad2.Constants;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,8 @@ public class FabricPlatformHelper implements IPlatformHelper {
     private static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentRegistry.create(Constants.id("placed_ores"),
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
     private static final AttachmentType<ResearchData> RESEARCH = AttachmentRegistry.create(Constants.id("research"),
-            builder -> builder.persistent(ResearchData.CODEC).copyOnDeath().initializer(() -> ResearchData.EMPTY));
+            builder -> builder.persistent(ResearchData.CODEC).copyOnDeath().initializer(() -> ResearchData.EMPTY)
+                    .syncWith(ResearchData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
     @Override
     public String getPlatformName() {

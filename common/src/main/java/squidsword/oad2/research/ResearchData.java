@@ -3,6 +3,9 @@ package squidsword.oad2.research;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import squidsword.oad2.Oad2Tier;
 
 import java.util.EnumMap;
@@ -20,6 +23,7 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
             Codec.unboundedMap(Oad2Tier.CODEC, Codec.INT).optionalFieldOf("mined", Map.of()).forGetter(ResearchData::mined)
     ).apply(instance, ResearchData::new));
     public static final Codec<ResearchData> CODEC = MAP_CODEC.codec();
+    public static final StreamCodec<RegistryFriendlyByteBuf, ResearchData> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
     public boolean isDiscovered(Oad2Tier tier) {
         return discovered.contains(tier);
@@ -55,5 +59,36 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         updated.putAll(mined);
         updated.merge(tier, 1, Integer::sum);
         return new ResearchData(discovered, levels, Map.copyOf(updated));
+    }
+
+    /** Levels of this upgrade completed across every tier. Each tier continues where the last left off. */
+    public int completed(ResearchUpgrade upgrade) {
+        int total = 0;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            total += level(tier, upgrade);
+        }
+        return total;
+    }
+
+    /** The current value of one of an upgrade's effects, in its own units (damage, percent, and so on). */
+    public double value(ResearchUpgrade upgrade, int effect) {
+        return upgrade.effects().get(effect).step() * completed(upgrade);
+    }
+
+    public ResearchData withMined(Oad2Tier tier, int count) {
+        Map<Oad2Tier, Integer> updated = new EnumMap<>(Oad2Tier.class);
+        updated.putAll(mined);
+        updated.put(tier, count);
+        return new ResearchData(discovered, levels, Map.copyOf(updated));
+    }
+
+    public ResearchData withMaxedUpgrades(Oad2Tier tier) {
+        ResearchData research = this;
+        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            while (research.level(tier, upgrade) < upgrade.maxLevel()) {
+                research = research.upgrade(tier, upgrade);
+            }
+        }
+        return research;
     }
 }

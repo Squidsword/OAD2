@@ -1,18 +1,32 @@
 package squidsword.oad2.research;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Blocks;
 
+import java.util.List;
 import java.util.Optional;
 
-/** Counts natural ores players break toward the next tier's Discovery research. */
+/** Everything that happens when a player breaks a block: Discovery counting, Prospecting, Harvest and Excavation. */
 public final class ResearchMining {
+
+    private static final TagKey<net.minecraft.world.level.block.Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
 
     /** The tier whose Discovery this ore feeds: Diamond Ore feeds Pink Sapphire, Pink Sapphire Ore feeds Black Opal, and so on. */
     public static Optional<Oad2Tier> feeds(BlockState state) {
@@ -28,23 +42,64 @@ public final class ResearchMining {
     }
 
     public static void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state) {
-        Optional<Oad2Tier> target = feeds(state);
-        if (target.isEmpty() || level.isClientSide()) {
+        if (!(level instanceof ServerLevel serverLevel) || player.hasInfiniteMaterials()) {
             return;
         }
-        if (Services.PLATFORM.isPlayerPlaced(level, pos)) {
+        boolean placed = feeds(state).isPresent() && Services.PLATFORM.isPlayerPlaced(level, pos);
+        if (placed) {
             Services.PLATFORM.setPlayerPlaced(level, pos, false);
+        }
+        if (!player.hasCorrectToolForDrops(state)) {
             return;
         }
-        if (player.hasInfiniteMaterials() || !player.hasCorrectToolForDrops(state)) {
-            return;
+        ResearchData research = Services.PLATFORM.getResearch(player);
+        ItemStack tool = player.getMainHandItem();
+
+        if (!placed) {
+            feeds(state).ifPresent(tier -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).mine(tier)));
+            if (state.is(ORES) && !hasSilkTouch(serverLevel, tool)) {
+                List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, level.getBlockEntity(pos), player, tool);
+                if (!drops.isEmpty()) {
+                    ItemStack extra = drops.getFirst().copyWithCount(1);
+                    for (int i = rolls(research.value(ResearchUpgrade.BONUS_ORE, 0), serverLevel); i > 0; i--) {
+                        Block.popResource(level, pos, extra.copy());
+                    }
+                }
+            }
         }
-        Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).mine(target.get()));
+
+        if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
+            for (int i = rolls(research.value(ResearchUpgrade.CROP_HARVEST, 0), serverLevel); i > 0; i--) {
+                Block.dropResources(state, level, pos, null, player, tool);
+            }
+        }
+
+        if (isExcavationTool(tool) && tool.isDamaged()
+                && serverLevel.getRandom().nextDouble() * 100 < research.value(ResearchUpgrade.EXCAVATION, 1)) {
+            tool.setDamageValue(tool.getDamageValue() - 1);
+        }
     }
 
     public static void onBlockPlaced(Level level, BlockPos pos, BlockState state) {
         if (!level.isClientSide() && feeds(state).isPresent()) {
             Services.PLATFORM.setPlayerPlaced(level, pos, true);
         }
+    }
+
+    /**
+     * Extra copies for a percent chance. Anything past 100% is guaranteed, and the rest rolls,
+     * so 120% means always one extra plus a 20% chance of a second.
+     */
+    public static int rolls(double percent, ServerLevel level) {
+        int guaranteed = (int) (percent / 100);
+        return guaranteed + (level.getRandom().nextDouble() * 100 < percent - guaranteed * 100 ? 1 : 0);
+    }
+
+    private static boolean isExcavationTool(ItemStack stack) {
+        return stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS);
+    }
+
+    private static boolean hasSilkTouch(ServerLevel level, ItemStack tool) {
+        return EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), tool) > 0;
     }
 }

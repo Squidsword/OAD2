@@ -24,6 +24,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public static final AttachmentType<ResearchData> RESEARCH = AttachmentType.builder(() -> ResearchData.EMPTY)
             .serialize(ResearchData.MAP_CODEC)
             .copyOnDeath()
+            .sync((holder, to) -> holder == to, ResearchData.STREAM_CODEC)
             .build();
 
     @Override

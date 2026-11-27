@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "BlockItemMixin",
-    "EnchantmentHelperMixin"
+    "EnchantmentHelperMixin",
+    "LivingEntityMixin",
+    "PlayerMixin"
   ],
   "client": [],
   "server": [],
