@@ -20,24 +20,30 @@ import net.minecraft.world.level.block.Block;
 import java.util.Optional;
 
 public enum Oad2Tier implements StringRepresentable {
-    PINK_SAPPHIRE("pink_sapphire", 0xA541D7, 46, 3, 0, 35, UniformInt.of(4, 8)),
-    BLACK_OPAL("black_opal", 0xAA78E0, 64, 4, 0, 15, UniformInt.of(5, 9)),
-    MYTHRIL("mythril", 0xA8B6D9, 90, 5, 0.05F, 20, UniformInt.of(6, 10)),
-    AETHERIUM("aetherium", 0x84B1FA, 128, 6, 0.1F, 18, UniformInt.of(7, 11)),
-    EMPYRIUM("empyrium", 0xF98E05, 180, 7, 0.15F, 15, UniformInt.of(8, 12)),
-    ETERNIUM("eternium", 0xFEAEF9, 256, 8, 0.2F, 25, UniformInt.of(9, 13));
+    PINK_SAPPHIRE("pink_sapphire", 0xCD73F0, 0xF0C3FF, 0xF0C3FF, "I", 46, 3, 0, 35, UniformInt.of(4, 8)),
+    BLACK_OPAL("black_opal", 0xAA78E0, 0x27C8D2, 0x27C8D2, "II", 64, 4, 0, 15, UniformInt.of(5, 9)),
+    MYTHRIL("mythril", 0xD2E0F5, 0x78DCAA, 0x78DCAA, "III", 90, 5, 0.05F, 20, UniformInt.of(6, 10)),
+    AETHERIUM("aetherium", 0x84B1FA, 0x54E5FC, 0x54E5FC, "IV", 128, 6, 0.1F, 18, UniformInt.of(7, 11)),
+    EMPYRIUM("empyrium", 0xF98E05, 0xFDEF76, 0xFDEF76, "V", 180, 7, 0.15F, 15, UniformInt.of(8, 12)),
+    ETERNIUM("eternium", 0xFEAEF9, 0xC3ECFD, 0xFED7B9, "VI", 256, 8, 0.2F, 25, UniformInt.of(9, 13));
 
     public static final Codec<Oad2Tier> CODEC = StringRepresentable.fromEnum(Oad2Tier::values);
 
     private final String id;
     private final int nameColor;
+    private final int subColor;
+    private final int researchColor;
+    private final String numeral;
     private final ArmorMaterial armorMaterial;
     private final ToolMaterial toolMaterial;
     private final IntProvider oreExperience;
 
-    Oad2Tier(String id, int nameColor, int armorDurability, float toughness, float knockbackResistance, int enchantability, IntProvider oreExperience) {
+    Oad2Tier(String id, int nameColor, int subColor, int researchColor, String numeral, int armorDurability, float toughness, float knockbackResistance, int enchantability, IntProvider oreExperience) {
         this.id = id;
         this.nameColor = nameColor;
+        this.subColor = subColor;
+        this.researchColor = researchColor;
+        this.numeral = numeral;
         this.oreExperience = oreExperience;
         this.armorMaterial = new ArmorMaterial(
                 armorDurability,
@@ -69,6 +75,18 @@ public enum Oad2Tier implements StringRepresentable {
 
     public int nameColor() {
         return nameColor;
+    }
+
+    public int subColor() {
+        return subColor;
+    }
+
+    public int researchColor() {
+        return researchColor;
+    }
+
+    public String numeral() {
+        return numeral;
     }
 
     public Identifier tooltipStyle() {

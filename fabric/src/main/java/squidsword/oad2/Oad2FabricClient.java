@@ -2,6 +2,7 @@ package squidsword.oad2;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import squidsword.oad2.registry.Oad2Menus;
 import squidsword.oad2.research.ResearchTableScreen;
@@ -12,6 +13,6 @@ public class Oad2FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MenuScreens.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new);
-        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> Oad2Tooltips.modify(stack, lines));
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> Oad2Tooltips.modify(stack, lines, Minecraft.getInstance().player));
     }
 }
