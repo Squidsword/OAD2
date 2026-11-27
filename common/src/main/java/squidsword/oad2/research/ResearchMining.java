@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +15,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
@@ -24,7 +24,7 @@ import squidsword.oad2.registry.Oad2Items;
 import java.util.List;
 import java.util.Optional;
 
-/** Everything that happens when a player breaks a block: Discovery counting, Prospecting, Harvest and Excavation. */
+/** Everything that happens when a player breaks a block: Discovery counting, Yield and Excavation. */
 public final class ResearchMining {
 
     private static final TagKey<net.minecraft.world.level.block.Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
@@ -46,7 +46,7 @@ public final class ResearchMining {
         if (!(level instanceof ServerLevel serverLevel) || player.hasInfiniteMaterials()) {
             return;
         }
-        boolean placed = feeds(state).isPresent() && Services.PLATFORM.isPlayerPlaced(level, pos);
+        boolean placed = isTracked(state) && Services.PLATFORM.isPlayerPlaced(level, pos);
         if (placed) {
             Services.PLATFORM.setPlayerPlaced(level, pos, false);
         }
@@ -58,32 +58,33 @@ public final class ResearchMining {
 
         if (!placed) {
             feeds(state).ifPresent(tier -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).mine(tier)));
-            if (state.is(ORES) && !hasSilkTouch(serverLevel, tool)) {
+            Oad2Tier toolTier = Oad2Items.TIERS.get(tool.getItem());
+            boolean gathering = state.is(ORES) && tool.is(ItemTags.PICKAXES) || state.is(BlockTags.LOGS) && tool.is(ItemTags.AXES);
+            if (toolTier != null && gathering && !hasSilkTouch(serverLevel, tool)) {
                 List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, level.getBlockEntity(pos), player, tool);
                 if (!drops.isEmpty()) {
                     ItemStack extra = drops.getFirst().copyWithCount(1);
-                    for (int i = rolls(research.value(ResearchUpgrade.BONUS_ORE, 0), serverLevel); i > 0; i--) {
+                    for (int i = rolls(research.value(ResearchUpgrade.BONUS_ORE, 0, toolTier), serverLevel); i > 0; i--) {
                         Block.popResource(level, pos, extra.copy());
                     }
                 }
             }
         }
 
-        if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
-            for (int i = rolls(research.value(ResearchUpgrade.CROP_HARVEST, 0), serverLevel); i > 0; i--) {
-                Block.dropResources(state, level, pos, null, player, tool);
-            }
-        }
-
-        Oad2Tier toolTier = Oad2Items.TIERS.get(tool.getItem());
-        if (toolTier != null && isExcavationTool(tool) && tool.isDamaged()
-                && serverLevel.getRandom().nextDouble() * 100 < research.value(ResearchUpgrade.EXCAVATION, 1, toolTier)) {
+        Oad2Tier digTier = Oad2Items.TIERS.get(tool.getItem());
+        if (digTier != null && isExcavationTool(tool) && tool.isDamaged()
+                && serverLevel.getRandom().nextDouble() * 100 < research.value(ResearchUpgrade.EXCAVATION, 1, digTier)) {
             tool.setDamageValue(tool.getDamageValue() - 1);
         }
     }
 
+    /** Blocks whose natural copies earn research or Yield, so player-placed ones are remembered and excluded. */
+    private static boolean isTracked(BlockState state) {
+        return feeds(state).isPresent() || state.is(ORES) || state.is(BlockTags.LOGS);
+    }
+
     public static void onBlockPlaced(Level level, BlockPos pos, BlockState state) {
-        if (!level.isClientSide() && feeds(state).isPresent()) {
+        if (!level.isClientSide() && isTracked(state)) {
             Services.PLATFORM.setPlayerPlaced(level, pos, true);
         }
     }

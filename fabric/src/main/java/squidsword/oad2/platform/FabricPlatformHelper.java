@@ -12,8 +12,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.loader.api.FabricLoader;
@@ -21,6 +23,8 @@ import net.minecraft.world.item.CreativeModeTab;
 
 public class FabricPlatformHelper implements IPlatformHelper {
 
+    private static final AttachmentType<Map<String, Float>> SOIL = AttachmentRegistry.create(Constants.id("soil"),
+            builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT)).initializer(Map::of));
     private static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentRegistry.create(Constants.id("placed_ores"),
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
     private static final AttachmentType<ResearchData> RESEARCH = AttachmentRegistry.create(Constants.id("research"),
@@ -76,5 +80,27 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     private static Set<Long> placed(LevelChunk chunk) {
         return chunk.getAttachedOrCreate(PLACED_ORES);
+    }
+
+    @Override
+    public float getSoilBonus(Level level, BlockPos pos) {
+        return soil(level.getChunkAt(pos)).getOrDefault(Long.toString(pos.asLong()), 0F);
+    }
+
+    @Override
+    public void setSoilBonus(Level level, BlockPos pos, float bonus) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        Map<String, Float> soil = new HashMap<>(soil(chunk));
+        if (bonus > 0) {
+            soil.put(Long.toString(pos.asLong()), bonus);
+        } else if (soil.remove(Long.toString(pos.asLong())) == null) {
+            return;
+        }
+        chunk.setAttached(SOIL, Map.copyOf(soil));
+        chunk.markUnsaved();
+    }
+
+    private static Map<String, Float> soil(LevelChunk chunk) {
+        return chunk.getAttachedOrCreate(SOIL);
     }
 }

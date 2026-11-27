@@ -4,12 +4,18 @@
   "package": "squidsword.oad2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractArrowAccessor",
+    "AbstractHorseMixin",
     "BlockItemMixin",
+    "BlockTransformerMixin",
     "CombatRulesMixin",
+    "CropBlockMixin",
     "EnchantmentHelperMixin",
+    "FireworkRocketItemMixin",
     "ItemMixin",
     "LivingEntityMixin",
-    "PlayerMixin"
+    "PlayerMixin",
+    "ProjectileWeaponItemMixin"
   ],
   "client": [
     "GameRendererMixin"

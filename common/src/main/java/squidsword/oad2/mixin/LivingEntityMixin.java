@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,6 +14,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.Oad2Bonuses;
@@ -20,6 +22,7 @@ import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
+import squidsword.oad2.research.Kinship;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Unshaken;
 
@@ -35,6 +38,9 @@ public abstract class LivingEntityMixin {
     /** Resilience: research damage reduction for every OAD2 armor piece a player wears, each counting research up to its own tier. */
     @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
     private float oad2$researchDamageReduction(float damage) {
+        if ((Object) this instanceof OwnableEntity pet && pet.getOwner() instanceof Player owner && ResearchUpgrade.KINSHIP.isActive(owner)) {
+            return damage * (1 - Kinship.DAMAGE_REDUCTION);
+        }
         if (!((Object) this instanceof Player player) || damage <= 0) {
             return damage;
         }
@@ -63,13 +69,18 @@ public abstract class LivingEntityMixin {
         return !Unshaken.protects(self, source);
     }
 
-    /** Economy: research chance for mobs a player kills to drop their loot again. */
+    /** Economy: research chance for mobs a player kills with an OAD2 sword or axe to drop their loot again, capped at the weapon's tier. */
     @Inject(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V", at = @At("TAIL"))
     private void oad2$bonusMobLoot(ServerLevel level, DamageSource source, boolean playerKilled, CallbackInfo ci) {
         if (oad2$droppingBonusLoot || !playerKilled || !(source.getEntity() instanceof Player killer) || (Object) this instanceof Player) {
             return;
         }
-        int extra = ResearchMining.rolls(Services.PLATFORM.getResearch(killer).value(ResearchUpgrade.MOB_LOOT, 0), level);
+        ItemStack weapon = killer.getMainHandItem();
+        Oad2Tier weaponTier = Oad2Items.TIERS.get(weapon.getItem());
+        if (weaponTier == null || !(weapon.is(ItemTags.SWORDS) || weapon.is(ItemTags.AXES))) {
+            return;
+        }
+        int extra = ResearchMining.rolls(Services.PLATFORM.getResearch(killer).value(ResearchUpgrade.MOB_LOOT, 0, weaponTier), level);
         oad2$droppingBonusLoot = true;
         for (int i = 0; i < extra; i++) {
             dropFromLootTable(level, source, true);

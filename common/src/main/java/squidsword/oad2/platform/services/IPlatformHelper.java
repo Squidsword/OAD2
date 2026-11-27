@@ -72,6 +72,24 @@ public interface IPlatformHelper {
     void setPlayerPlaced(Level level, BlockPos pos, boolean placed);
 
     /**
+     * Gets the growth bonus, in percent, that a farmland block got from the hoe that tilled it.
+     *
+     * @param level The level.
+     * @param pos   The farmland position.
+     * @return The bonus, or 0.
+     */
+    float getSoilBonus(Level level, BlockPos pos);
+
+    /**
+     * Records or clears a farmland block's growth bonus, saved with the chunk.
+     *
+     * @param level The level.
+     * @param pos   The farmland position.
+     * @param bonus The bonus in percent, or 0 to clear it.
+     */
+    void setSoilBonus(Level level, BlockPos pos, float bonus);
+
+    /**
      * Gets the name of the environment type as a string.
      *
      * @return The name of the environment type.

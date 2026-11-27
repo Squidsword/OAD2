@@ -40,6 +40,7 @@ public class Oad2NeoForge {
             event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, helper -> {
                 helper.register(Constants.id("research"), NeoForgePlatformHelper.RESEARCH);
                 helper.register(Constants.id("placed_ores"), NeoForgePlatformHelper.PLACED_ORES);
+                helper.register(Constants.id("soil"), NeoForgePlatformHelper.SOIL);
             });
             event.register(Registries.CREATIVE_MODE_TAB, helper -> Oad2CreativeTabs.register(helper::register));
         });

@@ -8,8 +8,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -18,6 +20,9 @@ import net.neoforged.fml.loading.FMLLoader;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
+    public static final AttachmentType<Map<String, Float>> SOIL = AttachmentType.<Map<String, Float>>builder(() -> Map.of())
+            .serialize(Codec.unboundedMap(Codec.STRING, Codec.FLOAT).fieldOf("soil"))
+            .build();
     public static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentType.<Set<Long>>builder(() -> Set.of())
             .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
             .build();
@@ -77,5 +82,27 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     private static Set<Long> placed(LevelChunk chunk) {
         return chunk.getData(PLACED_ORES);
+    }
+
+    @Override
+    public float getSoilBonus(Level level, BlockPos pos) {
+        return soil(level.getChunkAt(pos)).getOrDefault(Long.toString(pos.asLong()), 0F);
+    }
+
+    @Override
+    public void setSoilBonus(Level level, BlockPos pos, float bonus) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        Map<String, Float> soil = new HashMap<>(soil(chunk));
+        if (bonus > 0) {
+            soil.put(Long.toString(pos.asLong()), bonus);
+        } else if (soil.remove(Long.toString(pos.asLong())) == null) {
+            return;
+        }
+        chunk.setData(SOIL, Map.copyOf(soil));
+        chunk.markUnsaved();
+    }
+
+    private static Map<String, Float> soil(LevelChunk chunk) {
+        return chunk.getData(SOIL);
     }
 }

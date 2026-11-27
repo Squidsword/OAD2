@@ -3,6 +3,7 @@ package squidsword.oad2.research;
 import com.mojang.serialization.Codec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,27 +24,34 @@ public enum ResearchUpgrade implements StringRepresentable {
             new Effect("combat_damage", 0.5F, false), new Effect("combat_xp", 8, true)),
     EXCAVATION(Gear.DIGGING, ResearchSection.TOOLMAKING, "excavation", 2, 12,
             new Effect("excavation_efficiency", 1, false), new Effect("excavation_durability", 4, true)),
+    MARKSMAN(Oad2Tier.AETHERIUM, Gear.HOLSTER, ResearchSection.TOOLMAKING, "marksman", 1, 24),
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 0.5F, true)),
     TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, "toughness", 1, 24, new Effect("toughness", 1, false)),
+    KINSHIP(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, ResearchSection.RESILIENCE, "kinship", 1, 24),
+    SKYWARD(Oad2Tier.AETHERIUM, Gear.HELMET, ResearchSection.RESILIENCE, "skyward", 1, 24),
     UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.BOOTS, ResearchSection.RESILIENCE, "unshaken", 1, 24),
-    MOB_LOOT(Gear.NONE, ResearchSection.ECONOMY, "mob_loot", 2, 8, new Effect("mob_loot", 8, true)),
-    CROP_HARVEST(Gear.NONE, ResearchSection.ECONOMY, "crop_harvest", 2, 6, new Effect("crop_harvest", 8, true)),
-    BONUS_ORE(Gear.NONE, ResearchSection.ECONOMY, "bonus_ore", 2, 12, new Effect("bonus_ore", 6, true));
+    MOB_LOOT(Gear.WEAPONS, ResearchSection.ECONOMY, "mob_loot", 2, 8, new Effect("mob_loot", 8, true)),
+    CROP_HARVEST(Gear.HOE, ResearchSection.ECONOMY, "crop_harvest", 2, 6, new Effect("crop_growth", 8, true)),
+    BONUS_ORE(Gear.GATHERING, ResearchSection.ECONOMY, "bonus_ore", 2, 12, new Effect("bonus_ore", 6, true));
 
     public static final Codec<ResearchUpgrade> CODEC = StringRepresentable.fromEnum(ResearchUpgrade::values);
 
     /** The gear an upgrade works through, shown as icons on its research row. */
     public enum Gear {
-        NONE, WEAPONS, DIGGING, ARMOR, BOOTS;
+        NONE, WEAPONS, HOLSTER, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, BOOTS;
 
         public List<Item> items(Oad2Tier tier) {
             Map<Oad2ToolType, Item> tools = Oad2Items.TOOLS.get(tier);
             Map<ArmorType, Item> armor = Oad2Items.ARMOR.get(tier);
             return switch (this) {
                 case NONE -> List.of();
-                case WEAPONS -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE));
+                case WEAPONS, HOLSTER -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE));
                 case DIGGING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SHOVEL));
+                case GATHERING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE));
+                case HOE -> List.of(tools.get(Oad2ToolType.HOE));
                 case ARMOR -> List.of(armor.get(ArmorType.HELMET), armor.get(ArmorType.CHESTPLATE), armor.get(ArmorType.LEGGINGS), armor.get(ArmorType.BOOTS));
+                case HELMET -> List.of(armor.get(ArmorType.HELMET));
+                case CHESTPLATE -> List.of(armor.get(ArmorType.CHESTPLATE));
                 case BOOTS -> List.of(armor.get(ArmorType.BOOTS));
             };
         }
@@ -92,19 +100,33 @@ public enum ResearchUpgrade implements StringRepresentable {
         return gear;
     }
 
-    /** For unique upgrades: whether this player has it and wears its gear at its tier or higher. Only boots-type gear is gated today. */
+    /** For unique upgrades: whether this player has it and carries its gear at its tier or higher. */
     public boolean isActive(Player player) {
         if (onlyAt == null || !Services.PLATFORM.getResearch(player).has(this, onlyAt)) {
             return false;
         }
-        return gear != Gear.BOOTS || meetsGear(player.getItemBySlot(EquipmentSlot.FEET));
+        return switch (gear) {
+            case HELMET -> meetsGear(player.getItemBySlot(EquipmentSlot.HEAD));
+            case CHESTPLATE -> meetsGear(player.getItemBySlot(EquipmentSlot.CHEST));
+            case BOOTS -> meetsGear(player.getItemBySlot(EquipmentSlot.FEET));
+            case HOLSTER -> player.getInventory().contains(this::meetsGear);
+            default -> true;
+        };
     }
 
-    /** For unique upgrades: whether this item is gear the upgrade works through. */
+    /** For unique upgrades: whether this item is gear the upgrade works through, at its tier or higher. */
     public boolean meetsGear(ItemStack stack) {
         Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
-        return onlyAt != null && gear == Gear.BOOTS && tier != null && tier.ordinal() >= onlyAt.ordinal()
-                && NetheriteInfusion.slotFor(stack) == EquipmentSlot.FEET;
+        if (onlyAt == null || tier == null || tier.ordinal() < onlyAt.ordinal()) {
+            return false;
+        }
+        return switch (gear) {
+            case HELMET -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.HEAD;
+            case CHESTPLATE -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.CHEST;
+            case BOOTS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.FEET;
+            case HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES);
+            default -> false;
+        };
     }
 
     public Component description() {
