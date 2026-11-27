@@ -3,6 +3,7 @@ package squidsword.oad2.research;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -470,9 +471,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return tab == 0 || isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !reviewing;
     }
 
+    /** Empty until the tier's lore is written, so the page never shows a raw translation key. */
     private Component lore() {
-        String id = tab == 0 ? "diamond" : Oad2Tier.values()[tab - 1].id();
-        return Component.translatable("research.oad2.lore." + id).withStyle(style -> style.withItalic(true));
+        String key = "research.oad2.lore." + (tab == 0 ? "diamond" : Oad2Tier.values()[tab - 1].id());
+        return Language.getInstance().has(key) ? Component.translatable(key).withStyle(style -> style.withItalic(true)) : Component.empty();
     }
 
     private Component masteredInfo() {
