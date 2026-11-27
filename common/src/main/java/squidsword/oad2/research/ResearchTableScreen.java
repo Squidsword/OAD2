@@ -212,7 +212,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         boolean mastered = tier == null || menu.isMaxed(tier);
         Component status = mastered
                 ? Component.translatable("research.oad2.mastered")
-                : Component.translatable("research.oad2.progress", progress(tier), totalLevels());
+                : Component.translatable("research.oad2.progress", progress(tier), totalLevels(tier));
         graphics.centeredText(font, status, x + CARD_WIDTH / 2, top + 36, mastered ? MASTERED : TEXT_DIM);
     }
 
@@ -224,10 +224,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return total;
     }
 
-    private static int totalLevels() {
+    private static int totalLevels(Oad2Tier tier) {
         int total = 0;
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            total += upgrade.maxLevel();
+            if (upgrade.appliesTo(tier)) {
+                total += upgrade.maxLevel();
+            }
         }
         return total;
     }
@@ -328,12 +330,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         ResearchSection section = ResearchSection.DISCOVERY;
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            if (!upgrade.appliesTo(tier)) {
+                continue;
+            }
             if (upgrade.section() != section) {
                 section = upgrade.section();
                 entries.add(new PaneEntry(Kind.SECTION, section.displayName(), null, null, y, SECTION_HEIGHT));
                 y += SECTION_HEIGHT;
             }
-            int height = Math.max(UPGRADE_BUTTON_HEIGHT + 6, 16 + upgrade.effects().size() * 10 + 2);
+            int height = Math.max(UPGRADE_BUTTON_HEIGHT + 6, 16 + Math.max(1, upgrade.effects().size()) * 10 + 2);
             entries.add(new PaneEntry(Kind.UPGRADE, null, upgrade, null, y, height));
             y += height + 2;
         }
@@ -352,6 +357,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.fill(pipX + pip * 7, y + 5, pipX + pip * 7 + 5, y + 10, pip < level ? color : LOCKED);
         }
 
+        if (upgrade.effects().isEmpty()) {
+            graphics.text(font, upgrade.description(), left + 6, y + 16, maxed ? MASTERED : TEXT_DIM, false);
+        }
         int completed = tier.ordinal() * max + level;
         for (int i = 0; i < upgrade.effects().size(); i++) {
             ResearchUpgrade.Effect effect = upgrade.effects().get(i);

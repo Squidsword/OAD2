@@ -1,6 +1,7 @@
 package squidsword.oad2.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,6 +21,7 @@ import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.Unshaken;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -46,6 +48,19 @@ public abstract class LivingEntityMixin {
             }
         }
         return (float) (damage * Math.max(0, 1 - percent / 100));
+    }
+
+    /** Unshaken: fire damage doesn't re-send velocity, which would otherwise cut sprint momentum every burn tick. */
+    @WrapWithCondition(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;markHurt()V"))
+    private boolean oad2$unshakenStride(LivingEntity self, ServerLevel level, DamageSource source, float damage) {
+        return !Unshaken.protects(self, source);
+    }
+
+    /** Unshaken: fire attacks like blaze fireballs don't knock the player back. */
+    @WrapWithCondition(method = "hurtServer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;dealDefaultKnockback(Lnet/minecraft/world/damagesource/DamageSource;FZ)V"))
+    private boolean oad2$unshakenKnockback(LivingEntity self, DamageSource knockbackSource, float knockbackDamage, boolean blocked, ServerLevel level, DamageSource source, float damage) {
+        return !Unshaken.protects(self, source);
     }
 
     /** Economy: research chance for mobs a player kills to drop their loot again. */

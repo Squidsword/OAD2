@@ -53,6 +53,8 @@
   "research.oad2.upgrade.excavation": "Excavation",
   "research.oad2.upgrade.damage_reduction": "Damage Reduction",
   "research.oad2.upgrade.toughness": "Toughness",
+  "research.oad2.upgrade.unshaken": "Unshaken",
+  "research.oad2.description.unshaken": "Fire no longer knocks you back or breaks your stride",
   "research.oad2.upgrade.mob_loot": "Mob Loot",
   "research.oad2.upgrade.crop_harvest": "Harvest",
   "research.oad2.upgrade.bonus_ore": "Prospecting",

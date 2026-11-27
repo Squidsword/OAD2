@@ -87,6 +87,10 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return upgrade.effects().get(effect).step() * levels * (1 + archiveBonus() / 100);
     }
 
+    public boolean has(ResearchUpgrade unique, Oad2Tier tier) {
+        return level(tier, unique) > 0;
+    }
+
     public int archived(Oad2Tier tier) {
         return archived.getOrDefault(tier, 0);
     }
@@ -121,7 +125,7 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
     public ResearchData withMaxedUpgrades(Oad2Tier tier) {
         ResearchData research = this;
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            while (research.level(tier, upgrade) < upgrade.maxLevel()) {
+            while (upgrade.appliesTo(tier) && research.level(tier, upgrade) < upgrade.maxLevel()) {
                 research = research.upgrade(tier, upgrade);
             }
         }

@@ -102,7 +102,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     public boolean isMaxed(Oad2Tier tier) {
         for (ResearchUpgrade upgrade : UPGRADES) {
-            if (level(tier, upgrade) < upgrade.maxLevel()) {
+            if (upgrade.appliesTo(tier) && level(tier, upgrade) < upgrade.maxLevel()) {
                 return false;
             }
         }
@@ -119,7 +119,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     public boolean canUpgrade(Oad2Tier tier, ResearchUpgrade upgrade, Player player) {
         int level = level(tier, upgrade);
-        return isDiscovered(tier) && level < upgrade.maxLevel() && canAfford(tier, upgrade.cost(level + 1), player);
+        return isDiscovered(tier) && upgrade.appliesTo(tier) && level < upgrade.maxLevel() && canAfford(tier, upgrade.cost(level + 1), player);
     }
 
     @Override
