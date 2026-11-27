@@ -56,6 +56,11 @@ public final class Oad2Tooltips {
 
         if (player != null) {
             ResearchData research = Services.PLATFORM.getResearch(player);
+            for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+                if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
+                    lines.add(uniqueLine(upgrade, tier));
+                }
+            }
             for (ResearchUpgrade upgrade : researchFor(stack)) {
                 for (int i = 0; i < upgrade.effects().size(); i++) {
                     double value = research.value(upgrade, i, tier);
@@ -65,6 +70,22 @@ public final class Oad2Tooltips {
                 }
             }
         }
+    }
+
+    private static boolean hasUnique(ResearchData research, ResearchUpgrade upgrade) {
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            if (upgrade.appliesTo(tier) && research.has(upgrade, tier)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Component uniqueLine(ResearchUpgrade upgrade, Oad2Tier tier) {
+        return Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
+                .append(" ")
+                .append(upgrade.displayName().copy().withColor(tier.researchColor()))
+                .append(Component.translatable("tooltip.oad2.research").withColor(DIM_GRAY));
     }
 
     private static String kind(ItemStack stack) {

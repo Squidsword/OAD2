@@ -7,7 +7,9 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -338,7 +340,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 entries.add(new PaneEntry(Kind.SECTION, section.displayName(), null, null, y, SECTION_HEIGHT));
                 y += SECTION_HEIGHT;
             }
-            int height = Math.max(UPGRADE_BUTTON_HEIGHT + 6, 16 + Math.max(1, upgrade.effects().size()) * 10 + 2);
+            int contentHeight = upgrade.effects().isEmpty()
+                    ? 10 + (upgrade.gearSlot().isPresent() ? 18 : 0)
+                    : upgrade.effects().size() * 10;
+            int height = Math.max(UPGRADE_BUTTON_HEIGHT + 6, 16 + contentHeight + 2);
             entries.add(new PaneEntry(Kind.UPGRADE, null, upgrade, null, y, height));
             y += height + 2;
         }
@@ -359,6 +364,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         if (upgrade.effects().isEmpty()) {
             graphics.text(font, upgrade.description(), left + 6, y + 16, maxed ? MASTERED : TEXT_DIM, false);
+            upgrade.gearSlot().ifPresent(slot -> {
+                Component label = Component.translatable("research.oad2.applies_to");
+                graphics.text(font, label, left + 6, y + 31, TEXT_DIM, false);
+                int iconX = left + 9 + font.width(label);
+                for (Oad2Tier gearTier : Oad2Tier.values()) {
+                    if (gearTier.ordinal() >= tier.ordinal()) {
+                        graphics.item(new ItemStack(Oad2Items.ARMOR.get(gearTier).get(armorType(slot))), iconX, y + 26);
+                        iconX += 17;
+                    }
+                }
+            });
         }
         int completed = tier.ordinal() * max + level;
         for (int i = 0; i < upgrade.effects().size(); i++) {
@@ -665,6 +681,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int g = (argb >> 8 & 0xFF) / divisor;
         int b = (argb & 0xFF) / divisor;
         return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    private static ArmorType armorType(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> ArmorType.HELMET;
+            case CHEST -> ArmorType.CHESTPLATE;
+            case LEGS -> ArmorType.LEGGINGS;
+            default -> ArmorType.BOOTS;
+        };
     }
 
     private static Component name(Item item) {

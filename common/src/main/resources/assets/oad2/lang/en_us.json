@@ -29,6 +29,7 @@
   "research.oad2.view_upgrades": "View upgrades",
   "research.oad2.mastered_info": "You've mastered everything %s has to offer.",
   "research.oad2.review": "Review Research",
+  "research.oad2.applies_to": "Applies to",
   "research.oad2.archive": "Archive",
   "research.oad2.archive.description": "Deposit any gem. Every ore's archive boosts all of your research bonuses, with returns that slow as it grows.",
   "research.oad2.archive.global": "All research bonuses: +%s%%",
