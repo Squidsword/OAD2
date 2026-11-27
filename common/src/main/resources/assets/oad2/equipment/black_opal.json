@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "oad2:black_opal"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "oad2:black_opal"
+      }
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 package squidsword.oad2.platform.services;
 
+import net.minecraft.world.item.CreativeModeTab;
+
 public interface IPlatformHelper {
 
     /**
@@ -23,6 +25,13 @@ public interface IPlatformHelper {
      * @return True if in a development environment, false otherwise.
      */
     boolean isDevelopmentEnvironment();
+
+    /**
+     * Creates a creative tab builder positioned by the loader.
+     *
+     * @return A new creative tab builder.
+     */
+    CreativeModeTab.Builder creativeTabBuilder();
 
     /**
      * Gets the name of the environment type as a string.

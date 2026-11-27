@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "oad2:empyrium"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "oad2:empyrium"
+      }
+    ]
+  }
+}
