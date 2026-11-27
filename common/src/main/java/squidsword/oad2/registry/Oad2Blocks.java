@@ -5,10 +5,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.research.Oad2OreBlock;
 import squidsword.oad2.research.ResearchTableBlock;
 
 import java.util.EnumMap;
@@ -34,7 +34,7 @@ public final class Oad2Blocks {
 
     private static Block ore(BiConsumer<Identifier, Block> registrar, String name, Block base, Oad2Tier tier) {
         Identifier id = Constants.id(name);
-        Block block = new DropExperienceBlock(tier.oreExperience(),
+        Block block = new Oad2OreBlock(tier, tier.oreExperience(),
                 BlockBehaviour.Properties.ofLegacyCopy(base).setId(ResourceKey.create(Registries.BLOCK, id)));
         registrar.accept(id, block);
         return block;
