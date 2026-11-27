@@ -3,6 +3,8 @@
   "tooltip.oad2.requires": "Requires ",
   "tooltip.oad2.pickaxe": "%s Pickaxe",
   "tooltip.oad2.research": " Research",
+  "tooltip.oad2.applies_to": "Applies to",
+  "tooltip.oad2.applies_to.future": "...and all future tiers",
   "tooltip.oad2.tier.gem": "Tier %s Gem",
   "tooltip.oad2.tier.ore": "Tier %s Ore",
   "tooltip.oad2.tier.armor": "Tier %s Armor",

@@ -15,10 +15,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.tooltip.AppliesToTooltip;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMenu> {
 
@@ -360,7 +362,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.fill(pipX + pip * 7, y + 5, pipX + pip * 7 + 5, y + 10, pip < level ? color : LOCKED);
         }
         int gearX = pipX + max * 7 + 4;
-        upgrade.gearSlot().ifPresent(slot -> graphics.item(new ItemStack(Oad2Items.ARMOR.get(tier).get(armorType(slot))), gearX, y));
+        upgrade.gearSlot().ifPresent(slot -> {
+            Item gear = Oad2Items.ARMOR.get(tier).get(armorType(slot));
+            graphics.item(new ItemStack(gear), gearX, y);
+            if (isInside(mouseX, mouseY, gearX, y, 16, 16) && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+                graphics.setTooltipForNextFrame(font, AppliesToTooltip.lines(tier, List.of(gear)), Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
+            }
+        });
 
         if (upgrade.effects().isEmpty()) {
             graphics.text(font, upgrade.description(), left + 6, y + 16, maxed ? MASTERED : TEXT_DIM, false);
