@@ -46,7 +46,6 @@ public final class OreVeins {
     public static final int RESEARCH_RADIUS = 64;
     private static final int TICK_INTERVAL = 20;
     private static final int MAX_VEIN_BLOCKS = 8;
-    private static final long SALT = 0x0AD2_5EED_CAFEL;
 
     /** One placement type of vanilla diamond: veins per chunk, and whether height is trapezoid (true) or uniform from -64 to -4. */
     private record Placement(double perChunk, boolean trapezoid) {
@@ -228,7 +227,7 @@ public final class OreVeins {
     public static List<Vein> veins(ServerLevel level, int chunkX, int chunkZ) {
         long key = (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
         return CACHE.computeIfAbsent(key, ignored -> {
-            RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ SALT, key);
+            RandomSource random = new XoroshiroRandomSource(level.getDataStorage().computeIfAbsent(VeinSalt.TYPE).salt(), key);
             List<Vein> veins = new ArrayList<>();
             int bottom = level.getMinY();
             for (Placement placement : DIAMOND_PLACEMENTS) {

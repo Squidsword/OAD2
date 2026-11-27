@@ -6,6 +6,7 @@
   "mixins": [
     "BlockItemMixin",
     "EnchantmentHelperMixin",
+    "ItemMixin",
     "LivingEntityMixin",
     "PlayerMixin"
   ],
