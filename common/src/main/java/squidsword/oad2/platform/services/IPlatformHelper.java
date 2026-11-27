@@ -1,6 +1,10 @@
 package squidsword.oad2.platform.services;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.Level;
+import squidsword.oad2.research.ResearchData;
 
 public interface IPlatformHelper {
 
@@ -32,6 +36,40 @@ public interface IPlatformHelper {
      * @return A new creative tab builder.
      */
     CreativeModeTab.Builder creativeTabBuilder();
+
+    /**
+     * Gets the player's research, stored on the player by the loader.
+     *
+     * @param player The player to read.
+     * @return The player's research.
+     */
+    ResearchData getResearch(Player player);
+
+    /**
+     * Replaces the player's research.
+     *
+     * @param player   The player to write.
+     * @param research The new research.
+     */
+    void setResearch(Player player, ResearchData research);
+
+    /**
+     * Checks whether a player placed the block at this position, as tracked for ore blocks.
+     *
+     * @param level The level.
+     * @param pos   The position.
+     * @return True if a player placed it.
+     */
+    boolean isPlayerPlaced(Level level, BlockPos pos);
+
+    /**
+     * Marks or clears a position as player-placed, saved with the chunk.
+     *
+     * @param level  The level.
+     * @param pos    The position.
+     * @param placed Whether a player placed it.
+     */
+    void setPlayerPlaced(Level level, BlockPos pos, boolean placed);
 
     /**
      * Gets the name of the environment type as a string.

@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:story/shiny_gear",
+  "criteria": {
+    "mastered_gear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:diamond_helmet",
+              "minecraft:netherite_helmet"
+            ]
+          },
+          {
+            "items": [
+              "minecraft:diamond_chestplate",
+              "minecraft:netherite_chestplate"
+            ]
+          },
+          {
+            "items": [
+              "minecraft:diamond_leggings",
+              "minecraft:netherite_leggings"
+            ]
+          },
+          {
+            "items": [
+              "minecraft:diamond_boots",
+              "minecraft:netherite_boots"
+            ]
+          },
+          {
+            "items": [
+              "minecraft:diamond_pickaxe",
+              "minecraft:netherite_pickaxe"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mastered_gear"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:research_table"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.oad2.research_table.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.research_table.description"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "oad2:advancement_reward/research_table"
+    ],
+    "recipes": [
+      "oad2:research_table"
+    ],
+    "function": "oad2:research_table_unlocked"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#oad2:needs_black_opal_tool",
+    "#oad2:needs_mythril_tool",
+    "#oad2:needs_aetherium_tool",
+    "#oad2:needs_empyrium_tool"
+  ]
+}

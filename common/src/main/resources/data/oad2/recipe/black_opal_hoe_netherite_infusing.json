@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "oad2:black_opal_hoe",
+  "addition": "#minecraft:netherite_tool_materials",
+  "result": {
+    "id": "oad2:black_opal_hoe",
+    "components": {
+      "oad2:netherite_infused": {},
+      "minecraft:damage_resistant": {
+        "types": "#minecraft:is_fire"
+      }
+    }
+  }
+}

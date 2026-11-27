@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "minecraft:block/oak_planks",
+    "up": "oad2:block/research_table_top",
+    "particle": "oad2:block/research_table_front",
+    "north": "oad2:block/research_table_front",
+    "west": "oad2:block/research_table_front",
+    "south": "oad2:block/research_table_side",
+    "east": "oad2:block/research_table_side"
+  }
+}

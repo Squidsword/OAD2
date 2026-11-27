@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:book",
+    "D": "minecraft:diamond",
+    "T": "minecraft:crafting_table",
+    "S": "minecraft:cobbled_deepslate"
+  },
+  "pattern": [
+    "BBB",
+    "DTD",
+    "SSS"
+  ],
+  "result": {
+    "id": "oad2:research_table"
+  }
+}

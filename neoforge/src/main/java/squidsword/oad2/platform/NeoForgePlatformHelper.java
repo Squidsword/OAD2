@@ -1,11 +1,30 @@
 package squidsword.oad2.platform;
 
 import squidsword.oad2.platform.services.IPlatformHelper;
+import squidsword.oad2.research.ResearchData;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
+
+    public static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentType.<Set<Long>>builder(() -> Set.of())
+            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
+            .build();
+    public static final AttachmentType<ResearchData> RESEARCH = AttachmentType.builder(() -> ResearchData.EMPTY)
+            .serialize(ResearchData.MAP_CODEC)
+            .copyOnDeath()
+            .build();
 
     @Override
     public String getPlatformName() {
@@ -28,5 +47,34 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public CreativeModeTab.Builder creativeTabBuilder() {
         return CreativeModeTab.builder();
+    }
+
+    @Override
+    public ResearchData getResearch(Player player) {
+        return player.getData(RESEARCH);
+    }
+
+    @Override
+    public void setResearch(Player player, ResearchData research) {
+        player.setData(RESEARCH, research);
+    }
+
+    @Override
+    public boolean isPlayerPlaced(Level level, BlockPos pos) {
+        return placed(level.getChunkAt(pos)).contains(pos.asLong());
+    }
+
+    @Override
+    public void setPlayerPlaced(Level level, BlockPos pos, boolean placed) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        Set<Long> positions = new HashSet<>(placed(chunk));
+        if (placed ? positions.add(pos.asLong()) : positions.remove(pos.asLong())) {
+            chunk.setData(PLACED_ORES, Set.copyOf(positions));
+            chunk.markUnsaved();
+        }
+    }
+
+    private static Set<Long> placed(LevelChunk chunk) {
+        return chunk.getData(PLACED_ORES);
     }
 }

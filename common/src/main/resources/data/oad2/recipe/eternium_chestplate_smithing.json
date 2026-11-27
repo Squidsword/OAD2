@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "oad2:eternium_upgrade_smithing_template",
+  "base": "oad2:empyrium_chestplate",
+  "addition": "#oad2:eternium_tool_materials",
+  "result": {
+    "id": "oad2:eternium_chestplate"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "oad2:pink_sapphire"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "oad2:pink_sapphire"
+      }
+    ]
+  }
+}

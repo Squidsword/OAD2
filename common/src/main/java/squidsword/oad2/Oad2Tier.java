@@ -1,29 +1,43 @@
 package squidsword.oad2;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 
-public enum Oad2Tier {
-    PURPLE_SAPPHIRE("purple_sapphire", 46, 3, 0, 35, UniformInt.of(4, 8)),
-    BLACK_OPAL("black_opal", 64, 4, 0, 15, UniformInt.of(5, 9)),
-    MYTHRIL("mythril", 90, 5, 0.05F, 20, UniformInt.of(6, 10)),
-    AETHERIUM("aetherium", 128, 6, 0.1F, 18, UniformInt.of(7, 11)),
-    EMPYRIUM("empyrium", 180, 7, 0.15F, 15, UniformInt.of(8, 12)),
-    ETERNIUM("eternium", 256, 8, 0.2F, 25, UniformInt.of(9, 13));
+import net.minecraft.world.level.block.Block;
+
+import java.util.Optional;
+
+public enum Oad2Tier implements StringRepresentable {
+    PINK_SAPPHIRE("pink_sapphire", 0xA541D7, 46, 3, 0, 35, UniformInt.of(4, 8)),
+    BLACK_OPAL("black_opal", 0xAA78E0, 64, 4, 0, 15, UniformInt.of(5, 9)),
+    MYTHRIL("mythril", 0xA8B6D9, 90, 5, 0.05F, 20, UniformInt.of(6, 10)),
+    AETHERIUM("aetherium", 0x84B1FA, 128, 6, 0.1F, 18, UniformInt.of(7, 11)),
+    EMPYRIUM("empyrium", 0xF98E05, 180, 7, 0.15F, 15, UniformInt.of(8, 12)),
+    ETERNIUM("eternium", 0xFEAEF9, 256, 8, 0.2F, 25, UniformInt.of(9, 13));
+
+    public static final Codec<Oad2Tier> CODEC = StringRepresentable.fromEnum(Oad2Tier::values);
 
     private final String id;
+    private final int nameColor;
     private final ArmorMaterial armorMaterial;
+    private final ToolMaterial toolMaterial;
     private final IntProvider oreExperience;
 
-    Oad2Tier(String id, int armorDurability, float toughness, float knockbackResistance, int enchantability, IntProvider oreExperience) {
+    Oad2Tier(String id, int nameColor, int armorDurability, float toughness, float knockbackResistance, int enchantability, IntProvider oreExperience) {
         this.id = id;
+        this.nameColor = nameColor;
         this.oreExperience = oreExperience;
         this.armorMaterial = new ArmorMaterial(
                 armorDurability,
@@ -34,14 +48,47 @@ public enum Oad2Tier {
                 knockbackResistance,
                 TagKey.create(Registries.ITEM, Constants.id("repairs_" + id + "_armor")),
                 ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id(id)));
+
+        int level = ordinal() + 1;
+        int toolDurability = Math.round(ToolMaterial.DIAMOND.durability() * armorDurability / (float) ArmorMaterials.DIAMOND.durability());
+        float toolSpeed = ToolMaterial.DIAMOND.speed() + 2 * level;
+        float attackBonus = ToolMaterial.DIAMOND.attackDamageBonus() + level;
+        TagKey<Block> incorrectBlocks = TagKey.create(Registries.BLOCK, Constants.id("incorrect_for_" + id + "_tool"));
+        TagKey<Item> toolMaterials = TagKey.create(Registries.ITEM, Constants.id(id + "_tool_materials"));
+        this.toolMaterial = new ToolMaterial(incorrectBlocks, toolDurability, toolSpeed, attackBonus, enchantability, toolMaterials);
     }
 
     public String id() {
         return id;
     }
 
+    @Override
+    public String getSerializedName() {
+        return id;
+    }
+
+    public int nameColor() {
+        return nameColor;
+    }
+
+    public Identifier tooltipStyle() {
+        return Constants.id(id);
+    }
+
+    public Optional<Oad2Tier> previous() {
+        return ordinal() == 0 ? Optional.empty() : Optional.of(values()[ordinal() - 1]);
+    }
+
+    public Optional<Oad2Tier> next() {
+        return ordinal() + 1 < values().length ? Optional.of(values()[ordinal() + 1]) : Optional.empty();
+    }
+
     public ArmorMaterial armorMaterial() {
         return armorMaterial;
+    }
+
+    public ToolMaterial toolMaterial() {
+        return toolMaterial;
     }
 
     public IntProvider oreExperience() {

@@ -17,6 +17,9 @@
     "entrypoints": {
         "main": [
             "squidsword.oad2.Oad2Fabric"
+        ],
+        "client": [
+            "squidsword.oad2.Oad2FabricClient"
         ]
     },
     "mixins": [

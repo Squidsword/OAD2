@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.research.ResearchTableBlock;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -16,10 +17,15 @@ import java.util.function.BiConsumer;
 
 public final class Oad2Blocks {
 
+    public static Block RESEARCH_TABLE;
     public static final Map<Oad2Tier, Block> ORES = new EnumMap<>(Oad2Tier.class);
     public static final Map<Oad2Tier, Block> DEEPSLATE_ORES = new EnumMap<>(Oad2Tier.class);
 
     public static void register(BiConsumer<Identifier, Block> registrar) {
+        Identifier researchTable = Constants.id("research_table");
+        RESEARCH_TABLE = new ResearchTableBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.CRAFTING_TABLE).setId(ResourceKey.create(Registries.BLOCK, researchTable)));
+        registrar.accept(researchTable, RESEARCH_TABLE);
+
         for (Oad2Tier tier : Oad2Tier.values()) {
             ORES.put(tier, ore(registrar, tier.id() + "_ore", Blocks.DIAMOND_ORE, tier));
             DEEPSLATE_ORES.put(tier, ore(registrar, "deepslate_" + tier.id() + "_ore", Blocks.DEEPSLATE_DIAMOND_ORE, tier));

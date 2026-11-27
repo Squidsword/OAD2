@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "oad2:research_table"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "oad2:blocks/research_table"
+}

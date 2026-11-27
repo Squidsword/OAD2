@@ -1,4 +1,4 @@
-# Ores Above Diamonds 2
+# OAD2: Ores Above Diamonds 2
 
 Successor to [Ores Above Diamonds](https://www.curseforge.com/minecraft/mc-mods/ores-above-diamonds). Adds Amethyst and Black Opal, two ores rarer and stronger than diamond.
 

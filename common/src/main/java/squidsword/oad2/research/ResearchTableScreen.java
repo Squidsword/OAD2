@@ -1,0 +1,599 @@
+package squidsword.oad2.research;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.registry.Oad2Items;
+
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMenu> {
+
+    private static final int VIEW_X = 8;
+    private static final int VIEW_Y = 18;
+    private static final int VIEW_WIDTH = 300;
+    private static final int VIEW_HEIGHT = 132;
+    /** Icon, name and status stacked on an overview card. */
+    private static final int CARD_CONTENT_HEIGHT = 43;
+    private static final int CARD_WIDTH = 96;
+    private static final int BUTTON_WIDTH = 84;
+    private static final int BUTTON_HEIGHT = 40;
+    private static final int CHEVRON_WIDTH = 16;
+    private static final int TAB_WIDTH = 26;
+    private static final int TAB_HEIGHT = 22;
+    private static final int HEADER_HEIGHT = 30;
+    private static final int ROW_HEIGHT = 24;
+    private static final int SCROLLBAR = 3;
+    private static final int UPGRADE_BUTTON_WIDTH = 50;
+    private static final int SECTION_HEIGHT = 16;
+    private static final int DISCOVERY_HEIGHT = 38;
+    private static final DecimalFormat RARITY_FORMAT = new DecimalFormat("0.#");
+    private static final int UPGRADE_BUTTON_HEIGHT = 22;
+
+    private static final int PANEL = 0xFF231C2B;
+    private static final int PANEL_BORDER = 0xFF4A3A5C;
+    private static final int CARD = 0xFF2F2639;
+    private static final int CARD_HOVER = 0xFF3C3148;
+    private static final int LOCKED = 0xFF1A1520;
+    private static final int BUTTON_EDGE = 0xFF0B080E;
+    private static final int TEXT = 0xFFE6E0EC;
+    private static final int TEXT_DIM = 0xFF8C8496;
+    private static final int MASTERED = 0xFF7FE08A;
+    private static final int DIAMOND = 0xFF55FFFF;
+
+    private static final int REVIEW_BUTTON_WIDTH = 100;
+
+    /** -1 is the overview, 0 is Diamond, and 1 onward are tiers by ordinal + 1. */
+    private int tab = -1;
+    private int scroll;
+    private boolean draggingView;
+    private boolean reviewing;
+    private boolean wasMaxed;
+
+    private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
+    }
+
+    public ResearchTableScreen(ResearchTableMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3, VIEW_Y + VIEW_HEIGHT + 14);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        extractTabs(graphics, mouseX, mouseY);
+        graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, PANEL_BORDER);
+        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
+        extractSelectedTab(graphics);
+
+        int viewLeft = leftPos + VIEW_X;
+        int viewTop = topPos + VIEW_Y;
+        graphics.enableScissor(viewLeft, viewTop, viewLeft + VIEW_WIDTH, viewTop + VIEW_HEIGHT);
+        if (tab == -1) {
+            extractOverview(graphics, viewLeft, viewTop, mouseX, mouseY);
+        } else {
+            extractPane(graphics, viewLeft, viewTop - scroll, mouseX, mouseY);
+        }
+        graphics.disableScissor();
+
+        if (tab == -1) {
+            extractScrollbar(graphics, viewLeft, viewTop + VIEW_HEIGHT + 6, VIEW_WIDTH, maxScroll(), true);
+        } else {
+            extractScrollbar(graphics, viewLeft + VIEW_WIDTH + 3, viewTop, VIEW_HEIGHT, maxScroll(), false);
+        }
+    }
+
+    // Tabs
+
+    private List<Integer> tabs() {
+        List<Integer> tabs = new ArrayList<>(List.of(-1, 0));
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            if (menu.isDiscovered(tier)) {
+                tabs.add(tier.ordinal() + 1);
+            }
+        }
+        return tabs;
+    }
+
+    private void extractTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        List<Integer> tabs = tabs();
+        for (int i = 0; i < tabs.size(); i++) {
+            int x = tabX(i);
+            int y = topPos - TAB_HEIGHT + 2;
+            boolean hovered = isInside(mouseX, mouseY, x, y, TAB_WIDTH, TAB_HEIGHT - 2);
+            graphics.fill(x, y, x + TAB_WIDTH, y + TAB_HEIGHT, PANEL_BORDER);
+            graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, y + TAB_HEIGHT, hovered ? CARD_HOVER : LOCKED);
+            graphics.item(new ItemStack(tabIcon(tabs.get(i))), x + 5, y + 3);
+            if (hovered) {
+                graphics.setTooltipForNextFrame(font, tabName(tabs.get(i)), mouseX, mouseY);
+            }
+        }
+    }
+
+    private void extractSelectedTab(GuiGraphicsExtractor graphics) {
+        int i = tabs().indexOf(tab);
+        int x = tabX(i);
+        int y = topPos - TAB_HEIGHT;
+        graphics.fill(x, y, x + TAB_WIDTH, topPos, PANEL_BORDER);
+        graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, topPos + 1, PANEL);
+        graphics.item(new ItemStack(tabIcon(tab)), x + 5, y + 3);
+    }
+
+    private int tabX(int index) {
+        return leftPos + 4 + index * (TAB_WIDTH + 2);
+    }
+
+    private static Item tabIcon(int tab) {
+        if (tab == -1) {
+            return Oad2Items.RESEARCH_TABLE;
+        }
+        return tab == 0 ? Items.DIAMOND : Oad2Items.MATERIALS.get(Oad2Tier.values()[tab - 1]);
+    }
+
+    private Component tabName(int tab) {
+        return tab == -1 ? title : name(tabIcon(tab));
+    }
+
+    private void openTab(int newTab) {
+        tab = newTab;
+        scroll = 0;
+        reviewing = false;
+    }
+
+    // Overview: Diamond > tier > ... > Discover next
+
+    private List<Element> overview() {
+        List<Element> elements = new ArrayList<>();
+        int x = 0;
+        elements.add(new Element(null, false, x, CARD_WIDTH));
+        x += CARD_WIDTH + CHEVRON_WIDTH;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            if (!menu.isDiscovered(tier)) {
+                elements.add(new Element(tier, true, x, BUTTON_WIDTH));
+                break;
+            }
+            elements.add(new Element(tier, false, x, CARD_WIDTH));
+            x += CARD_WIDTH + CHEVRON_WIDTH;
+        }
+        return elements;
+    }
+
+    private void extractOverview(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+        List<Element> elements = overview();
+        for (int i = 0; i < elements.size(); i++) {
+            Element element = elements.get(i);
+            int x = left + element.x() - scroll;
+            if (i > 0) {
+                graphics.centeredText(font, Component.literal("›"), x - CHEVRON_WIDTH / 2, top + VIEW_HEIGHT / 2 - 4, TEXT_DIM);
+            }
+            if (element.discoverButton()) {
+                extractDiscoverButton(graphics, element.tier(), x, top + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2, mouseX, mouseY);
+            } else {
+                extractCard(graphics, element.tier(), x, top, isInside(mouseX, mouseY, x, top, CARD_WIDTH, VIEW_HEIGHT));
+            }
+        }
+    }
+
+    private void extractCard(GuiGraphicsExtractor graphics, Oad2Tier tier, int x, int y, boolean hovered) {
+        graphics.fill(x, y, x + CARD_WIDTH, y + VIEW_HEIGHT, hovered ? CARD_HOVER : CARD);
+        Item icon = tier == null ? Items.DIAMOND : Oad2Items.MATERIALS.get(tier);
+        int color = tier == null ? DIAMOND : opaque(tier.nameColor());
+        int top = y + (VIEW_HEIGHT - CARD_CONTENT_HEIGHT) / 2;
+        graphics.item(new ItemStack(icon), x + CARD_WIDTH / 2 - 8, top);
+        graphics.centeredText(font, name(icon), x + CARD_WIDTH / 2, top + 22, color);
+        boolean mastered = tier == null || menu.isMaxed(tier);
+        Component status = mastered
+                ? Component.translatable("research.oad2.mastered")
+                : Component.translatable("research.oad2.progress", progress(tier), totalLevels());
+        graphics.centeredText(font, status, x + CARD_WIDTH / 2, top + 36, mastered ? MASTERED : TEXT_DIM);
+    }
+
+    private int progress(Oad2Tier tier) {
+        int total = 0;
+        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            total += menu.level(tier, upgrade);
+        }
+        return total;
+    }
+
+    private static int totalLevels() {
+        int total = 0;
+        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            total += upgrade.maxLevel();
+        }
+        return total;
+    }
+
+    private void extractDiscoverButton(GuiGraphicsExtractor graphics, Oad2Tier tier, int x, int y, int mouseX, int mouseY) {
+        boolean enabled = menu.canDiscover(tier, minecraft.player);
+        boolean hovered = enabled && isInside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
+        int color = opaque(tier.nameColor());
+        extractButtonFrame(graphics, x, y, BUTTON_WIDTH, BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
+        int textColor = enabled ? 0xFFFFFFFF : TEXT_DIM;
+        // Glyphs are 7px tall. Two lines sit 11px apart, so the pair is 18px tall.
+        if (menu.isUnlockable(tier)) {
+            int top = y + (BUTTON_HEIGHT - 18) / 2;
+            graphics.centeredText(font, Component.translatable("research.oad2.discover"), x + BUTTON_WIDTH / 2, top, textColor);
+            graphics.centeredText(font, name(Oad2Items.MATERIALS.get(tier)), x + BUTTON_WIDTH / 2, top + 11, enabled ? color : TEXT_DIM);
+        } else {
+            graphics.centeredText(font, Component.literal("???"), x + BUTTON_WIDTH / 2, y + (BUTTON_HEIGHT - 7) / 2, TEXT_DIM);
+        }
+
+        if (!menu.isUnlockable(tier)) {
+            if (isInside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT)) {
+                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", name(Oad2Items.previousMaterial(tier))), mouseX, mouseY);
+            }
+            return;
+        }
+        Item cost = Oad2Items.previousMaterial(tier);
+        graphics.item(new ItemStack(cost), x + BUTTON_WIDTH / 2 - 14, y + BUTTON_HEIGHT + 4);
+        graphics.text(font, String.valueOf(ResearchTableMenu.DISCOVER_COST), x + BUTTON_WIDTH / 2 + 4, y + BUTTON_HEIGHT + 8, textColor);
+    }
+
+    // Panes
+
+    private void extractPane(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+        Item icon = tabIcon(tab);
+        int color = tab == 0 ? DIAMOND : opaque(Oad2Tier.values()[tab - 1].nameColor());
+        graphics.item(new ItemStack(icon), left + 4, top + 4);
+        graphics.text(font, name(icon), left + 26, top + 8, color, false);
+
+        int rowY = top + HEADER_HEIGHT;
+        if (showingLore()) {
+            graphics.text(font, Component.translatable("research.oad2.mastered"), left + 4, rowY, MASTERED, false);
+            rowY += 14;
+            graphics.textWithWordWrap(font, lore(), left + 4, rowY, VIEW_WIDTH - 8, TEXT, false);
+            rowY += wrappedHeight(lore()) + 8;
+            graphics.textWithWordWrap(font, masteredInfo(), left + 4, rowY, VIEW_WIDTH - 8, TEXT_DIM, false);
+            if (tab > 0) {
+                rowY += wrappedHeight(masteredInfo()) + 8;
+                boolean hovered = isInside(mouseX, mouseY, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)
+                        && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+                extractButtonFrame(graphics, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
+                graphics.centeredText(font, Component.translatable("research.oad2.review"), left + 4 + REVIEW_BUTTON_WIDTH / 2, rowY + 7, 0xFFFFFFFF);
+                Oad2Tier mastered = Oad2Tier.values()[tab - 1];
+                if (mastered.next().isPresent()) {
+                    Oad2Tier next = mastered.next().get();
+                    Component hint = Component.translatable("research.oad2.keep_mining",
+                            name(Oad2Items.MATERIALS.get(mastered)), name(Oad2Items.MATERIALS.get(next)));
+                    int hintX = left + REVIEW_BUTTON_WIDTH + 12;
+                    int hintWidth = VIEW_WIDTH - REVIEW_BUTTON_WIDTH - 16;
+                    int hintHeight = font.split(hint, hintWidth).size() * font.lineHeight;
+                    graphics.textWithWordWrap(font, hint, hintX, rowY + (UPGRADE_BUTTON_HEIGHT - hintHeight) / 2 + 1, hintWidth, TEXT_DIM, false);
+                }
+            }
+            return;
+        }
+        Oad2Tier tier = Oad2Tier.values()[tab - 1];
+        for (PaneEntry entry : paneLayout()) {
+            int y = top + entry.y();
+            switch (entry.kind()) {
+                case SECTION -> {
+                    graphics.text(font, entry.title(), left + 2, y + 5, color, false);
+                    graphics.fill(left + 4 + font.width(entry.title()), y + 9, left + VIEW_WIDTH, y + 10, PANEL_BORDER);
+                }
+                case UPGRADE -> extractUpgradeRow(graphics, tier, entry.upgrade(), left, y, entry.height(), mouseX, mouseY);
+                case DISCOVERY -> extractDiscovery(graphics, tier, entry.discovery(), left, y, entry.height());
+            }
+        }
+    }
+
+    private enum Kind { SECTION, UPGRADE, DISCOVERY }
+
+    private record PaneEntry(Kind kind, Component title, ResearchUpgrade upgrade, ResearchDiscovery discovery, int y, int height) {
+    }
+
+    private List<PaneEntry> paneLayout() {
+        List<PaneEntry> entries = new ArrayList<>();
+        int y = HEADER_HEIGHT;
+        entries.add(new PaneEntry(Kind.SECTION, ResearchSection.DISCOVERY.displayName(), null, null, y, SECTION_HEIGHT));
+        y += SECTION_HEIGHT;
+        Oad2Tier tier = Oad2Tier.values()[tab - 1];
+        for (ResearchDiscovery discovery : ResearchDiscovery.values()) {
+            int height = discoveryHeight(tier, discovery);
+            entries.add(new PaneEntry(Kind.DISCOVERY, null, null, discovery, y, height));
+            y += height + 2;
+        }
+        ResearchSection section = ResearchSection.DISCOVERY;
+        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            if (upgrade.section() != section) {
+                section = upgrade.section();
+                entries.add(new PaneEntry(Kind.SECTION, section.displayName(), null, null, y, SECTION_HEIGHT));
+                y += SECTION_HEIGHT;
+            }
+            int height = Math.max(UPGRADE_BUTTON_HEIGHT + 6, 16 + upgrade.effects().size() * 10 + 2);
+            entries.add(new PaneEntry(Kind.UPGRADE, null, upgrade, null, y, height));
+            y += height + 2;
+        }
+        return entries;
+    }
+
+    private void extractUpgradeRow(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchUpgrade upgrade, int left, int y, int height, int mouseX, int mouseY) {
+        int level = menu.level(tier, upgrade);
+        int max = upgrade.maxLevel();
+        boolean maxed = level >= max;
+        int color = opaque(tier.nameColor());
+        graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
+        graphics.text(font, upgrade.displayName(), left + 6, y + 4, TEXT, false);
+        int pipX = left + 12 + font.width(upgrade.displayName());
+        for (int pip = 0; pip < max; pip++) {
+            graphics.fill(pipX + pip * 7, y + 5, pipX + pip * 7 + 5, y + 10, pip < level ? color : LOCKED);
+        }
+
+        int completed = tier.ordinal() * max + level;
+        for (int i = 0; i < upgrade.effects().size(); i++) {
+            ResearchUpgrade.Effect effect = upgrade.effects().get(i);
+            Component line = effect.displayName().copy().append(": ").withColor(TEXT_DIM)
+                    .append(Component.literal(format(effect, completed)).withColor(maxed ? MASTERED : TEXT));
+            if (!maxed) {
+                line = line.copy().append(Component.literal(" › ").withColor(TEXT_DIM))
+                        .append(Component.literal(format(effect, completed + 1)).withColor(color));
+            }
+            graphics.text(font, line, left + 6, y + 16 + i * 10, TEXT, false);
+        }
+
+        int buttonX = left + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
+        int buttonY = y + (height - UPGRADE_BUTTON_HEIGHT) / 2;
+        if (maxed) {
+            graphics.centeredText(font, Component.translatable("research.oad2.max"), buttonX + UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, MASTERED);
+            return;
+        }
+        extractCostButton(graphics, Oad2Items.previousMaterial(tier), String.valueOf(upgrade.cost(level + 1)),
+                menu.canUpgrade(tier, upgrade, minecraft.player), color, buttonX, buttonY, mouseX, mouseY);
+    }
+
+    private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height) {
+        int mined = menu.mined(tier);
+        graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
+        graphics.text(font, discovery.displayName(), left + 6, y + 4, TEXT, false);
+        int lineY = y + 16;
+        if (discovery == ResearchDiscovery.SPAWN_CHANCE) {
+            graphics.text(font, Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(totalRarity(tier)), name(Items.DIAMOND)),
+                    left + 6, lineY, opaque(tier.nameColor()), false);
+            if (tier.previous().isPresent()) {
+                lineY += 10;
+                graphics.text(font, Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(ResearchDiscovery.rarity(mined)),
+                        name(Oad2Items.previousMaterial(tier))), left + 6, lineY, TEXT_DIM, false);
+            }
+        } else {
+            graphics.text(font, Component.translatable("research.oad2.discovery.blocks", ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.maxVeinSize(mined)),
+                    left + 6, lineY, opaque(tier.nameColor()), false);
+        }
+        Component detail = Component.translatable("research.oad2.discovery.mined", mined, name(previousOre(tier)));
+        int next = ResearchDiscovery.nextVeinStep(mined);
+        if (discovery == ResearchDiscovery.VEIN_SIZE && next > 0) {
+            detail = detail.copy().append(Component.translatable("research.oad2.discovery.next_at", next));
+        }
+        graphics.text(font, detail, left + 6, lineY + 10, TEXT_DIM, false);
+    }
+
+    /** Rarity against diamond: every tier's research multiplied up the chain. */
+    private double totalRarity(Oad2Tier tier) {
+        double rarity = 1;
+        for (Oad2Tier step : Oad2Tier.values()) {
+            rarity *= ResearchDiscovery.rarity(menu.mined(step));
+            if (step == tier) {
+                return rarity;
+            }
+        }
+        return rarity;
+    }
+
+    private static int discoveryHeight(Oad2Tier tier, ResearchDiscovery discovery) {
+        return discovery == ResearchDiscovery.SPAWN_CHANCE && tier.previous().isPresent() ? DISCOVERY_HEIGHT + 10 : DISCOVERY_HEIGHT;
+    }
+
+    private static Item previousOre(Oad2Tier tier) {
+        return tier.previous().map(Oad2Items.ORES::get).orElse(Items.DIAMOND_ORE);
+    }
+
+    /** A dark outer edge, a 1px frame in the ore's color (grey when disabled), then the fill. */
+    private static void extractButtonFrame(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color, boolean enabled, int fillDivisor) {
+        graphics.fill(x, y, x + width, y + height, BUTTON_EDGE);
+        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, enabled ? color : PANEL_BORDER);
+        graphics.fill(x + 2, y + 2, x + width - 2, y + height - 2, enabled ? dim(color, fillDivisor) : LOCKED);
+    }
+
+    private void extractCostButton(GuiGraphicsExtractor graphics, Item item, String label, boolean enabled, int color, int x, int y, int mouseX, int mouseY) {
+        boolean hovered = enabled && isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)
+                && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+        extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
+        graphics.item(new ItemStack(item), x + 4, y + 3);
+        graphics.text(font, label, x + 24, y + 7, enabled ? 0xFFFFFFFF : TEXT_DIM, false);
+    }
+
+    private static String format(ResearchUpgrade.Effect effect, int completed) {
+        String value = "+" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(effect.step() * completed);
+        return effect.percent() ? value + "%" : value;
+    }
+
+    /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches back to the upgrades. */
+    private boolean showingLore() {
+        return tab == 0 || tab > 0 && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !reviewing;
+    }
+
+    private Component lore() {
+        String id = tab == 0 ? "diamond" : Oad2Tier.values()[tab - 1].id();
+        return Component.translatable("research.oad2.lore." + id).withStyle(style -> style.withItalic(true));
+    }
+
+    private Component masteredInfo() {
+        return Component.translatable("research.oad2.mastered_info", name(tabIcon(tab)));
+    }
+
+    private int loreButtonY() {
+        return HEADER_HEIGHT + 14 + wrappedHeight(lore()) + 8 + wrappedHeight(masteredInfo()) + 8;
+    }
+
+    private int paneHeight() {
+        if (showingLore()) {
+            return tab == 0 ? loreButtonY() - 8 : loreButtonY() + UPGRADE_BUTTON_HEIGHT + 4;
+        }
+        PaneEntry last = paneLayout().getLast();
+        return last.y() + last.height() + 4;
+    }
+
+    private int wrappedHeight(Component text) {
+        return font.split(text, VIEW_WIDTH - 8).size() * font.lineHeight;
+    }
+
+    // Input
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int mouseX = (int) event.x();
+        int mouseY = (int) event.y();
+        draggingView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+
+        List<Integer> tabs = tabs();
+        for (int i = 0; i < tabs.size(); i++) {
+            if (isInside(mouseX, mouseY, tabX(i), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT)) {
+                openTab(tabs.get(i));
+                return true;
+            }
+        }
+
+        if (tab == -1 && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+            int top = topPos + VIEW_Y;
+            for (Element element : overview()) {
+                int x = leftPos + VIEW_X + element.x() - scroll;
+                if (element.discoverButton()) {
+                    int id = ResearchTableMenu.discoverButton(element.tier());
+                    if (isInside(mouseX, mouseY, x, top + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2, BUTTON_WIDTH, BUTTON_HEIGHT)
+                            && menu.clickMenuButton(minecraft.player, id)) {
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+                        return true;
+                    }
+                } else if (isInside(mouseX, mouseY, x, top, CARD_WIDTH, VIEW_HEIGHT)) {
+                    openTab(element.tier() == null ? 0 : element.tier().ordinal() + 1);
+                    return true;
+                }
+            }
+        }
+        if (tab > 0 && showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
+                && isInside(mouseX, mouseY, leftPos + VIEW_X + 4, topPos + VIEW_Y - scroll + loreButtonY(), REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
+            reviewing = true;
+            scroll = 0;
+            return true;
+        }
+        if (tab > 0 && !showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+            Oad2Tier tier = Oad2Tier.values()[tab - 1];
+            int buttonX = leftPos + VIEW_X + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
+            int top = topPos + VIEW_Y - scroll;
+            for (PaneEntry entry : paneLayout()) {
+                int y = top + entry.y();
+                if (entry.kind() == Kind.UPGRADE) {
+                    int buttonY = y + (entry.height() - UPGRADE_BUTTON_HEIGHT) / 2;
+                    if (press(mouseX, mouseY, buttonX, buttonY, ResearchTableMenu.upgradeButton(tier, entry.upgrade()))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        double amount = tab == -1 && horizontal != 0 ? horizontal : vertical;
+        scrollBy((int) (-amount * 24));
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (!draggingView) {
+            return super.mouseDragged(event, dragX, dragY);
+        }
+        scrollBy((int) -(tab == -1 ? dragX : dragY));
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        draggingView = false;
+        return super.mouseReleased(event);
+    }
+
+    /** Jumps to the lore the moment the last upgrade is bought. */
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        boolean maxed = tab > 0 && menu.isMaxed(Oad2Tier.values()[tab - 1]);
+        if (maxed && !wasMaxed && !reviewing) {
+            scroll = 0;
+        }
+        wasMaxed = maxed;
+    }
+
+    private boolean press(int mouseX, int mouseY, int x, int y, int id) {
+        if (isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT) && menu.clickMenuButton(minecraft.player, id)) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+            return true;
+        }
+        return false;
+    }
+
+    private void scrollBy(int amount) {
+        scroll = Mth.clamp(scroll + amount, 0, maxScroll());
+    }
+
+    private int maxScroll() {
+        if (tab != -1) {
+            return Math.max(0, paneHeight() - VIEW_HEIGHT);
+        }
+        List<Element> elements = overview();
+        Element last = elements.getLast();
+        return Math.max(0, last.x() + last.width() - VIEW_WIDTH);
+    }
+
+    // Drawing helpers
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(font, tabName(tab), titleLabelX, titleLabelY, TEXT, false);
+    }
+
+    private void extractScrollbar(GuiGraphicsExtractor graphics, int x, int y, int length, int maxScroll, boolean horizontal) {
+        if (maxScroll == 0) {
+            return;
+        }
+        int thumb = length * length / (length + maxScroll);
+        int offset = (length - thumb) * scroll / maxScroll;
+        if (horizontal) {
+            graphics.fill(x, y, x + length, y + SCROLLBAR - 1, LOCKED);
+            graphics.fill(x + offset, y, x + offset + thumb, y + SCROLLBAR - 1, PANEL_BORDER);
+        } else {
+            graphics.fill(x, y, x + SCROLLBAR - 1, y + length, LOCKED);
+            graphics.fill(x, y + offset, x + SCROLLBAR - 1, y + offset + thumb, PANEL_BORDER);
+        }
+    }
+
+    private static boolean isInside(int mouseX, int mouseY, int x, int y, int width, int height) {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+    }
+
+    private static int opaque(int rgb) {
+        return 0xFF000000 | rgb;
+    }
+
+    private static int dim(int argb, int divisor) {
+        int r = (argb >> 16 & 0xFF) / divisor;
+        int g = (argb >> 8 & 0xFF) / divisor;
+        int b = (argb & 0xFF) / divisor;
+        return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    private static Component name(Item item) {
+        return Component.translatable(item.getDescriptionId());
+    }
+}

@@ -1,21 +1,50 @@
 package squidsword.oad2;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Blocks;
+import squidsword.oad2.research.ResearchCommands;
+import squidsword.oad2.research.ResearchMining;
+import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2CreativeTabs;
+import squidsword.oad2.platform.NeoForgePlatformHelper;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.registry.Oad2Menus;
+import squidsword.oad2.tooltip.Oad2Tooltips;
 
 @Mod(Constants.MOD_ID)
 public class Oad2NeoForge {
 
     public Oad2NeoForge(IEventBus eventBus) {
         eventBus.addListener(RegisterEvent.class, event -> {
+            event.register(Registries.DATA_COMPONENT_TYPE, helper -> Oad2Components.register(helper::register));
             event.register(Registries.BLOCK, helper -> Oad2Blocks.register(helper::register));
             event.register(Registries.ITEM, helper -> Oad2Items.register(helper::register));
+            event.register(Registries.MENU, helper -> Oad2Menus.register(helper::register));
+            event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, helper -> {
+                helper.register(Constants.id("research"), NeoForgePlatformHelper.RESEARCH);
+                helper.register(Constants.id("placed_ores"), NeoForgePlatformHelper.PLACED_ORES);
+            });
             event.register(Registries.CREATIVE_MODE_TAB, helper -> Oad2CreativeTabs.register(helper::register));
+        });
+        NeoForge.EVENT_BUS.addListener(LivingEquipmentChangeEvent.class, event -> Oad2Bonuses.onEquipmentChange(event.getEntity(), event.getSlot(), event.getTo()));
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> Oad2Tooltips.modify(event.getItemStack(), event.getToolTip()));
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> ResearchCommands.register(event.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BreakBlockEvent.class, event -> {
+            if (!event.isCanceled()) {
+                ResearchMining.onBlockBroken((Level) event.getLevel(), event.getPlayer(), event.getPos(), event.getState());
+            }
         });
         Oad2Common.init();
     }

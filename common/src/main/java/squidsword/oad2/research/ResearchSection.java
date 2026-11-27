@@ -1,0 +1,20 @@
+package squidsword.oad2.research;
+
+import net.minecraft.network.chat.Component;
+
+public enum ResearchSection {
+    DISCOVERY("discovery"),
+    TOOLMAKING("toolmaking"),
+    RESILIENCE("resilience"),
+    ECONOMY("economy");
+
+    private final String id;
+
+    ResearchSection(String id) {
+        this.id = id;
+    }
+
+    public Component displayName() {
+        return Component.translatable("research.oad2.section." + id);
+    }
+}

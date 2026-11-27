@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "oad2:pink_sapphire_upgrade_smithing_template",
+  "base": "minecraft:netherite_chestplate",
+  "addition": "#oad2:pink_sapphire_tool_materials",
+  "result": {
+    "id": "oad2:pink_sapphire_chestplate",
+    "components": {
+      "oad2:netherite_infused": {},
+      "minecraft:damage_resistant": {
+        "types": "#minecraft:is_fire"
+      }
+    }
+  }
+}

@@ -1,11 +1,29 @@
 package squidsword.oad2.platform;
 
+import squidsword.oad2.Constants;
 import squidsword.oad2.platform.services.IPlatformHelper;
+import squidsword.oad2.research.ResearchData;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.item.CreativeModeTab;
 
 public class FabricPlatformHelper implements IPlatformHelper {
+
+    private static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentRegistry.create(Constants.id("placed_ores"),
+            builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
+    private static final AttachmentType<ResearchData> RESEARCH = AttachmentRegistry.create(Constants.id("research"),
+            builder -> builder.persistent(ResearchData.CODEC).copyOnDeath().initializer(() -> ResearchData.EMPTY));
 
     @Override
     public String getPlatformName() {
@@ -27,5 +45,34 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public CreativeModeTab.Builder creativeTabBuilder() {
         return FabricCreativeModeTab.builder();
+    }
+
+    @Override
+    public ResearchData getResearch(Player player) {
+        return player.getAttachedOrCreate(RESEARCH);
+    }
+
+    @Override
+    public void setResearch(Player player, ResearchData research) {
+        player.setAttached(RESEARCH, research);
+    }
+
+    @Override
+    public boolean isPlayerPlaced(Level level, BlockPos pos) {
+        return placed(level.getChunkAt(pos)).contains(pos.asLong());
+    }
+
+    @Override
+    public void setPlayerPlaced(Level level, BlockPos pos, boolean placed) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        Set<Long> positions = new HashSet<>(placed(chunk));
+        if (placed ? positions.add(pos.asLong()) : positions.remove(pos.asLong())) {
+            chunk.setAttached(PLACED_ORES, Set.copyOf(positions));
+            chunk.markUnsaved();
+        }
+    }
+
+    private static Set<Long> placed(LevelChunk chunk) {
+        return chunk.getAttachedOrCreate(PLACED_ORES);
     }
 }

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "oad2:mythril_upgrade_smithing_template",
+  "base": "oad2:black_opal_shovel",
+  "addition": "#oad2:mythril_tool_materials",
+  "result": {
+    "id": "oad2:mythril_shovel"
+  }
+}
