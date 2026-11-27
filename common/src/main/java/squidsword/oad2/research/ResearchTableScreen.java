@@ -52,6 +52,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int DIAMOND = 0xFF55FFFF;
 
     private static final int REVIEW_BUTTON_WIDTH = 100;
+    private static final int ARCHIVE_TAB = Oad2Tier.values().length + 1;
+    private static final int ARCHIVE_ROW_HEIGHT = 28;
+    private static final int ARCHIVE_INTRO_HEIGHT = 36;
+    private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
+    private static final int ARCHIVE_TEXT = 0xFFE8D7FF;
 
     /** -1 is the overview, 0 is Diamond, and 1 onward are tiers by ordinal + 1. */
     private int tab = -1;
@@ -101,7 +106,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 tabs.add(tier.ordinal() + 1);
             }
         }
+        if (menu.isArchiveOpen()) {
+            tabs.add(ARCHIVE_TAB);
+        }
         return tabs;
+    }
+
+    private boolean isTierTab() {
+        return tab > 0 && tab < ARCHIVE_TAB;
     }
 
     private void extractTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -136,10 +148,16 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (tab == -1) {
             return Oad2Items.RESEARCH_TABLE;
         }
+        if (tab == ARCHIVE_TAB) {
+            return Items.KNOWLEDGE_BOOK;
+        }
         return tab == 0 ? Items.DIAMOND : Oad2Items.MATERIALS.get(Oad2Tier.values()[tab - 1]);
     }
 
     private Component tabName(int tab) {
+        if (tab == ARCHIVE_TAB) {
+            return Component.translatable("research.oad2.archive");
+        }
         return tab == -1 ? title : name(tabIcon(tab));
     }
 
@@ -242,6 +260,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     // Panes
 
     private void extractPane(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+        if (tab == ARCHIVE_TAB) {
+            extractArchive(graphics, left, top, mouseX, mouseY);
+            return;
+        }
         Item icon = tabIcon(tab);
         int color = tab == 0 ? DIAMOND : opaque(Oad2Tier.values()[tab - 1].nameColor());
         graphics.item(new ItemStack(icon), left + 4, top + 4);
@@ -254,7 +276,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.textWithWordWrap(font, lore(), left + 4, rowY, VIEW_WIDTH - 8, TEXT, false);
             rowY += wrappedHeight(lore()) + 8;
             graphics.textWithWordWrap(font, masteredInfo(), left + 4, rowY, VIEW_WIDTH - 8, TEXT_DIM, false);
-            if (tab > 0) {
+            if (isTierTab()) {
                 rowY += wrappedHeight(masteredInfo()) + 8;
                 boolean hovered = isInside(mouseX, mouseY, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)
                         && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
@@ -416,9 +438,36 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return effect.percent() ? value + "%" : value;
     }
 
+    private void extractArchive(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+        graphics.item(new ItemStack(Items.KNOWLEDGE_BOOK), left + 4, top + 4);
+        graphics.text(font, Component.translatable("research.oad2.archive"), left + 26, top + 8, ARCHIVE_TEXT, false);
+        int y = top + HEADER_HEIGHT;
+        graphics.textWithWordWrap(font, Component.translatable("research.oad2.archive.description"), left + 4, y, VIEW_WIDTH - 8, TEXT_DIM, false);
+        y += ARCHIVE_INTRO_HEIGHT - 14;
+        graphics.text(font, Component.translatable("research.oad2.archive.global", PERCENT_FORMAT.format(menu.archiveBonus())), left + 4, y, MASTERED, false);
+        y += 14;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            int color = opaque(tier.nameColor());
+            int count = menu.archived(tier);
+            Item gem = Oad2Items.MATERIALS.get(tier);
+            graphics.fill(left, y, left + VIEW_WIDTH, y + ARCHIVE_ROW_HEIGHT - 2, CARD);
+            graphics.item(new ItemStack(gem), left + 4, y + 5);
+            graphics.text(font, name(gem), left + 24, y + 4, color, false);
+            graphics.text(font, Component.translatable("research.oad2.archive.row", count, PERCENT_FORMAT.format(ResearchData.archiveBonus(count))),
+                    left + 24, y + 14, TEXT_DIM, false);
+            int buttonX = left + VIEW_WIDTH - 2 * UPGRADE_BUTTON_WIDTH - 8;
+            int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - UPGRADE_BUTTON_HEIGHT) / 2;
+            extractCostButton(graphics, gem, String.valueOf(ResearchTableMenu.ARCHIVE_STACK), menu.canArchive(tier, false, minecraft.player),
+                    color, buttonX, buttonY, mouseX, mouseY);
+            extractCostButton(graphics, gem, Component.translatable("research.oad2.archive.all").getString(), menu.canArchive(tier, true, minecraft.player),
+                    color, buttonX + UPGRADE_BUTTON_WIDTH + 4, buttonY, mouseX, mouseY);
+            y += ARCHIVE_ROW_HEIGHT;
+        }
+    }
+
     /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches back to the upgrades. */
     private boolean showingLore() {
-        return tab == 0 || tab > 0 && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !reviewing;
+        return tab == 0 || isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !reviewing;
     }
 
     private Component lore() {
@@ -435,6 +484,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private int paneHeight() {
+        if (tab == ARCHIVE_TAB) {
+            return HEADER_HEIGHT + ARCHIVE_INTRO_HEIGHT + Oad2Tier.values().length * ARCHIVE_ROW_HEIGHT;
+        }
         if (showingLore()) {
             return tab == 0 ? loreButtonY() - 8 : loreButtonY() + UPGRADE_BUTTON_HEIGHT + 4;
         }
@@ -479,13 +531,25 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 }
             }
         }
-        if (tab > 0 && showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
+        if (tab == ARCHIVE_TAB && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+            int y = topPos + VIEW_Y - scroll + HEADER_HEIGHT + ARCHIVE_INTRO_HEIGHT;
+            int buttonX = leftPos + VIEW_X + VIEW_WIDTH - 2 * UPGRADE_BUTTON_WIDTH - 8;
+            for (Oad2Tier tier : Oad2Tier.values()) {
+                int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - UPGRADE_BUTTON_HEIGHT) / 2;
+                if (press(mouseX, mouseY, buttonX, buttonY, ResearchTableMenu.archiveButton(tier, false))
+                        || press(mouseX, mouseY, buttonX + UPGRADE_BUTTON_WIDTH + 4, buttonY, ResearchTableMenu.archiveButton(tier, true))) {
+                    return true;
+                }
+                y += ARCHIVE_ROW_HEIGHT;
+            }
+        }
+        if (isTierTab() && showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
                 && isInside(mouseX, mouseY, leftPos + VIEW_X + 4, topPos + VIEW_Y - scroll + loreButtonY(), REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
             reviewing = true;
             scroll = 0;
             return true;
         }
-        if (tab > 0 && !showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+        if (isTierTab() && !showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
             Oad2Tier tier = Oad2Tier.values()[tab - 1];
             int buttonX = leftPos + VIEW_X + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
             int top = topPos + VIEW_Y - scroll;
@@ -528,7 +592,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     @Override
     protected void containerTick() {
         super.containerTick();
-        boolean maxed = tab > 0 && menu.isMaxed(Oad2Tier.values()[tab - 1]);
+        boolean maxed = isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]);
         if (maxed && !wasMaxed && !reviewing) {
             scroll = 0;
         }
