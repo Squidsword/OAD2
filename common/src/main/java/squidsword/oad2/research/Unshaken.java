@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 public final class Unshaken {
 
     /** How much of vanilla's damage camera tilt a burn tick keeps. */
-    public static final double CAMERA_TILT = 0.2;
+    public static final double CAMERA_TILT = 0.1;
 
     public static boolean protects(LivingEntity entity, DamageSource source) {
         return source.is(DamageTypeTags.IS_FIRE) && entity instanceof Player player && ResearchUpgrade.UNSHAKEN.isActive(player);
