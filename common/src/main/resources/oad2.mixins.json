@@ -15,7 +15,8 @@
     "ItemMixin",
     "LivingEntityMixin",
     "PlayerMixin",
-    "ProjectileWeaponItemMixin"
+    "ProjectileWeaponItemMixin",
+    "ServerExplosionMixin"
   ],
   "client": [
     "GameRendererMixin"
