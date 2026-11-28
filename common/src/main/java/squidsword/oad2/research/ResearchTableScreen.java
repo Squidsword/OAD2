@@ -3,14 +3,17 @@ package squidsword.oad2.research;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.tooltip.AppliesToTooltip;
@@ -62,6 +65,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int GEAR_DIM = 0x4D2F2639;
     /** Room for the pips row above a full-height buy button. */
     private static final int UPGRADE_ROW_HEIGHT = 12 + 22 + 3;
+    private static final Identifier SINGULARITY_ICON = Constants.id("icon/singularity");
     private static final int SINGULARITY_TAB = Oad2Tier.values().length + 1;
     private static final int SINGULARITY_ROW_HEIGHT = 28;
     private static final int SINGULARITY_INTRO_HEIGHT = 36;
@@ -138,7 +142,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             boolean hovered = isInside(mouseX, mouseY, x, y, TAB_WIDTH, TAB_HEIGHT - 2);
             graphics.fill(x, y, x + TAB_WIDTH, y + TAB_HEIGHT, PANEL_BORDER);
             graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, y + TAB_HEIGHT, hovered ? CARD_HOVER : LOCKED);
-            graphics.item(new ItemStack(tabIcon(tabs.get(i))), x + 5, y + 3);
+            extractTabIcon(graphics, tabs.get(i), x + 5, y + 3);
             if (hovered) {
                 graphics.setTooltipForNextFrame(font, tabName(tabs.get(i)), mouseX, mouseY);
             }
@@ -151,7 +155,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int y = topPos - TAB_HEIGHT;
         graphics.fill(x, y, x + TAB_WIDTH, topPos, PANEL_BORDER);
         graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, topPos + 1, PANEL);
-        graphics.item(new ItemStack(tabIcon(tab)), x + 5, y + 3);
+        extractTabIcon(graphics, tab, x + 5, y + 3);
+    }
+
+    private static void extractTabIcon(GuiGraphicsExtractor graphics, int tab, int x, int y) {
+        if (tab == SINGULARITY_TAB) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, x, y, 16, 16);
+        } else {
+            graphics.item(new ItemStack(tabIcon(tab)), x, y);
+        }
     }
 
     private int tabX(int index) {
@@ -161,9 +173,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static Item tabIcon(int tab) {
         if (tab == -1) {
             return Oad2Items.RESEARCH_TABLE;
-        }
-        if (tab == SINGULARITY_TAB) {
-            return Items.KNOWLEDGE_BOOK;
         }
         return tab == 0 ? Items.DIAMOND : Oad2Items.MATERIALS.get(Oad2Tier.values()[tab - 1]);
     }
@@ -480,7 +489,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private void extractSingularity(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
-        graphics.item(new ItemStack(Items.KNOWLEDGE_BOOK), left + 4, top + 4);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, left + 4, top + 4, 16, 16);
         graphics.text(font, Component.translatable("research.oad2.singularity"), left + 26, top + 8, SINGULARITY_TEXT, false);
         int y = top + HEADER_HEIGHT;
         graphics.textWithWordWrap(font, Component.translatable("research.oad2.singularity.description"), left + 4, y, VIEW_WIDTH - 8, TEXT_DIM, false);
