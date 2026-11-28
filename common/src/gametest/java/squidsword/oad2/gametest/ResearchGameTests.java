@@ -14,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import java.lang.reflect.Field;
 import net.minecraft.core.Holder;
@@ -41,6 +43,7 @@ import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
+import squidsword.oad2.research.Foresight;
 import squidsword.oad2.research.Quickfire;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.RoyalDraught;
@@ -170,6 +173,31 @@ public final class ResearchGameTests {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** At a fully booked enchanting table, Foresight names a second enchantment for a Pink Sapphire sword; without it, none. */
+    public static void foresightRevealsASecondEnchantment(GameTestHelper helper) {
+        BlockPos table = new BlockPos(3, 1, 3);
+        helper.setBlock(table, Blocks.ENCHANTING_TABLE);
+        EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset -> helper.setBlock(table.offset(offset), Blocks.BOOKSHELF));
+        Item sword = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SWORD);
+        Foresight.Clues plain = enchant(helper, table, ResearchData.EMPTY, sword);
+        Foresight.Clues foresight = enchant(helper, table, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.FORESIGHT), sword);
+        EnchantmentMenu menu = (EnchantmentMenu) foresight;
+        for (int option = 0; option < 3; option++) {
+            helper.assertValueEqual(plain.oad2$secondClue(option), -1, "Unresearched second clue " + option);
+            helper.assertTrue(foresight.oad2$secondClue(option) != menu.enchantClue[option], "Second clue repeats the first on option " + option);
+        }
+        helper.assertTrue(foresight.oad2$secondClue(2) >= 0, "Foresight revealed nothing for the 30 level option");
+        helper.succeed();
+    }
+
+    private static Foresight.Clues enchant(GameTestHelper helper, BlockPos table, ResearchData research, Item item) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        EnchantmentMenu menu = new EnchantmentMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(table)));
+        menu.getSlot(0).set(new ItemStack(item));
+        return (Foresight.Clues) menu;
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */

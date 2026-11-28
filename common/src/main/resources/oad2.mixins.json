@@ -17,6 +17,7 @@
     "CombatRulesMixin",
     "CropBlockMixin",
     "EnchantmentHelperMixin",
+    "EnchantmentMenuMixin",
     "EntityMixin",
     "ExperienceOrbMixin",
     "FireworkRocketItemMixin",
@@ -33,6 +34,7 @@
   ],
   "client": [
     "AnvilScreenMixin",
+    "EnchantmentScreenMixin",
     "GameRendererMixin",
     "UseDurationMixin"
   ],

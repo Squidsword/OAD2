@@ -27,6 +27,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, ResearchSection.TOOLMAKING, "deepdelve", 1, 24),
     MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.WEAPONS, ResearchSection.TOOLMAKING, "molten_edge", 1, 24),
     OBSIDIAN_BREAKER(Oad2Tier.EMPYRIUM, Gear.PICKAXE, ResearchSection.TOOLMAKING, "obsidian_breaker", 1, 24),
+    FORESIGHT(Oad2Tier.PINK_SAPPHIRE, Gear.ALL, ResearchSection.TOOLMAKING, "foresight", 1, 24),
     LIMITLESS(Oad2Tier.ETERNIUM, Gear.ALL, ResearchSection.TOOLMAKING, "limitless", 1, 24),
     MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, ResearchSection.TOOLMAKING, "marksman", 1, 24),
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 0.5F, true)),

@@ -19,16 +19,17 @@ import java.util.function.Consumer;
 @Mod("oad2_gametest")
 public class Oad2NeoForgeGameTests {
 
-    private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of(
-            "deepdelve", ResearchGameTests::deepdelveMinesDeepslateTwiceAsFast,
-            "molten_edge", ResearchGameTests::moltenEdgeQuickensFireAspect,
-            "undying", ResearchGameTests::undyingSometimesKeepsTheTotem,
-            "voidstep", ResearchGameTests::voidstepCushionsEnderPearls,
-            "limitless", ResearchGameTests::limitlessLiftsTheAnvilCap,
-            "royal_draught", ResearchGameTests::royalDraughtLengthensPotions,
-            "quickfire", ResearchGameTests::quickfireSpeedsSmelting,
-            "damage_reduction", ResearchGameTests::damageReductionSoftensHits,
-            "unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts);
+    private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.ofEntries(
+            Map.entry("deepdelve", ResearchGameTests::deepdelveMinesDeepslateTwiceAsFast),
+            Map.entry("molten_edge", ResearchGameTests::moltenEdgeQuickensFireAspect),
+            Map.entry("undying", ResearchGameTests::undyingSometimesKeepsTheTotem),
+            Map.entry("voidstep", ResearchGameTests::voidstepCushionsEnderPearls),
+            Map.entry("limitless", ResearchGameTests::limitlessLiftsTheAnvilCap),
+            Map.entry("royal_draught", ResearchGameTests::royalDraughtLengthensPotions),
+            Map.entry("quickfire", ResearchGameTests::quickfireSpeedsSmelting),
+            Map.entry("damage_reduction", ResearchGameTests::damageReductionSoftensHits),
+            Map.entry("unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts),
+            Map.entry("foresight", ResearchGameTests::foresightRevealsASecondEnchantment));
 
     public Oad2NeoForgeGameTests(IEventBus eventBus) {
         eventBus.addListener(RegisterEvent.class, event -> event.register(Registries.TEST_FUNCTION,

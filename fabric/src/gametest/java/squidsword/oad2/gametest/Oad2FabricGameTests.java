@@ -36,6 +36,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void foresight(GameTestHelper helper) {
+        ResearchGameTests.foresightRevealsASecondEnchantment(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }
