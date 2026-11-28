@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -25,18 +26,20 @@ import squidsword.oad2.research.ResearchDiscovery;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
+import java.util.Set;
 
 /**
  * Invisible copies of diamond veins that show as OAD2 ore only while exposed and near a player.
  *
  * <p>Veins are never stored. Each chunk's veins are a pure function of the world seed and chunk position, so old chunks work with no
- * retrogen. A vein block is ore only while it touches air or fluid and a player is within {@link #SHOW_RADIUS}. Once nobody is within
+ * retrogen. Chunks only save which vein blocks vanilla's air discard dropped. A vein block is ore only while it touches air or fluid and a player is within {@link #SHOW_RADIUS}. Once nobody is within
  * {@link #HIDE_RADIUS}, it reverts to stone or deepslate. Mining it while shown is the only way to keep it.
  */
 public final class OreVeins {
@@ -47,14 +50,17 @@ public final class OreVeins {
     private static final int TICK_INTERVAL = 20;
     private static final int MAX_VEIN_BLOCKS = 8;
 
-    /** One placement type of vanilla diamond: veins per chunk, and whether height is trapezoid (true) or uniform from -64 to -4. */
-    private record Placement(double perChunk, boolean trapezoid) {
+    /**
+     * One placement type of vanilla diamond: veins per chunk, whether height is trapezoid (true) or uniform from -64 to -4, and the
+     * chance a block touching air at generation is left as stone.
+     */
+    private record Placement(double perChunk, boolean trapezoid, float airDiscard) {
     }
 
     private static final List<Placement> DIAMOND_PLACEMENTS = List.of(
-            new Placement(7, true), new Placement(4, true), new Placement(2, false), new Placement(1 / 9.0, true));
+            new Placement(7, true, 0.5F), new Placement(4, true, 1F), new Placement(2, false, 0.5F), new Placement(1 / 9.0, true, 0.7F));
 
-    public record Vein(long id, BlockPos origin, double u, long shapeSeed) {
+    public record Vein(long id, BlockPos origin, double u, long shapeSeed, float airDiscard) {
     }
 
     private record Shown(Oad2Tier tier, BlockPos origin, Map<BlockPos, BlockState> blocks, List<BlockPos> shape) {
@@ -172,7 +178,7 @@ public final class OreVeins {
                     continue;
                 }
                 BlockState base = level.getBlockState(pos);
-                if (isBase(base) && isExposed(level, pos)) {
+                if (isBase(base) && isExposed(level, pos) && !isAirDiscarded(level, pos)) {
                     level.setBlock(pos, oreFor(shown.tier(), base), Block.UPDATE_CLIENTS);
                     shown.blocks().put(pos, base);
                     revealed = true;
@@ -211,6 +217,35 @@ public final class OreVeins {
                 }
             }
         }
+        if (Services.PLATFORM.getAirDiscarded(chunk).isEmpty()) {
+            Services.PLATFORM.setAirDiscarded(chunk, airDiscarded(level, chunk));
+        }
+    }
+
+    /**
+     * Rolls vanilla's air discard once, on a chunk's first load, for every vein block in it that touches air. Later air, like a player's
+     * tunnel, doesn't count, so strip mining still finds every vein.
+     */
+    private static Set<Long> airDiscarded(ServerLevel level, LevelChunk chunk) {
+        ChunkPos chunkPos = chunk.getPos();
+        Set<Long> discarded = new HashSet<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (Vein vein : veins(level, chunkPos.x() + dx, chunkPos.z() + dz)) {
+                    for (BlockPos pos : shape(vein.origin(), new XoroshiroRandomSource(vein.shapeSeed()))) {
+                        if (ChunkPos.containing(pos).equals(chunkPos) && touchesAir(level, pos)
+                                && new XoroshiroRandomSource(vein.shapeSeed() ^ pos.asLong()).nextFloat() < vein.airDiscard()) {
+                            discarded.add(pos.asLong());
+                        }
+                    }
+                }
+            }
+        }
+        return discarded;
+    }
+
+    private static boolean isAirDiscarded(ServerLevel level, BlockPos pos) {
+        return Services.PLATFORM.getAirDiscarded(level.getChunkAt(pos)).map(discarded -> discarded.contains(pos.asLong())).orElse(false);
     }
 
     private static void celebrate(ServerLevel level, Shown shown) {
@@ -231,7 +266,7 @@ public final class OreVeins {
 
     static List<Vein> generate(long salt, int chunkX, int chunkZ, int bottom) {
         long key = (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
-        RandomSource random = new XoroshiroRandomSource(salt, key);
+        RandomSource random = new XoroshiroRandomSource(salt ^ key);
         List<Vein> veins = new ArrayList<>();
         for (Placement placement : DIAMOND_PLACEMENTS) {
                 double expected = placement.perChunk() * OreLanes.DENSITY;
@@ -245,7 +280,7 @@ public final class OreVeins {
                     double u = random.nextDouble();
                     long shapeSeed = random.nextLong();
                     if (y >= bottom) {
-                        veins.add(new Vein(shapeSeed ^ key, new BlockPos(x, y, z), u, shapeSeed));
+                        veins.add(new Vein(shapeSeed ^ key, new BlockPos(x, y, z), u, shapeSeed, placement.airDiscard()));
                     }
                 }
             }
@@ -268,6 +303,17 @@ public final class OreVeins {
 
     private static boolean isBase(BlockState state) {
         return state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE);
+    }
+
+    /** Vanilla's generation check: air only, not fluid. */
+    private static boolean touchesAir(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos next = pos.relative(direction);
+            if (level.isLoaded(next) && level.getBlockState(next).isAir()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isExposed(ServerLevel level, BlockPos pos) {

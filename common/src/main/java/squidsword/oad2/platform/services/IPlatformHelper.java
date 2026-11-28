@@ -4,7 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import squidsword.oad2.research.ResearchData;
+
+import java.util.Optional;
+import java.util.Set;
 
 public interface IPlatformHelper {
 
@@ -88,6 +92,22 @@ public interface IPlatformHelper {
      * @param bonus The bonus in percent, or 0 to clear it.
      */
     void setSoilBonus(Level level, BlockPos pos, float bonus);
+
+    /**
+     * Gets the vein blocks in this chunk that vanilla's air discard left as stone, saved with the chunk.
+     *
+     * @param chunk The chunk.
+     * @return The packed positions, or empty if the chunk hasn't been rolled yet.
+     */
+    Optional<Set<Long>> getAirDiscarded(LevelChunk chunk);
+
+    /**
+     * Saves the vein blocks in this chunk that vanilla's air discard left as stone.
+     *
+     * @param chunk     The chunk.
+     * @param positions The packed positions.
+     */
+    void setAirDiscarded(LevelChunk chunk, Set<Long> positions);
 
     /**
      * Gets the name of the environment type as a string.

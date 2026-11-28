@@ -4,8 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
+
+import java.util.Optional;
+import java.util.Set;
 
 /** Stands in for the loader in unit tests. Every player shares one {@link #research}, which tests set directly. */
 public class TestPlatformHelper implements IPlatformHelper {
@@ -58,5 +62,14 @@ public class TestPlatformHelper implements IPlatformHelper {
 
     @Override
     public void setSoilBonus(Level level, BlockPos pos, float bonus) {
+    }
+
+    @Override
+    public Optional<Set<Long>> getAirDiscarded(LevelChunk chunk) {
+        return Optional.empty();
+    }
+
+    @Override
+    public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
     }
 }

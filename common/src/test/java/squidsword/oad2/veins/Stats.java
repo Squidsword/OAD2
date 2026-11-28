@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 final class Stats {
 
-    static final int TESTS = 4;
+    static final int TESTS = 5;
     static final double ALPHA = 0.05 / TESTS;
     static final long SEED = Long.getLong("oad2.seed", new SplittableRandom().nextLong());
 
@@ -40,14 +40,14 @@ final class Stats {
     }
 
     /** Two-sided z-test that a sample's mean matches the expected mean. */
-    static void assertMean(String label, int[] sample, double expected) {
+    static void assertMean(String label, double[] sample, double expected) {
         double mean = 0;
-        for (int value : sample) {
+        for (double value : sample) {
             mean += value;
         }
         mean /= sample.length;
         double variance = 0;
-        for (int value : sample) {
+        for (double value : sample) {
             variance += (value - mean) * (value - mean);
         }
         variance /= sample.length - 1;

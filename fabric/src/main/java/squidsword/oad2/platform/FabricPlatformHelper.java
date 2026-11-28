@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,6 +28,8 @@ public class FabricPlatformHelper implements IPlatformHelper {
             builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT)).initializer(Map::of));
     private static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentRegistry.create(Constants.id("placed_ores"),
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
+    private static final AttachmentType<Set<Long>> AIR_DISCARDED = AttachmentRegistry.create(Constants.id("air_discarded"),
+            builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)));
     private static final AttachmentType<ResearchData> RESEARCH = AttachmentRegistry.create(Constants.id("research"),
             builder -> builder.persistent(ResearchData.CODEC).copyOnDeath().initializer(() -> ResearchData.EMPTY)
                     .syncWith(ResearchData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
@@ -102,5 +105,16 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     private static Map<String, Float> soil(LevelChunk chunk) {
         return chunk.getAttachedOrCreate(SOIL);
+    }
+
+    @Override
+    public Optional<Set<Long>> getAirDiscarded(LevelChunk chunk) {
+        return Optional.ofNullable(chunk.getAttached(AIR_DISCARDED));
+    }
+
+    @Override
+    public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
+        chunk.setAttached(AIR_DISCARDED, Set.copyOf(positions));
+        chunk.markUnsaved();
     }
 }

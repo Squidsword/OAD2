@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -24,6 +25,9 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
             .serialize(Codec.unboundedMap(Codec.STRING, Codec.FLOAT).fieldOf("soil"))
             .build();
     public static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentType.<Set<Long>>builder(() -> Set.of())
+            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
+            .build();
+    public static final AttachmentType<Set<Long>> AIR_DISCARDED = AttachmentType.<Set<Long>>builder(() -> Set.of())
             .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
             .build();
     public static final AttachmentType<ResearchData> RESEARCH = AttachmentType.builder(() -> ResearchData.EMPTY)
@@ -104,5 +108,16 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     private static Map<String, Float> soil(LevelChunk chunk) {
         return chunk.getData(SOIL);
+    }
+
+    @Override
+    public Optional<Set<Long>> getAirDiscarded(LevelChunk chunk) {
+        return chunk.hasData(AIR_DISCARDED) ? Optional.of(chunk.getData(AIR_DISCARDED)) : Optional.empty();
+    }
+
+    @Override
+    public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
+        chunk.setData(AIR_DISCARDED, Set.copyOf(positions));
+        chunk.markUnsaved();
     }
 }

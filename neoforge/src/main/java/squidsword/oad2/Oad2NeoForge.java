@@ -45,6 +45,7 @@ public class Oad2NeoForge {
                 helper.register(Constants.id("research"), NeoForgePlatformHelper.RESEARCH);
                 helper.register(Constants.id("placed_ores"), NeoForgePlatformHelper.PLACED_ORES);
                 helper.register(Constants.id("soil"), NeoForgePlatformHelper.SOIL);
+                helper.register(Constants.id("air_discarded"), NeoForgePlatformHelper.AIR_DISCARDED);
             });
             event.register(Registries.CREATIVE_MODE_TAB, helper -> Oad2CreativeTabs.register(helper::register));
         });
