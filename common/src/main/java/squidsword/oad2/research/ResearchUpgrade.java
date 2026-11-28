@@ -41,6 +41,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.LEGGINGS, ResearchSection.RESILIENCE, "unshaken", 1, 24),
     MOB_LOOT(Gear.WEAPONS, ResearchSection.ECONOMY, "mob_loot", 2, 8, new Effect("mob_loot", 8, true)),
     QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.CHESTPLATE, ResearchSection.ECONOMY, "quickfire", 1, 24),
+    BOUNTIFUL(Oad2Tier.PINK_SAPPHIRE, Gear.HOE, ResearchSection.ECONOMY, "bountiful", 1, 24),
     KINDRED(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, ResearchSection.ECONOMY, "kindred", 1, 24),
     PRISMATIC_MENDING(Oad2Tier.ETERNIUM, Gear.HELMET, ResearchSection.ECONOMY, "prismatic_mending", 1, 24),
     HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, ResearchSection.ECONOMY, "horsemanship", 1, 24),
@@ -127,7 +128,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             case LEGGINGS -> meetsGear(player.getItemBySlot(EquipmentSlot.LEGS));
             case BOOTS -> meetsGear(player.getItemBySlot(EquipmentSlot.FEET));
             case HOLSTER -> player.getInventory().contains(this::meetsGear);
-            case WEAPONS, PICKAXE -> meetsGear(player.getMainHandItem());
+            case WEAPONS, PICKAXE, HOE -> meetsGear(player.getMainHandItem());
             default -> true;
         };
     }
@@ -145,6 +146,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             case BOOTS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.FEET;
             case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES);
             case PICKAXE -> stack.is(ItemTags.PICKAXES);
+            case HOE -> stack.is(ItemTags.HOES);
             case ALL -> Oad2Items.INFUSABLE.contains(stack.getItem());
             default -> false;
         };

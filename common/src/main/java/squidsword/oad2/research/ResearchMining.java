@@ -50,6 +50,7 @@ public final class ResearchMining {
         if (placed) {
             Services.PLATFORM.setPlayerPlaced(level, pos, false);
         }
+        Bountiful.harvest(serverLevel, player, pos, state);
         if (!player.hasCorrectToolForDrops(state)) {
             return;
         }

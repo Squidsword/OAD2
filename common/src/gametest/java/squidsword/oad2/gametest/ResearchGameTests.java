@@ -14,6 +14,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.phys.AABB;
+import java.util.List;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -40,6 +44,7 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.research.Bountiful;
 import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
@@ -55,6 +60,7 @@ public final class ResearchGameTests {
 
     private static final BlockPos BLOCK = BlockPos.ZERO;
     private static final int UNDYING_TRIALS = 2000;
+    private static final int BOUNTIFUL_TRIALS = 2000;
 
     private ResearchGameTests() {
     }
@@ -243,6 +249,33 @@ public final class ResearchGameTests {
         float before = player.getHealth();
         player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 10);
         return before - player.getHealth();
+    }
+
+    /** A Pink Sapphire hoe with Bountiful drops an extra wheat from 30% of mature harvests; nothing without the research or from young wheat. */
+    public static void bountifulSometimesDropsMore(GameTestHelper helper) {
+        GameTestStats stats = new GameTestStats(helper);
+        Item hoe = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.HOE);
+        BlockState mature = ((CropBlock) Blocks.WHEAT).getStateForAge(7);
+        ResearchData bountiful = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.BOUNTIFUL);
+        helper.assertValueEqual(extraHarvests(helper, stats, ResearchData.EMPTY, hoe, mature, 50), 0, "extra wheat without research");
+        helper.assertValueEqual(extraHarvests(helper, stats, bountiful, hoe, Blocks.WHEAT.defaultBlockState(), 50), 0, "extra wheat from young wheat");
+        int extra = extraHarvests(helper, stats, bountiful, hoe, mature, BOUNTIFUL_TRIALS);
+        stats.assertBinomial("Bountiful extra wheat", extra, BOUNTIFUL_TRIALS, Bountiful.CHANCE);
+        helper.succeed();
+    }
+
+    private static int extraHarvests(GameTestHelper helper, GameTestStats stats, ResearchData research, Item hoe, BlockState crop, int trials) {
+        BlockPos pos = helper.absolutePos(BLOCK);
+        AABB area = new AABB(pos).inflate(2);
+        for (int i = 0; i < trials; i++) {
+            Player player = player(helper, research, EquipmentSlot.MAINHAND, hoe);
+            player.getRandom().setSeed(stats.nextSeed());
+            Bountiful.harvest(helper.getLevel(), player, pos, crop);
+        }
+        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, area);
+        int wheat = drops.stream().filter(drop -> drop.getItem().is(Items.WHEAT)).mapToInt(drop -> drop.getItem().getCount()).sum();
+        drops.forEach(ItemEntity::discard);
+        return wheat;
     }
 
     /** A totem always saves the player. The upgrade only decides whether it's used up, which happens with probability 1 - SAVE_CHANCE. */

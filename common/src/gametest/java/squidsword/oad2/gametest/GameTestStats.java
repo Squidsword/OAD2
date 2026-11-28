@@ -10,10 +10,10 @@ import java.util.SplittableRandom;
  */
 final class GameTestStats {
 
-    /** Skyward, Undying, Yield and mob loot. */
-    static final int TESTS = 4;
+    /** Skyward, Undying, Bountiful, Yield and mob loot. */
+    static final int TESTS = 5;
     /** Two-sided normal critical value for 0.05 / TESTS. */
-    private static final double Z_CRITICAL = 2.4977;
+    private static final double Z_CRITICAL = 2.5758;
 
     private final GameTestHelper helper;
     private final long seed = Long.getLong("oad2.seed", new SplittableRandom().nextLong());
