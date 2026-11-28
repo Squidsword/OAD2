@@ -56,6 +56,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void fletcher(GameTestHelper helper) {
+        ResearchGameTests.fletcherExtendsInfinity(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }

@@ -27,6 +27,7 @@
     "LivingEntityMixin",
     "PlayerMixin",
     "PotionContentsMixin",
+    "ProjectileWeaponItemMixin",
     "RunAroundLikeCrazyGoalMixin",
     "ServerExplosionMixin",
     "ThrownEnderpearlMixin",

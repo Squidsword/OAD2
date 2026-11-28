@@ -29,6 +29,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     OBSIDIAN_BREAKER(Oad2Tier.EMPYRIUM, Gear.PICKAXE, ResearchSection.TOOLMAKING, "obsidian_breaker", 1, 24),
     FORESIGHT(Oad2Tier.PINK_SAPPHIRE, Gear.ALL, ResearchSection.TOOLMAKING, "foresight", 1, 24),
     LIMITLESS(Oad2Tier.ETERNIUM, Gear.ALL, ResearchSection.TOOLMAKING, "limitless", 1, 24),
+    FLETCHER(Oad2Tier.MYTHRIL, Gear.HOLSTER, ResearchSection.TOOLMAKING, "fletcher", 1, 24),
     MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, ResearchSection.TOOLMAKING, "marksman", 1, 24),
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 0.5F, true)),
     TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, "toughness", 1, 24, new Effect("toughness", 1, false)),

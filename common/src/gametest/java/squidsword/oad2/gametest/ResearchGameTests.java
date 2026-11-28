@@ -24,6 +24,9 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -261,6 +264,33 @@ public final class ResearchGameTests {
         BlockPos pos = helper.absolutePos(BLOCK);
         Blocks.FARMLAND.fallOn(helper.getLevel(), helper.getLevel().getBlockState(pos), pos, player, 10);
         return !helper.getLevel().getBlockState(pos).is(Blocks.FARMLAND);
+    }
+
+    /** An Infinity bow keeps tipped arrows when a Mythril sword is holstered with Fletcher; otherwise each shot uses one up. */
+    public static void fletcherExtendsInfinity(GameTestHelper helper) {
+        ResearchData fletcher = research(Oad2Tier.MYTHRIL, ResearchUpgrade.FLETCHER);
+        helper.assertValueEqual(arrowsLeft(helper, ResearchData.EMPTY, true, Items.TIPPED_ARROW), 4, "Tipped arrows without research");
+        helper.assertValueEqual(arrowsLeft(helper, fletcher, true, Items.TIPPED_ARROW), 5, "Tipped arrows with Fletcher");
+        helper.assertValueEqual(arrowsLeft(helper, fletcher, true, Items.SPECTRAL_ARROW), 5, "Spectral arrows with Fletcher");
+        helper.assertValueEqual(arrowsLeft(helper, fletcher, false, Items.TIPPED_ARROW), 4, "Tipped arrows with Fletcher but no Infinity");
+        helper.succeed();
+    }
+
+    private static int arrowsLeft(GameTestHelper helper, ResearchData research, boolean infinity, Item arrow) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD));
+        ItemStack bow = new ItemStack(Items.BOW);
+        if (infinity) {
+            bow.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), 1);
+        }
+        ItemStack arrows = new ItemStack(arrow, 5);
+        try {
+            Method useAmmo = ProjectileWeaponItem.class.getDeclaredMethod("useAmmo", ItemStack.class, ItemStack.class, LivingEntity.class, boolean.class);
+            useAmmo.setAccessible(true);
+            useAmmo.invoke(null, bow, arrows, player, false);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return arrows.getCount();
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */
