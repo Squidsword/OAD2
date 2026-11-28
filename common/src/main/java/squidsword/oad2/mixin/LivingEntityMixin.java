@@ -9,7 +9,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.tags.ItemTags;
@@ -19,6 +21,7 @@ import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.MoltenEdge;
+import squidsword.oad2.research.MoltenStride;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Unshaken;
@@ -36,6 +39,18 @@ public abstract class LivingEntityMixin {
     @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
     private float oad2$moltenEdge(float damage, ServerLevel level, DamageSource source) {
         return MoltenEdge.boost((LivingEntity) (Object) this, source, damage);
+    }
+
+    /** Molten Stride: lava accelerates the player like Depth Strider does in water. */
+    @ModifyConstant(method = "travelInLava", constant = @Constant(floatValue = 0.02F))
+    private float oad2$moltenStrideSpeed(float speed) {
+        return MoltenStride.speed((LivingEntity) (Object) this, speed);
+    }
+
+    /** Molten Stride: lava's drag eases toward land's. */
+    @ModifyConstant(method = "travelInLava", constant = @Constant(doubleValue = 0.5))
+    private double oad2$moltenStrideDrag(double drag) {
+        return MoltenStride.drag((LivingEntity) (Object) this);
     }
 
     /** Undying: a Totem of Undying sometimes isn't used up. */

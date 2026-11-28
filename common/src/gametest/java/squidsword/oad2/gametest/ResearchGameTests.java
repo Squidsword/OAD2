@@ -90,12 +90,12 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** A fireball blast pushes an unprotected player, and leaves one with Empyrium boots and the upgrade standing still. */
+    /** A fireball blast pushes an unprotected player, and leaves one with Empyrium leggings and the upgrade standing still. */
     @SuppressWarnings("removal")
     public static void unshakenIgnoresFireballBlasts(GameTestHelper helper) {
-        Item boots = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.BOOTS);
-        double base = fireballPush(helper, ResearchData.EMPTY, boots);
-        double researched = fireballPush(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.UNSHAKEN), boots);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS);
+        double base = fireballPush(helper, ResearchData.EMPTY, leggings);
+        double researched = fireballPush(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.UNSHAKEN), leggings);
 
         helper.assertTrue(base > 0.01, "An unprotected player was pushed only " + base);
         helper.assertTrue(researched < 1e-6, "An Unshaken player was pushed " + researched);
@@ -103,10 +103,10 @@ public final class ResearchGameTests {
     }
 
     @SuppressWarnings("removal")
-    private static double fireballPush(GameTestHelper helper, ResearchData research, Item boots) {
+    private static double fireballPush(GameTestHelper helper, ResearchData research, Item leggings) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(leggings));
         Vec3 center = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK));
         player.snapTo(center.add(1.5, 0, 0));
         player.setDeltaMovement(Vec3.ZERO);
