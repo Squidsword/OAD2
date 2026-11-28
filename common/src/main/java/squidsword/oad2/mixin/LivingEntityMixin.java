@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +24,9 @@ import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.Kinship;
+import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Unshaken;
 
 @Mixin(LivingEntity.class)
@@ -54,6 +57,22 @@ public abstract class LivingEntityMixin {
             }
         }
         return (float) (damage * Math.max(0, 1 - percent / 100));
+    }
+
+    /** Molten Edge: burning targets take extra damage from a player's melee strikes. */
+    @ModifyVariable(method = "actuallyHurt", at = @At("HEAD"), argsOnly = true)
+    private float oad2$moltenEdge(float damage, ServerLevel level, DamageSource source) {
+        if (((LivingEntity) (Object) this).isOnFire() && source.getDirectEntity() instanceof Player attacker && ResearchUpgrade.MOLTEN_EDGE.isActive(attacker)) {
+            return damage * (1 + MoltenEdge.DAMAGE_BONUS);
+        }
+        return damage;
+    }
+
+    /** Undying: a Totem of Undying sometimes isn't used up. */
+    @WrapWithCondition(method = "checkTotemDeathProtection", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
+    private boolean oad2$undying(ItemStack totem, int amount) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        return !(self instanceof Player player && ResearchUpgrade.UNDYING.isActive(player) && self.getRandom().nextFloat() < Undying.SAVE_CHANCE);
     }
 
     /** Unshaken: fire damage doesn't re-send velocity, which would otherwise cut sprint momentum every burn tick. */

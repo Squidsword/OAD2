@@ -24,13 +24,19 @@ public enum ResearchUpgrade implements StringRepresentable {
             new Effect("combat_damage", 0.5F, false), new Effect("combat_xp", 8, true)),
     EXCAVATION(Gear.DIGGING, ResearchSection.TOOLMAKING, "excavation", 2, 12,
             new Effect("excavation_efficiency", 1, false), new Effect("excavation_durability", 4, true)),
+    DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, ResearchSection.TOOLMAKING, "deepdelve", 1, 24),
+    MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.WEAPONS, ResearchSection.TOOLMAKING, "molten_edge", 1, 24),
+    OBSIDIAN_BREAKER(Oad2Tier.EMPYRIUM, Gear.PICKAXE, ResearchSection.TOOLMAKING, "obsidian_breaker", 1, 24),
     MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, ResearchSection.TOOLMAKING, "marksman", 1, 24),
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 0.5F, true)),
     TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, "toughness", 1, 24, new Effect("toughness", 1, false)),
     KINSHIP(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, ResearchSection.RESILIENCE, "kinship", 1, 24),
     SKYWARD(Oad2Tier.AETHERITE, Gear.HELMET, ResearchSection.RESILIENCE, "skyward", 1, 24),
+    UNDYING(Oad2Tier.ETERNIUM, Gear.CHESTPLATE, ResearchSection.RESILIENCE, "undying", 1, 24),
     UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.BOOTS, ResearchSection.RESILIENCE, "unshaken", 1, 24),
     MOB_LOOT(Gear.WEAPONS, ResearchSection.ECONOMY, "mob_loot", 2, 8, new Effect("mob_loot", 8, true)),
+    KINDRED(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, ResearchSection.ECONOMY, "kindred", 1, 24),
+    PRISMATIC_MENDING(Oad2Tier.ETERNIUM, Gear.HELMET, ResearchSection.ECONOMY, "prismatic_mending", 1, 24),
     HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, ResearchSection.ECONOMY, "horsemanship", 1, 24),
     CROP_HARVEST(Gear.HOE, ResearchSection.ECONOMY, "crop_harvest", 2, 6, new Effect("crop_growth", 8, true)),
     BONUS_ORE(Gear.GATHERING, ResearchSection.ECONOMY, "bonus_ore", 2, 12, new Effect("bonus_ore", 6, true));
@@ -39,7 +45,7 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     /** The gear an upgrade works through, shown as icons on its research row. */
     public enum Gear {
-        NONE, WEAPONS, HOLSTER, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
+        NONE, WEAPONS, HOLSTER, PICKAXE, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
 
         public List<Item> items(Oad2Tier tier) {
             Map<Oad2ToolType, Item> tools = Oad2Items.TOOLS.get(tier);
@@ -47,6 +53,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             return switch (this) {
                 case NONE -> List.of();
                 case WEAPONS, HOLSTER -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE));
+                case PICKAXE -> List.of(tools.get(Oad2ToolType.PICKAXE));
                 case DIGGING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SHOVEL));
                 case GATHERING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE));
                 case HOE -> List.of(tools.get(Oad2ToolType.HOE));
@@ -113,6 +120,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             case LEGGINGS -> meetsGear(player.getItemBySlot(EquipmentSlot.LEGS));
             case BOOTS -> meetsGear(player.getItemBySlot(EquipmentSlot.FEET));
             case HOLSTER -> player.getInventory().contains(this::meetsGear);
+            case WEAPONS, PICKAXE -> meetsGear(player.getMainHandItem());
             default -> true;
         };
     }
@@ -128,7 +136,8 @@ public enum ResearchUpgrade implements StringRepresentable {
             case CHESTPLATE -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.CHEST;
             case LEGGINGS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.LEGS;
             case BOOTS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.FEET;
-            case HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES);
+            case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES);
+            case PICKAXE -> stack.is(ItemTags.PICKAXES);
             default -> false;
         };
     }
