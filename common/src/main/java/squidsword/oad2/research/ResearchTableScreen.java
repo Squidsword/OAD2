@@ -62,11 +62,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int GEAR_DIM = 0x4D2F2639;
     /** Room for the pips row above a full-height buy button. */
     private static final int UPGRADE_ROW_HEIGHT = 12 + 22 + 3;
-    private static final int ARCHIVE_TAB = Oad2Tier.values().length + 1;
-    private static final int ARCHIVE_ROW_HEIGHT = 28;
-    private static final int ARCHIVE_INTRO_HEIGHT = 36;
+    private static final int SINGULARITY_TAB = Oad2Tier.values().length + 1;
+    private static final int SINGULARITY_ROW_HEIGHT = 28;
+    private static final int SINGULARITY_INTRO_HEIGHT = 36;
     private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
-    private static final int ARCHIVE_TEXT = 0xFFE8D7FF;
+    private static final int SINGULARITY_TEXT = 0xFFE8D7FF;
     private static final int CONSUME_BUTTON_SIZE = 22;
 
     /** -1 is the overview, 0 is Diamond, and 1 onward are tiers by ordinal + 1. */
@@ -75,8 +75,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private boolean draggingView;
     private boolean reviewing;
     private boolean wasMaxed;
-    /** The tier whose consume button is held, or null. */
-    private Oad2Tier consuming;
+    /** The consume button held, or -1. */
+    private int consuming = -1;
     private int consumeTicks;
 
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
@@ -120,14 +120,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 tabs.add(tier.ordinal() + 1);
             }
         }
-        if (menu.isArchiveOpen()) {
-            tabs.add(ARCHIVE_TAB);
+        if (menu.isSingularityOpen()) {
+            tabs.add(SINGULARITY_TAB);
         }
         return tabs;
     }
 
     private boolean isTierTab() {
-        return tab > 0 && tab < ARCHIVE_TAB;
+        return tab > 0 && tab < SINGULARITY_TAB;
     }
 
     private void extractTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
@@ -162,15 +162,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (tab == -1) {
             return Oad2Items.RESEARCH_TABLE;
         }
-        if (tab == ARCHIVE_TAB) {
+        if (tab == SINGULARITY_TAB) {
             return Items.KNOWLEDGE_BOOK;
         }
         return tab == 0 ? Items.DIAMOND : Oad2Items.MATERIALS.get(Oad2Tier.values()[tab - 1]);
     }
 
     private Component tabName(int tab) {
-        if (tab == ARCHIVE_TAB) {
-            return Component.translatable("research.oad2.archive");
+        if (tab == SINGULARITY_TAB) {
+            return Component.translatable("research.oad2.singularity");
         }
         return tab == -1 ? title : name(tabIcon(tab));
     }
@@ -276,8 +276,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     // Panes
 
     private void extractPane(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
-        if (tab == ARCHIVE_TAB) {
-            extractArchive(graphics, left, top, mouseX, mouseY);
+        if (tab == SINGULARITY_TAB) {
+            extractSingularity(graphics, left, top, mouseX, mouseY);
             return;
         }
         Item icon = tabIcon(tab);
@@ -479,36 +479,53 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return effect.percent() ? value + "%" : value;
     }
 
-    private void extractArchive(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+    private void extractSingularity(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
         graphics.item(new ItemStack(Items.KNOWLEDGE_BOOK), left + 4, top + 4);
-        graphics.text(font, Component.translatable("research.oad2.archive"), left + 26, top + 8, ARCHIVE_TEXT, false);
+        graphics.text(font, Component.translatable("research.oad2.singularity"), left + 26, top + 8, SINGULARITY_TEXT, false);
         int y = top + HEADER_HEIGHT;
-        graphics.textWithWordWrap(font, Component.translatable("research.oad2.archive.description"), left + 4, y, VIEW_WIDTH - 8, TEXT_DIM, false);
-        y += ARCHIVE_INTRO_HEIGHT - 14;
-        graphics.text(font, Component.translatable("research.oad2.archive.global", PERCENT_FORMAT.format(menu.archiveBonus())), left + 4, y, MASTERED, false);
+        graphics.textWithWordWrap(font, Component.translatable("research.oad2.singularity.description"), left + 4, y, VIEW_WIDTH - 8, TEXT_DIM, false);
+        y += SINGULARITY_INTRO_HEIGHT - 14;
+        graphics.text(font, Component.translatable("research.oad2.singularity.global", PERCENT_FORMAT.format(menu.singularityBonus())), left + 4, y, MASTERED, false);
         y += 14;
-        for (Oad2Tier tier : Oad2Tier.values()) {
-            int color = opaque(tier.nameColor());
-            int count = menu.archived(tier);
-            Item gem = Oad2Items.MATERIALS.get(tier);
-            graphics.fill(left, y, left + VIEW_WIDTH, y + ARCHIVE_ROW_HEIGHT - 2, CARD);
-            graphics.item(new ItemStack(gem), left + 4, y + 5);
-            graphics.text(font, name(gem), left + 24, y + 4, color, false);
-            graphics.text(font, Component.translatable("research.oad2.archive.row", count, PERCENT_FORMAT.format(ResearchData.archiveBonus(count))),
-                    left + 24, y + 14, TEXT_DIM, false);
-            int buttonX = left + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
-            int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - CONSUME_BUTTON_SIZE) / 2;
-            boolean hovered = isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE)
-                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
-            boolean enabled = menu.canArchive(tier, minecraft.player);
-            extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, dim(color, 2), enabled,
-                    consuming == tier ? 3 : hovered && enabled ? 4 : 6);
-            graphics.item(new ItemStack(gem), buttonX + 3, buttonY + 3);
-            if (hovered) {
-                graphics.setTooltipForNextFrame(font, List.of(name(gem), Component.translatable("research.oad2.archive.hold")),
-                        Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
+        for (int i = 0; i <= Oad2Tier.values().length; i++) {
+            extractSingularityRow(graphics, ResearchTableMenu.material(i), left, y, mouseX, mouseY);
+            y += SINGULARITY_ROW_HEIGHT;
+        }
+    }
+
+    /** Diamond is null. Rows stay hidden as ??? until the tier that unveils them is mastered. */
+    private void extractSingularityRow(GuiGraphicsExtractor graphics, Oad2Tier tier, int left, int y, int mouseX, int mouseY) {
+        int height = SINGULARITY_ROW_HEIGHT - 2;
+        int buttonX = left + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
+        int buttonY = y + (height - CONSUME_BUTTON_SIZE) / 2;
+        boolean inView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+        if (!menu.isUnveiled(tier)) {
+            graphics.fill(left, y, left + VIEW_WIDTH, y + height, LOCKED);
+            graphics.text(font, Component.literal("???"), left + 24, y + (height - 7) / 2, TEXT_DIM, false);
+            extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, PANEL_BORDER, false, 6);
+            if (inView && isInside(mouseX, mouseY, left, y, VIEW_WIDTH, height)) {
+                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first",
+                        name(Oad2Items.MATERIALS.get(ResearchTableMenu.unveiledBy(tier)))), mouseX, mouseY);
             }
-            y += ARCHIVE_ROW_HEIGHT;
+            return;
+        }
+        int color = tier == null ? DIAMOND : opaque(tier.nameColor());
+        int count = menu.consumed(tier);
+        Item gem = ResearchTableMenu.gem(tier);
+        graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
+        graphics.item(new ItemStack(gem), left + 4, y + 5);
+        graphics.text(font, name(gem), left + 24, y + 4, color, false);
+        graphics.text(font, Component.translatable("research.oad2.singularity.row", count, PERCENT_FORMAT.format(ResearchData.singularityBonus(tier, count))),
+                left + 24, y + 14, TEXT_DIM, false);
+        int button = ResearchTableMenu.consumeButton(tier);
+        boolean hovered = inView && isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE);
+        boolean enabled = menu.canConsume(tier, minecraft.player);
+        extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, dim(color, 2), enabled,
+                consuming == button ? 3 : hovered && enabled ? 4 : 6);
+        graphics.item(new ItemStack(gem), buttonX + 3, buttonY + 3);
+        if (hovered) {
+            graphics.setTooltipForNextFrame(font, List.of(name(gem), Component.translatable("research.oad2.singularity.hold")),
+                    Optional.empty(), mouseX, mouseY, tier == null ? null : tier.tooltipStyle());
         }
     }
 
@@ -532,8 +549,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private int paneHeight() {
-        if (tab == ARCHIVE_TAB) {
-            return HEADER_HEIGHT + ARCHIVE_INTRO_HEIGHT + Oad2Tier.values().length * ARCHIVE_ROW_HEIGHT;
+        if (tab == SINGULARITY_TAB) {
+            return HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT + (Oad2Tier.values().length + 1) * SINGULARITY_ROW_HEIGHT;
         }
         if (showingLore()) {
             return tab == 0 ? loreButtonY() - 8 : loreButtonY() + UPGRADE_BUTTON_HEIGHT + 4;
@@ -579,18 +596,18 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 }
             }
         }
-        if (tab == ARCHIVE_TAB && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
-            int y = topPos + VIEW_Y - scroll + HEADER_HEIGHT + ARCHIVE_INTRO_HEIGHT;
+        if (tab == SINGULARITY_TAB && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+            int y = topPos + VIEW_Y - scroll + HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT;
             int buttonX = leftPos + VIEW_X + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
-            for (Oad2Tier tier : Oad2Tier.values()) {
-                int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - CONSUME_BUTTON_SIZE) / 2;
-                if (isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE)
-                        && click(ResearchTableMenu.archiveButton(tier))) {
-                    consuming = tier;
+            for (int i = 0; i <= Oad2Tier.values().length; i++) {
+                int button = ResearchTableMenu.consumeButton(ResearchTableMenu.material(i));
+                int buttonY = y + (SINGULARITY_ROW_HEIGHT - 2 - CONSUME_BUTTON_SIZE) / 2;
+                if (isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE) && click(button)) {
+                    consuming = button;
                     consumeTicks = 0;
                     return true;
                 }
-                y += ARCHIVE_ROW_HEIGHT;
+                y += SINGULARITY_ROW_HEIGHT;
             }
         }
         if (isTierTab() && showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
@@ -635,7 +652,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         draggingView = false;
-        consuming = null;
+        consuming = -1;
         return super.mouseReleased(event);
     }
 
@@ -648,11 +665,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             scroll = 0;
         }
         wasMaxed = maxed;
-        if (consuming != null) {
+        if (consuming != -1) {
             consumeTicks++;
-            for (int i = 0; i < consumeRate(consumeTicks) && consuming != null; i++) {
-                if (!click(ResearchTableMenu.archiveButton(consuming))) {
-                    consuming = null;
+            for (int i = 0; i < consumeRate(consumeTicks) && consuming != -1; i++) {
+                if (!click(consuming)) {
+                    consuming = -1;
                 }
             }
         }
