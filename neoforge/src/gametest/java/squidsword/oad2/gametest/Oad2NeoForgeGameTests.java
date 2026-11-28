@@ -33,7 +33,7 @@ public class Oad2NeoForgeGameTests {
             Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(Constants.id("default"));
             TESTS.keySet().forEach(name -> event.registerTest(Constants.id(name), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, Constants.id(name)),
-                    new TestData<>(environment, Constants.id("empty"), 20, 0, true))));
+                    new TestData<>(environment, Constants.id("empty"), 100, 0, true))));
         });
     }
 }

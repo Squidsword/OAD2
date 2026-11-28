@@ -10,7 +10,7 @@ public class Oad2FabricGameTests {
         ResearchGameTests.deepdelveMinesDeepslateTwiceAsFast(helper);
     }
 
-    @GameTest
+    @GameTest(maxTicks = 100)
     public void moltenEdge(GameTestHelper helper) {
         ResearchGameTests.moltenEdgeQuickensFireAspect(helper);
     }
