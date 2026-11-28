@@ -12,7 +12,7 @@ import squidsword.oad2.research.Marksman;
 @Mixin(BowItem.class)
 public abstract class BowItemMixin {
 
-    /** Marksman: the draw counts from medium charge. */
+    /** Marksman: the draw starts partly charged. */
     @ModifyArg(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/BowItem;getPowerForTime(I)F"))
     private int oad2$marksman(int timeHeld, @Local(argsOnly = true) ItemStack bow, @Local(argsOnly = true) LivingEntity entity) {
         return Marksman.timeHeld(entity, bow, timeHeld);

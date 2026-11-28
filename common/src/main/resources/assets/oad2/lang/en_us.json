@@ -78,7 +78,7 @@
   "research.oad2.upgrade.skyward": "Skyward",
   "research.oad2.description.skyward": "Fireworks have a 40% chance not to be consumed",
   "research.oad2.upgrade.marksman": "Marksman",
-  "research.oad2.description.marksman": "While holstered, bows begin drawing at medium charge",
+  "research.oad2.description.marksman": "While holstered, bows begin drawing partly charged",
   "research.oad2.description.unshaken": "Fire no longer impairs movement",
   "research.oad2.upgrade.mob_loot": "Mob Loot",
   "research.oad2.upgrade.crop_harvest": "Harvest",
