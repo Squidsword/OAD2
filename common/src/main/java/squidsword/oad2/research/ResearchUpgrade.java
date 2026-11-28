@@ -40,7 +40,6 @@ public enum ResearchUpgrade implements StringRepresentable {
     UNDYING(Oad2Tier.ETERNIUM, Gear.CHESTPLATE, ResearchSection.RESILIENCE, "undying", 1, 24),
     MOLTEN_STRIDE(Oad2Tier.EMPYRIUM, Gear.BOOTS, ResearchSection.RESILIENCE, "molten_stride", 1, 24),
     UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.LEGGINGS, ResearchSection.RESILIENCE, "unshaken", 1, 24),
-    MOB_LOOT(Gear.WEAPONS, ResearchSection.ECONOMY, "mob_loot", 2, 8, new Effect("mob_loot", 8, true)),
     QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.CHESTPLATE, ResearchSection.ECONOMY, "quickfire", 1, 24),
     BOUNTIFUL(Oad2Tier.PINK_SAPPHIRE, Gear.HOE, ResearchSection.ECONOMY, "bountiful", 1, 24),
     EVERBURN(Oad2Tier.EMPYRIUM, Gear.HELMET, ResearchSection.ECONOMY, "everburn", 1, 24),

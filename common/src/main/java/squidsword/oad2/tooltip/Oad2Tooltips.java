@@ -120,10 +120,10 @@ public final class Oad2Tooltips {
             return List.of(ResearchUpgrade.TOUGHNESS, ResearchUpgrade.DAMAGE_REDUCTION);
         }
         if (stack.is(ItemTags.SWORDS)) {
-            return List.of(ResearchUpgrade.COMBAT, ResearchUpgrade.MOB_LOOT);
+            return List.of(ResearchUpgrade.COMBAT);
         }
         if (stack.is(ItemTags.AXES)) {
-            return List.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.MOB_LOOT, ResearchUpgrade.BONUS_ORE);
+            return List.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.BONUS_ORE);
         }
         if (stack.is(ItemTags.PICKAXES)) {
             return List.of(ResearchUpgrade.EXCAVATION, ResearchUpgrade.BONUS_ORE);

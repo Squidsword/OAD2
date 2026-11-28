@@ -7,20 +7,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
-import squidsword.oad2.Oad2Tier;
-import squidsword.oad2.registry.Oad2Items;
-import squidsword.oad2.platform.Services;
-import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.MoltenStride;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.RoyalDraught;
@@ -29,12 +20,6 @@ import squidsword.oad2.research.Unshaken;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-
-    @Unique
-    private boolean oad2$droppingBonusLoot;
-
-    @Shadow
-    protected abstract void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled);
 
     /** Molten Stride: Depth Strider speeds the player through lava as it does through water. */
     @ModifyConstant(method = "travelInLava", constant = @Constant(floatValue = 0.02F))
@@ -74,22 +59,4 @@ public abstract class LivingEntityMixin {
         return !Unshaken.protects(self, source);
     }
 
-    /** Economy: research chance for mobs a player kills with an OAD2 sword or axe to drop their loot again, capped at the weapon's tier. */
-    @Inject(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V", at = @At("TAIL"))
-    private void oad2$bonusMobLoot(ServerLevel level, DamageSource source, boolean playerKilled, CallbackInfo ci) {
-        if (oad2$droppingBonusLoot || !playerKilled || !(source.getEntity() instanceof Player killer) || (Object) this instanceof Player) {
-            return;
-        }
-        ItemStack weapon = killer.getMainHandItem();
-        Oad2Tier weaponTier = Oad2Items.TIERS.get(weapon.getItem());
-        if (weaponTier == null || !(weapon.is(ItemTags.SWORDS) || weapon.is(ItemTags.AXES))) {
-            return;
-        }
-        int extra = ResearchMining.rolls(Services.PLATFORM.getResearch(killer).value(ResearchUpgrade.MOB_LOOT, 0, weaponTier), level);
-        oad2$droppingBonusLoot = true;
-        for (int i = 0; i < extra; i++) {
-            dropFromLootTable(level, source, true);
-        }
-        oad2$droppingBonusLoot = false;
-    }
 }
