@@ -25,6 +25,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     public static final int DISCOVER_COST = 32;
     /** Holding the consume button can fire several clicks a tick, so the chime is spaced out. */
     private static final int CONSUME_SOUND_TICKS = 4;
+    /** A consume this long after the last one counts as a fresh click rather than part of a hold. */
+    private static final int CONSUME_HOLD_GAP = 10;
 
     private static final Oad2Tier[] TIERS = Oad2Tier.values();
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
@@ -36,6 +38,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     /** Consumed counts can pass 32767, so each is split across two 16-bit slots. Diamond comes first, then the tiers. */
     private final DataSlot[] consumed = new DataSlot[(TIERS.length + 1) * 2];
     private long nextConsumeSound;
+    private long lastConsume = -CONSUME_HOLD_GAP;
 
     public ResearchTableMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, ContainerLevelAccess.NULL);
@@ -173,10 +176,15 @@ public class ResearchTableMenu extends AbstractContainerMenu {
                 Services.PLATFORM.setResearch(player, research);
                 Oad2Bonuses.refresh(player);
                 sync(research);
-                if (level.getGameTime() >= nextConsumeSound) {
-                    nextConsumeSound = level.getGameTime() + CONSUME_SOUND_TICKS;
-                    level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
+                long now = level.getGameTime();
+                if (now - lastConsume > CONSUME_HOLD_GAP) {
+                    level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.0F, 0.6F);
+                    nextConsumeSound = now + CONSUME_SOUND_TICKS;
+                } else if (now >= nextConsumeSound) {
+                    level.playSound(null, pos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, 0.8F, 0.6F);
+                    nextConsumeSound = now + CONSUME_SOUND_TICKS;
                 }
+                lastConsume = now;
             });
             return true;
         }
