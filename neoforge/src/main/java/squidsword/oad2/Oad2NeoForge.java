@@ -8,6 +8,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
@@ -20,6 +21,7 @@ import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2BlockEntities;
 import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.research.ResearchCommands;
+import squidsword.oad2.research.ResearchDamage;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.veins.OreVeins;
 import squidsword.oad2.registry.Oad2Components;
@@ -47,6 +49,8 @@ public class Oad2NeoForge {
             event.register(Registries.CREATIVE_MODE_TAB, helper -> Oad2CreativeTabs.register(helper::register));
         });
         NeoForge.EVENT_BUS.addListener(LivingEquipmentChangeEvent.class, event -> Oad2Bonuses.onEquipmentChange(event.getEntity(), event.getSlot(), event.getTo()));
+        // NeoForge discards getDamageAfterMagicAbsorb's result. Pre sees the same post-armor, pre-absorption damage.
+        NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Pre.class, event -> event.setNewDamage(ResearchDamage.reduce(event.getEntity(), event.getNewDamage())));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> Oad2Tooltips.modify(event.getItemStack(), event.getToolTip(), event.getEntity()));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> ResearchCommands.register(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BreakBlockEvent.class, event -> {

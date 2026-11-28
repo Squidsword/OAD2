@@ -6,7 +6,6 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -34,7 +33,7 @@ public class Oad2NeoForgeGameTests {
             Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(Constants.id("default"));
             TESTS.keySet().forEach(name -> event.registerTest(Constants.id(name), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, Constants.id(name)),
-                    new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 20, 0, true))));
+                    new TestData<>(environment, Constants.id("empty"), 20, 0, true))));
         });
     }
 }

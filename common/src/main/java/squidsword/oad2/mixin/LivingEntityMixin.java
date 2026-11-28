@@ -1,12 +1,9 @@
 package squidsword.oad2.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,12 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import squidsword.oad2.Oad2Tier;
-import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Items;
-import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
-import squidsword.oad2.research.Kinship;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Undying;
@@ -38,34 +32,10 @@ public abstract class LivingEntityMixin {
     @Shadow
     protected abstract void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled);
 
-    /** Resilience: research damage reduction for every OAD2 armor piece a player wears, each counting research up to its own tier. */
-    @ModifyReturnValue(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"))
-    private float oad2$researchDamageReduction(float damage) {
-        if ((Object) this instanceof OwnableEntity pet && pet.getOwner() instanceof Player owner && ResearchUpgrade.KINSHIP.isActive(owner)) {
-            return damage * (1 - Kinship.DAMAGE_REDUCTION);
-        }
-        if (!((Object) this instanceof Player player) || damage <= 0) {
-            return damage;
-        }
-        ResearchData research = Services.PLATFORM.getResearch(player);
-        double percent = 0;
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemStack piece = player.getItemBySlot(slot);
-            Oad2Tier tier = Oad2Items.TIERS.get(piece.getItem());
-            if (tier != null && Oad2Bonuses.isArmorIn(piece, slot)) {
-                percent += research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0, tier);
-            }
-        }
-        return (float) (damage * Math.max(0, 1 - percent / 100));
-    }
-
-    /** Molten Edge: burning targets take extra damage from a player's melee strikes. */
-    @ModifyVariable(method = "actuallyHurt", at = @At("HEAD"), argsOnly = true)
+    /** Molten Edge: burning targets take extra damage from a player's melee strikes. Hooked here so players, whose actuallyHurt is overridden, are covered too. */
+    @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
     private float oad2$moltenEdge(float damage, ServerLevel level, DamageSource source) {
-        if (((LivingEntity) (Object) this).isOnFire() && source.getDirectEntity() instanceof Player attacker && ResearchUpgrade.MOLTEN_EDGE.isActive(attacker)) {
-            return damage * (1 + MoltenEdge.DAMAGE_BONUS);
-        }
-        return damage;
+        return MoltenEdge.boost((LivingEntity) (Object) this, source, damage);
     }
 
     /** Undying: a Totem of Undying sometimes isn't used up. */

@@ -69,6 +69,11 @@ public final class ResearchGameTests {
 
         helper.assertTrue(Math.abs(researched - base * (1 + MoltenEdge.DAMAGE_BONUS)) < 1e-4,
                 "Burning pig took " + researched + " damage, expected " + base * (1 + MoltenEdge.DAMAGE_BONUS));
+
+        float playerBase = burningPlayerDamage(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, sword));
+        float playerResearched = burningPlayerDamage(helper, player(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_EDGE), EquipmentSlot.MAINHAND, sword));
+        helper.assertTrue(Math.abs(playerResearched - playerBase * (1 + MoltenEdge.DAMAGE_BONUS)) < 1e-4,
+                "Burning player took " + playerResearched + " damage, expected " + playerBase * (1 + MoltenEdge.DAMAGE_BONUS));
         helper.succeed();
     }
 
@@ -154,6 +159,14 @@ public final class ResearchGameTests {
         float dealt = before - pig.getHealth();
         pig.discard();
         return dealt;
+    }
+
+    private static float burningPlayerDamage(GameTestHelper helper, Player attacker) {
+        Player target = helper.makeMockPlayer(GameType.SURVIVAL);
+        target.igniteForSeconds(5);
+        float before = target.getHealth();
+        target.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(attacker), 4);
+        return before - target.getHealth();
     }
 
     private static float progress(GameTestHelper helper, Player player) {

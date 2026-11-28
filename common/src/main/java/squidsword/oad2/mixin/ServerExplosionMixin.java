@@ -20,8 +20,8 @@ public abstract class ServerExplosionMixin {
     @Final
     private DamageSource damageSource;
 
-    /** Unshaken: fireball blasts treat the player as fully explosion-knockback resistant. */
-    @WrapOperation(method = "hurtEntities", at = @At(value = "INVOKE",
+    /** Unshaken: fireball blasts treat the player as fully explosion-knockback resistant. NeoForge moves the body into hurtEntities(List). */
+    @WrapOperation(method = {"hurtEntities()V", "hurtEntities(Ljava/util/List;)V"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
     private double oad2$unshaken(LivingEntity entity, Holder<Attribute> attribute, Operation<Double> original) {
         return Unshaken.protects(entity, damageSource) ? 1.0 : original.call(entity, attribute);
