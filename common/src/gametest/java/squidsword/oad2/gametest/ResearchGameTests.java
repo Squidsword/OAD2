@@ -86,12 +86,13 @@ public final class ResearchGameTests {
      */
     public static void voidstepCushionsEnderPearls(GameTestHelper helper) {
         new ThrownEnderpearl(EntityTypes.ENDER_PEARL, helper.getLevel());
-        Item blackOpal = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.BOOTS);
         ResearchData voidstep = research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.VOIDSTEP);
-        helper.assertTrue(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, blackOpal)), "Black Opal boots with Voidstep");
-        helper.assertTrue(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.BOOTS))), "Eternium boots with Voidstep");
-        helper.assertFalse(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS))), "Pink Sapphire boots with Voidstep");
-        helper.assertFalse(Voidstep.protects(player(helper, ResearchData.EMPTY, EquipmentSlot.FEET, blackOpal)), "Black Opal boots without research");
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            Item boots = Oad2Items.ARMOR.get(tier).get(ArmorType.BOOTS);
+            boolean expected = tier.ordinal() >= Oad2Tier.BLACK_OPAL.ordinal();
+            helper.assertValueEqual(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, boots)), expected, tier.id() + " boots with Voidstep");
+            helper.assertFalse(Voidstep.protects(player(helper, ResearchData.EMPTY, EquipmentSlot.FEET, boots)), tier.id() + " boots without research");
+        }
         helper.succeed();
     }
 
