@@ -1,0 +1,16 @@
+{
+    "schemaVersion": 1,
+    "id": "oad2-gametest",
+    "version": "1.0.0",
+    "name": "OAD2 GameTests",
+    "environment": "*",
+    "entrypoints": {
+        "fabric-gametest": [
+            "squidsword.oad2.gametest.Oad2FabricGameTests"
+        ]
+    },
+    "depends": {
+        "oad2": "*",
+        "fabric-gametest-api-v1": "*"
+    }
+}

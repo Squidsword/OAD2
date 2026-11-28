@@ -1,0 +1,62 @@
+package squidsword.oad2.platform;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.Level;
+import squidsword.oad2.platform.services.IPlatformHelper;
+import squidsword.oad2.research.ResearchData;
+
+/** Stands in for the loader in unit tests. Every player shares one {@link #research}, which tests set directly. */
+public class TestPlatformHelper implements IPlatformHelper {
+
+    public static ResearchData research = ResearchData.EMPTY;
+
+    @Override
+    public String getPlatformName() {
+        return "Test";
+    }
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return false;
+    }
+
+    @Override
+    public boolean isDevelopmentEnvironment() {
+        return true;
+    }
+
+    @Override
+    public CreativeModeTab.Builder creativeTabBuilder() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public ResearchData getResearch(Player player) {
+        return research;
+    }
+
+    @Override
+    public void setResearch(Player player, ResearchData research) {
+        TestPlatformHelper.research = research;
+    }
+
+    @Override
+    public boolean isPlayerPlaced(Level level, BlockPos pos) {
+        return false;
+    }
+
+    @Override
+    public void setPlayerPlaced(Level level, BlockPos pos, boolean placed) {
+    }
+
+    @Override
+    public float getSoilBonus(Level level, BlockPos pos) {
+        return 0;
+    }
+
+    @Override
+    public void setSoilBonus(Level level, BlockPos pos, float bonus) {
+    }
+}

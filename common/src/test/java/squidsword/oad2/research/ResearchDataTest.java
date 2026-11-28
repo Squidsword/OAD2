@@ -1,0 +1,98 @@
+package squidsword.oad2.research;
+
+import com.mojang.serialization.JsonOps;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import squidsword.oad2.McBootstrap;
+import squidsword.oad2.Oad2Tier;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ResearchDataTest {
+
+    @BeforeAll
+    static void bootstrap() {
+        McBootstrap.init();
+    }
+
+    private static final double EPSILON = 1e-9;
+
+    @Test
+    void valueOnlyCountsResearchUpToTheItemsTier() {
+        ResearchData research = ResearchData.EMPTY
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
+                .upgrade(Oad2Tier.MYTHRIL, ResearchUpgrade.COMBAT);
+
+        assertEquals(1.0, research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.BLACK_OPAL), EPSILON);
+        assertEquals(1.5, research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.MYTHRIL), EPSILON);
+        assertEquals(1.5, research.value(ResearchUpgrade.COMBAT, 0), EPSILON);
+    }
+
+    /** Each pick lands on a weighted count of 32, where 0.5 * 32^0.4 is exactly 2%. Weights are root 2 per material: 1, 2, 8. */
+    @Test
+    void singularityBonusWeighsEachMaterial() {
+        assertEquals(2.0, ResearchData.singularityBonus(null, 32), EPSILON);
+        assertEquals(2.0, ResearchData.singularityBonus(Oad2Tier.BLACK_OPAL, 16), EPSILON);
+        assertEquals(2.0, ResearchData.singularityBonus(Oad2Tier.ETERNIUM, 4), EPSILON);
+    }
+
+    @Test
+    void singularityBonusIsSummedAcrossMaterialsAndBoostsValues() {
+        ResearchData research = ResearchData.EMPTY
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
+                .consume(null, 32)
+                .consume(Oad2Tier.BLACK_OPAL, 16)
+                .consume(Oad2Tier.ETERNIUM, 4);
+
+        assertEquals(6.0, research.singularityBonus(), EPSILON);
+        assertEquals(0.5 * 1.06, research.value(ResearchUpgrade.COMBAT, 0), EPSILON);
+    }
+
+    /** The curve is concave, so consuming in batches must count the running total rather than add up each batch's bonus. */
+    @Test
+    void singularityBonusUsesTheRunningTotal() {
+        ResearchData research = ResearchData.EMPTY.consume(Oad2Tier.ETERNIUM, 1).consume(Oad2Tier.ETERNIUM, 3);
+
+        assertEquals(4, research.consumed(Oad2Tier.ETERNIUM));
+        assertEquals(2.0, research.singularityBonus(), EPSILON);
+    }
+
+    @Test
+    void costScalesWithTheNextLevel() {
+        assertEquals(12, ResearchUpgrade.COMBAT.cost(1));
+        assertEquals(24, ResearchUpgrade.COMBAT.cost(2));
+        assertEquals(24, ResearchUpgrade.DEEPDELVE.cost(1));
+    }
+
+    @Test
+    void uniquesOnlyApplyToTheirOwnTier() {
+        assertTrue(ResearchUpgrade.DEEPDELVE.appliesTo(Oad2Tier.BLACK_OPAL));
+        assertFalse(ResearchUpgrade.DEEPDELVE.appliesTo(Oad2Tier.EMPYRIUM));
+        assertTrue(ResearchUpgrade.COMBAT.appliesTo(Oad2Tier.EMPYRIUM));
+    }
+
+    @Test
+    void maxingATierSkipsUpgradesThatDontApply() {
+        ResearchData research = ResearchData.EMPTY.withMaxedUpgrades(Oad2Tier.BLACK_OPAL);
+
+        assertEquals(2, research.level(Oad2Tier.BLACK_OPAL, ResearchUpgrade.COMBAT));
+        assertEquals(1, research.level(Oad2Tier.BLACK_OPAL, ResearchUpgrade.DEEPDELVE));
+        assertEquals(0, research.level(Oad2Tier.BLACK_OPAL, ResearchUpgrade.KINSHIP));
+    }
+
+    @Test
+    void codecRoundTripsEveryField() {
+        ResearchData research = ResearchData.EMPTY
+                .discover(Oad2Tier.PINK_SAPPHIRE)
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
+                .mine(Oad2Tier.BLACK_OPAL)
+                .consume(Oad2Tier.ETERNIUM, 70_000)
+                .consume(null, 5);
+
+        var json = ResearchData.CODEC.encodeStart(JsonOps.INSTANCE, research).getOrThrow();
+        assertEquals(research, ResearchData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+    }
+}
