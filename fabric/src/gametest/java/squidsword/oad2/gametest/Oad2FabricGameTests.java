@@ -15,6 +15,11 @@ public class Oad2FabricGameTests {
         ResearchGameTests.moltenEdgeQuickensFireAspect(helper);
     }
 
+    @GameTest(maxTicks = 60)
+    public void voidstep(GameTestHelper helper) {
+        ResearchGameTests.voidstepCushionsEnderPearls(helper);
+    }
+
     @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);

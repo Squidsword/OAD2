@@ -30,6 +30,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, ResearchSection.TOOLMAKING, "marksman", 1, 24),
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 0.5F, true)),
     TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, "toughness", 1, 24, new Effect("toughness", 1, false)),
+    VOIDSTEP(Oad2Tier.BLACK_OPAL, Gear.BOOTS, ResearchSection.RESILIENCE, "voidstep", 1, 24),
     KINSHIP(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, ResearchSection.RESILIENCE, "kinship", 1, 24),
     SKYWARD(Oad2Tier.AETHERITE, Gear.HELMET, ResearchSection.RESILIENCE, "skyward", 1, 24),
     UNDYING(Oad2Tier.ETERNIUM, Gear.CHESTPLATE, ResearchSection.RESILIENCE, "undying", 1, 24),

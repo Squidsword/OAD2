@@ -23,6 +23,7 @@
     "PlayerMixin",
     "RunAroundLikeCrazyGoalMixin",
     "ServerExplosionMixin",
+    "ThrownEnderpearlMixin",
     "TryToTameMixin"
   ],
   "client": [

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -76,6 +77,35 @@ public final class ResearchGameTests {
             helper.assertValueEqual(full - molten.getHealth(), 5.0F, "Molten Edge burn damage");
             helper.succeed();
         });
+    }
+
+    /** A landing ender pearl deals its 5 damage, unless the thrower wears Black Opal boots with Voidstep. */
+    @SuppressWarnings("removal")
+    public static void voidstepCushionsEnderPearls(GameTestHelper helper) {
+        Item boots = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.BOOTS);
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(5, 0, 5), Blocks.STONE);
+        ServerPlayer plain = pearlThrower(helper, ResearchData.EMPTY, boots, new BlockPos(1, 3, 1));
+        ServerPlayer cushioned = pearlThrower(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.VOIDSTEP), boots, new BlockPos(5, 3, 5));
+        float full = plain.getMaxHealth();
+        helper.runAfterDelay(30, () -> {
+            helper.assertValueEqual(full - plain.getHealth(), 5.0F, "Unresearched pearl damage");
+            helper.assertValueEqual(full - cushioned.getHealth(), 0.0F, "Voidstep pearl damage");
+            helper.succeed();
+        });
+    }
+
+    @SuppressWarnings("removal")
+    private static ServerPlayer pearlThrower(GameTestHelper helper, ResearchData research, Item boots, BlockPos above) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, research);
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
+        ThrownEnderpearl pearl = new ThrownEnderpearl(helper.getLevel(), player, new ItemStack(Items.ENDER_PEARL));
+        Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(above));
+        pearl.setPos(at.x, at.y, at.z);
+        pearl.setDeltaMovement(0, -0.5, 0);
+        helper.getLevel().addFreshEntity(pearl);
+        return player;
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */

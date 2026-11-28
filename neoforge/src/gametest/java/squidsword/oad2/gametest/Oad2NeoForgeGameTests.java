@@ -23,6 +23,7 @@ public class Oad2NeoForgeGameTests {
             "deepdelve", ResearchGameTests::deepdelveMinesDeepslateTwiceAsFast,
             "molten_edge", ResearchGameTests::moltenEdgeQuickensFireAspect,
             "undying", ResearchGameTests::undyingSometimesKeepsTheTotem,
+            "voidstep", ResearchGameTests::voidstepCushionsEnderPearls,
             "damage_reduction", ResearchGameTests::damageReductionSoftensHits,
             "unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts);
 
