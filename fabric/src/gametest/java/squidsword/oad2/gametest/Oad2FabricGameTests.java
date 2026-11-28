@@ -51,6 +51,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void softLanding(GameTestHelper helper) {
+        ResearchGameTests.softLandingSparesFarmland(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }

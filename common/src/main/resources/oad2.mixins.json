@@ -20,6 +20,7 @@
     "EnchantmentMenuMixin",
     "EntityMixin",
     "ExperienceOrbMixin",
+    "FarmlandBlockMixin",
     "FireworkRocketItemMixin",
     "IgniteMixin",
     "ItemMixin",

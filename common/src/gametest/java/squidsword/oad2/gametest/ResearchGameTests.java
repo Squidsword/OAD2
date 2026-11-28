@@ -14,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.AABB;
@@ -236,6 +238,29 @@ public final class ResearchGameTests {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** A hard landing tramples farmland, unless Soft Landing is researched and the Aetherite boots carry Feather Falling. */
+    public static void softLandingSparesFarmland(GameTestHelper helper) {
+        ResearchData softLanding = research(Oad2Tier.AETHERITE, ResearchUpgrade.SOFT_LANDING);
+        helper.assertTrue(tramples(helper, ResearchData.EMPTY, true), "Feather Falling without research");
+        helper.assertTrue(tramples(helper, softLanding, false), "Soft Landing without Feather Falling");
+        helper.assertFalse(tramples(helper, softLanding, true), "Soft Landing with Feather Falling");
+        helper.succeed();
+    }
+
+    private static boolean tramples(GameTestHelper helper, ResearchData research, boolean featherFalling) {
+        helper.setBlock(BLOCK, Blocks.FARMLAND);
+        ItemStack boots = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.BOOTS));
+        if (featherFalling) {
+            boots.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FEATHER_FALLING), 1);
+        }
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        BlockPos pos = helper.absolutePos(BLOCK);
+        Blocks.FARMLAND.fallOn(helper.getLevel(), helper.getLevel().getBlockState(pos), pos, player, 10);
+        return !helper.getLevel().getBlockState(pos).is(Blocks.FARMLAND);
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */

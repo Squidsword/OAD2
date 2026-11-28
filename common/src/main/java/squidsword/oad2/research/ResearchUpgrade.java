@@ -43,6 +43,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.CHESTPLATE, ResearchSection.ECONOMY, "quickfire", 1, 24),
     BOUNTIFUL(Oad2Tier.PINK_SAPPHIRE, Gear.HOE, ResearchSection.ECONOMY, "bountiful", 1, 24),
     EVERBURN(Oad2Tier.EMPYRIUM, Gear.HELMET, ResearchSection.ECONOMY, "everburn", 1, 24),
+    SOFT_LANDING(Oad2Tier.AETHERITE, Gear.BOOTS, ResearchSection.ECONOMY, "soft_landing", 1, 24),
     KINDRED(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, ResearchSection.ECONOMY, "kindred", 1, 24),
     PRISMATIC_MENDING(Oad2Tier.ETERNIUM, Gear.HELMET, ResearchSection.ECONOMY, "prismatic_mending", 1, 24),
     HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, ResearchSection.ECONOMY, "horsemanship", 1, 24),
