@@ -8,6 +8,7 @@
     "AnimalMixin",
     "BlockBehaviourMixin",
     "BlockItemMixin",
+    "BefriendMixin",
     "BlockTransformerMixin",
     "BowItemMixin",
     "CombatRulesMixin",
@@ -20,7 +21,9 @@
     "ItemMixin",
     "LivingEntityMixin",
     "PlayerMixin",
-    "ServerExplosionMixin"
+    "RunAroundLikeCrazyGoalMixin",
+    "ServerExplosionMixin",
+    "TryToTameMixin"
   ],
   "client": [
     "GameRendererMixin",
