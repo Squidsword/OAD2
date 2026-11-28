@@ -48,6 +48,7 @@ import squidsword.oad2.research.Bountiful;
 import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
+import squidsword.oad2.research.Everburn;
 import squidsword.oad2.research.Foresight;
 import squidsword.oad2.research.Quickfire;
 import squidsword.oad2.research.ResearchUpgrade;
@@ -204,6 +205,37 @@ public final class ResearchGameTests {
         EnchantmentMenu menu = new EnchantmentMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(table)));
         menu.getSlot(0).set(new ItemStack(item));
         return (Foresight.Clues) menu;
+    }
+
+    /** Coal placed through the furnace screen by a researched player in an Empyrium helmet burns 2400 ticks instead of 1600. */
+    public static void everburnLengthensFuel(GameTestHelper helper) {
+        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.HELMET);
+        helper.assertValueEqual(burnTime(helper, ResearchData.EMPTY, helmet), 1600, "Unresearched coal burn time");
+        helper.assertValueEqual(burnTime(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.EVERBURN), helmet), Everburn.burnTime(1600), "Everburn coal burn time");
+        helper.succeed();
+    }
+
+    private static int burnTime(GameTestHelper helper, ResearchData research, Item helmet) {
+        helper.setBlock(BLOCK, Blocks.AIR);
+        helper.setBlock(BLOCK, Blocks.FURNACE);
+        AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(BLOCK, AbstractFurnaceBlockEntity.class);
+        Player player = player(helper, research, EquipmentSlot.HEAD, helmet);
+        player.containerMenu = furnace.createMenu(1, player.getInventory(), player);
+        furnace.setItem(0, new ItemStack(Items.RAW_IRON));
+        furnace.setItem(1, new ItemStack(Items.COAL));
+        BlockPos pos = helper.absolutePos(BLOCK);
+        AbstractFurnaceBlockEntity.serverTick(helper.getLevel(), pos, helper.getLevel().getBlockState(pos), furnace);
+        return furnaceField(furnace, "litTotalTime");
+    }
+
+    private static int furnaceField(AbstractFurnaceBlockEntity furnace, String name) {
+        try {
+            Field field = AbstractFurnaceBlockEntity.class.getDeclaredField(name);
+            field.setAccessible(true);
+            return field.getInt(furnace);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */

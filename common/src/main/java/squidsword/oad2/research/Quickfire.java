@@ -16,18 +16,23 @@ public final class Quickfire {
         return (int) Math.ceil(ticks / SPEED);
     }
 
-    /** Whether a player placing items right now earns the boost, or null when the items came from somewhere else, like a hopper. */
-    public static @Nullable Boolean placedBy(@Nullable Player user) {
+    /**
+     * Whether a player placing items right now earns the upgrade, or null when the items came from somewhere else, like a hopper.
+     * Shared with Everburn, which works the same way for fuel.
+     */
+    public static @Nullable Boolean placedBy(@Nullable Player user, ResearchUpgrade upgrade) {
         if (user == null || !(user.containerMenu instanceof AbstractFurnaceMenu)) {
             return null;
         }
-        return ResearchUpgrade.QUICKFIRE.isActive(user);
+        return upgrade.isActive(user);
     }
 
     /** Implemented on every furnace by a mixin. */
     public interface Furnace {
 
         boolean oad2$isQuickfire();
+
+        boolean oad2$isEverburn();
 
         void oad2$setUser(@Nullable Player user);
     }

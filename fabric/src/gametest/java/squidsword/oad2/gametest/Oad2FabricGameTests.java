@@ -46,6 +46,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void everburn(GameTestHelper helper) {
+        ResearchGameTests.everburnLengthensFuel(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }

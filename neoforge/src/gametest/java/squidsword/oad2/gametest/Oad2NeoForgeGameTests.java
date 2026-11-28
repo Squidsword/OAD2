@@ -30,7 +30,8 @@ public class Oad2NeoForgeGameTests {
             Map.entry("damage_reduction", ResearchGameTests::damageReductionSoftensHits),
             Map.entry("unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts),
             Map.entry("foresight", ResearchGameTests::foresightRevealsASecondEnchantment),
-            Map.entry("bountiful", ResearchGameTests::bountifulSometimesDropsMore));
+            Map.entry("bountiful", ResearchGameTests::bountifulSometimesDropsMore),
+            Map.entry("everburn", ResearchGameTests::everburnLengthensFuel));
 
     public Oad2NeoForgeGameTests(IEventBus eventBus) {
         eventBus.addListener(RegisterEvent.class, event -> event.register(Registries.TEST_FUNCTION,
