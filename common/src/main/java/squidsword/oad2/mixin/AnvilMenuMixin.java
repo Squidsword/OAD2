@@ -19,8 +19,8 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         super(menuType, containerId, inventory, access, slots);
     }
 
-    /** Limitless: the "Too Expensive!" cap of 40 levels lifts for Eternium gear. */
-    @ModifyConstant(method = "createResult", constant = @Constant(intValue = 40, ordinal = 2))
+    /** Limitless: the "Too Expensive!" cap of 40 levels lifts for Eternium gear. NeoForge moves the body into createResultInternal. */
+    @ModifyConstant(method = {"createResult", "createResultInternal"}, constant = @Constant(intValue = 40, ordinal = 2))
     private int oad2$limitless(int cap) {
         return Limitless.uncapped(player, inputSlots.getItem(0)) ? Integer.MAX_VALUE : cap;
     }
