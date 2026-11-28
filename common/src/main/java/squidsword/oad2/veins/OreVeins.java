@@ -226,11 +226,14 @@ public final class OreVeins {
     /** The invisible veins in a chunk, copying vanilla diamond's placements at {@link OreLanes#DENSITY} times the density. */
     public static List<Vein> veins(ServerLevel level, int chunkX, int chunkZ) {
         long key = (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
-        return CACHE.computeIfAbsent(key, ignored -> {
-            RandomSource random = new XoroshiroRandomSource(level.getDataStorage().computeIfAbsent(VeinSalt.TYPE).salt(), key);
-            List<Vein> veins = new ArrayList<>();
-            int bottom = level.getMinY();
-            for (Placement placement : DIAMOND_PLACEMENTS) {
+        return CACHE.computeIfAbsent(key, ignored -> generate(level.getDataStorage().computeIfAbsent(VeinSalt.TYPE).salt(), chunkX, chunkZ, level.getMinY()));
+    }
+
+    static List<Vein> generate(long salt, int chunkX, int chunkZ, int bottom) {
+        long key = (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
+        RandomSource random = new XoroshiroRandomSource(salt, key);
+        List<Vein> veins = new ArrayList<>();
+        for (Placement placement : DIAMOND_PLACEMENTS) {
                 double expected = placement.perChunk() * OreLanes.DENSITY;
                 int count = (int) expected + (random.nextDouble() < expected - (int) expected ? 1 : 0);
                 for (int i = 0; i < count; i++) {
@@ -246,8 +249,7 @@ public final class OreVeins {
                     }
                 }
             }
-            return veins;
-        });
+        return veins;
     }
 
     /** A vein's blocks, grown one neighbor at a time from its origin. Bigger veins always contain the smaller ones. */
