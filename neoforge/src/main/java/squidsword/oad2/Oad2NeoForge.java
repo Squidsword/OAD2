@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import squidsword.oad2.bonus.Oad2Bonuses;
+import squidsword.oad2.registry.Oad2BlockEntities;
 import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.research.ResearchCommands;
 import squidsword.oad2.research.ResearchMining;
@@ -35,6 +36,7 @@ public class Oad2NeoForge {
         eventBus.addListener(RegisterEvent.class, event -> {
             event.register(Registries.DATA_COMPONENT_TYPE, helper -> Oad2Components.register(helper::register));
             event.register(Registries.BLOCK, helper -> Oad2Blocks.register(helper::register));
+            event.register(Registries.BLOCK_ENTITY_TYPE, helper -> Oad2BlockEntities.register(helper::register));
             event.register(Registries.ITEM, helper -> Oad2Items.register(helper::register));
             event.register(Registries.MENU, helper -> Oad2Menus.register(helper::register));
             event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, helper -> {

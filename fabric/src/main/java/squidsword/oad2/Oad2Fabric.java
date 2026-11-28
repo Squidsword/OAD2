@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import squidsword.oad2.bonus.Oad2Bonuses;
+import squidsword.oad2.registry.Oad2BlockEntities;
 import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.research.ResearchCommands;
 import squidsword.oad2.research.ResearchMining;
@@ -25,6 +26,7 @@ public class Oad2Fabric implements ModInitializer {
     public void onInitialize() {
         Oad2Components.register((id, type) -> Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id, type));
         Oad2Blocks.register((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+        Oad2BlockEntities.register((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
         Oad2Items.register((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         Oad2Menus.register((id, menu) -> Registry.register(BuiltInRegistries.MENU, id, menu));
         Oad2CreativeTabs.register((id, tab) -> Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, tab));
