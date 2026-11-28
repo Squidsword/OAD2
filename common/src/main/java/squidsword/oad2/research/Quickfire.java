@@ -1,0 +1,34 @@
+package squidsword.oad2.research;
+
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractFurnaceMenu;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Black Opal's Economy upgrade, worn with a Black Opal chestplate or better: items you place in a furnace smelt 40% faster.
+ * The furnace remembers whether its input was last placed by a researched player, so the boost keeps running after they leave.
+ */
+public final class Quickfire {
+
+    public static final float SPEED = 1.4F;
+
+    public static int cookTime(int ticks) {
+        return (int) Math.ceil(ticks / SPEED);
+    }
+
+    /** Whether a player placing items right now earns the boost, or null when the items came from somewhere else, like a hopper. */
+    public static @Nullable Boolean placedBy(@Nullable Player user) {
+        if (user == null || !(user.containerMenu instanceof AbstractFurnaceMenu)) {
+            return null;
+        }
+        return ResearchUpgrade.QUICKFIRE.isActive(user);
+    }
+
+    /** Implemented on every furnace by a mixin. */
+    public interface Furnace {
+
+        boolean oad2$isQuickfire();
+
+        void oad2$setUser(@Nullable Player user);
+    }
+}

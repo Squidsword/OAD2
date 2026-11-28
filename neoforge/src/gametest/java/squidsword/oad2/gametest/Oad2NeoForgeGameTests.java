@@ -26,6 +26,7 @@ public class Oad2NeoForgeGameTests {
             "voidstep", ResearchGameTests::voidstepCushionsEnderPearls,
             "limitless", ResearchGameTests::limitlessLiftsTheAnvilCap,
             "royal_draught", ResearchGameTests::royalDraughtLengthensPotions,
+            "quickfire", ResearchGameTests::quickfireSpeedsSmelting,
             "damage_reduction", ResearchGameTests::damageReductionSoftensHits,
             "unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts);
 

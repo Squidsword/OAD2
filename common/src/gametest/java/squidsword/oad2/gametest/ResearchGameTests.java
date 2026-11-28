@@ -14,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import java.lang.reflect.Field;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -39,6 +41,7 @@ import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
+import squidsword.oad2.research.Quickfire;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.RoyalDraught;
 import squidsword.oad2.research.Undying;
@@ -143,6 +146,30 @@ public final class ResearchGameTests {
         Player player = player(helper, research, EquipmentSlot.HEAD, helmet);
         new PotionContents(potion).applyToLivingEntity(player, 1.0F);
         return player.getEffect(effect).getDuration();
+    }
+
+    /** Raw iron placed through the furnace screen by a researched player in a Black Opal chestplate takes 143 ticks instead of 200. */
+    public static void quickfireSpeedsSmelting(GameTestHelper helper) {
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.CHESTPLATE);
+        helper.assertValueEqual(cookTime(helper, ResearchData.EMPTY, chestplate), 200, "Unresearched smelt time");
+        helper.assertValueEqual(cookTime(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.QUICKFIRE), chestplate), Quickfire.cookTime(200), "Quickfire smelt time");
+        helper.succeed();
+    }
+
+    private static int cookTime(GameTestHelper helper, ResearchData research, Item chestplate) {
+        helper.setBlock(BLOCK, Blocks.AIR);
+        helper.setBlock(BLOCK, Blocks.FURNACE);
+        AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(BLOCK, AbstractFurnaceBlockEntity.class);
+        Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
+        player.containerMenu = furnace.createMenu(1, player.getInventory(), player);
+        furnace.setItem(0, new ItemStack(Items.RAW_IRON));
+        try {
+            Field total = AbstractFurnaceBlockEntity.class.getDeclaredField("cookingTotalTime");
+            total.setAccessible(true);
+            return total.getInt(furnace);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */

@@ -4,11 +4,13 @@
   "package": "squidsword.oad2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
     "AbstractHorseMixin",
     "AnimalMixin",
     "AnvilMenuMixin",
     "BlockBehaviourMixin",
     "BlockItemMixin",
+    "BaseContainerBlockEntityMixin",
     "BefriendMixin",
     "BlockTransformerMixin",
     "BowItemMixin",

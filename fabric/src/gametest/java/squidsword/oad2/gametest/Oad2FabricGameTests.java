@@ -31,6 +31,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void quickfire(GameTestHelper helper) {
+        ResearchGameTests.quickfireSpeedsSmelting(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }

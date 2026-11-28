@@ -77,6 +77,8 @@
   "research.oad2.description.undying": "Totems of Undying have a 25% chance not to be consumed",
   "research.oad2.upgrade.prismatic_mending": "Prismatic Mending",
   "research.oad2.description.prismatic_mending": "Mending repairs twice as much per experience orb",
+  "research.oad2.upgrade.quickfire": "Quickfire",
+  "research.oad2.description.quickfire": "Items you place in furnaces smelt 40% faster",
   "research.oad2.upgrade.kindred": "Kindred",
   "research.oad2.description.kindred": "Animals you breed are ready to breed again twice as fast",
   "research.oad2.upgrade.horsemanship": "Horsemanship",
