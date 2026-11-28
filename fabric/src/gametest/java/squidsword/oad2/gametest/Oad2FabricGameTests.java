@@ -26,6 +26,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void royalDraught(GameTestHelper helper) {
+        ResearchGameTests.royalDraughtLengthensPotions(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }

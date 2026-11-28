@@ -22,9 +22,11 @@
     "ItemMixin",
     "LivingEntityMixin",
     "PlayerMixin",
+    "PotionContentsMixin",
     "RunAroundLikeCrazyGoalMixin",
     "ServerExplosionMixin",
     "ThrownEnderpearlMixin",
+    "ThrownSplashPotionMixin",
     "TryToTameMixin"
   ],
   "client": [

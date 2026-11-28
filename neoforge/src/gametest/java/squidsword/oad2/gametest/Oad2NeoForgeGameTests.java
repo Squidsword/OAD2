@@ -25,6 +25,7 @@ public class Oad2NeoForgeGameTests {
             "undying", ResearchGameTests::undyingSometimesKeepsTheTotem,
             "voidstep", ResearchGameTests::voidstepCushionsEnderPearls,
             "limitless", ResearchGameTests::limitlessLiftsTheAnvilCap,
+            "royal_draught", ResearchGameTests::royalDraughtLengthensPotions,
             "damage_reduction", ResearchGameTests::damageReductionSoftensHits,
             "unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts);
 

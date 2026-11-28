@@ -14,6 +14,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -34,6 +40,7 @@ import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.RoyalDraught;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Voidstep;
 
@@ -119,6 +126,23 @@ public final class ResearchGameTests {
         anvil.getSlot(1).set(new ItemStack(tool(tier, Oad2ToolType.SWORD)));
         anvil.createResult();
         return anvil.getCost() >= 40 && anvil.getSlot(2).hasItem();
+    }
+
+    /** A drunk Potion of Swiftness lasts 40% longer under a researched Pink Sapphire helmet; a drunk Poison doesn't. */
+    public static void royalDraughtLengthensPotions(GameTestHelper helper) {
+        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.HELMET);
+        ResearchData draught = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.ROYAL_DRAUGHT);
+        int swiftness = drink(helper, ResearchData.EMPTY, helmet, Potions.SWIFTNESS, MobEffects.SPEED);
+        helper.assertValueEqual(drink(helper, draught, helmet, Potions.SWIFTNESS, MobEffects.SPEED), Math.round(swiftness * (1 + RoyalDraught.DURATION_BONUS)), "Researched Swiftness");
+        int poison = drink(helper, ResearchData.EMPTY, helmet, Potions.POISON, MobEffects.POISON);
+        helper.assertValueEqual(drink(helper, draught, helmet, Potions.POISON, MobEffects.POISON), poison, "Researched Poison");
+        helper.succeed();
+    }
+
+    private static int drink(GameTestHelper helper, ResearchData research, Item helmet, Holder<Potion> potion, Holder<MobEffect> effect) {
+        Player player = player(helper, research, EquipmentSlot.HEAD, helmet);
+        new PotionContents(potion).applyToLivingEntity(player, 1.0F);
+        return player.getEffect(effect).getDuration();
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */

@@ -3,6 +3,7 @@ package squidsword.oad2.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,6 +23,7 @@ import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.MoltenStride;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.RoyalDraught;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Unshaken;
 
@@ -44,6 +46,12 @@ public abstract class LivingEntityMixin {
     @ModifyConstant(method = "travelInLava", constant = @Constant(doubleValue = 0.5))
     private double oad2$moltenStrideDrag(double drag) {
         return MoltenStride.drag((LivingEntity) (Object) this);
+    }
+
+    /** Royal Draught: beneficial effects from a drunk or splashed potion last longer. */
+    @ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
+    private MobEffectInstance oad2$royalDraught(MobEffectInstance effect) {
+        return RoyalDraught.lengthen((LivingEntity) (Object) this, effect);
     }
 
     /** Undying: a Totem of Undying sometimes isn't used up. */
