@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "template": "oad2:empyrium_upgrade_smithing_template",
-  "base": "oad2:aetherium_pickaxe",
+  "base": "oad2:aetherite_pickaxe",
   "addition": "#oad2:empyrium_tool_materials",
   "result": {
     "id": "oad2:empyrium_pickaxe"

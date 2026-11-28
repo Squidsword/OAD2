@@ -17,7 +17,7 @@ public abstract class ProjectileWeaponItemMixin {
 
     private static final double MARKSMAN_DAMAGE = 1.3;
 
-    /** Marksman: with an Aetherium sword or axe holstered, bow and crossbow arrows hit harder. */
+    /** Marksman: with an Aetherite sword or axe holstered, bow and crossbow arrows hit harder. */
     @ModifyReturnValue(method = "createProjectile", at = @At("RETURN"))
     private Projectile oad2$marksman(Projectile projectile, Level level, LivingEntity shooter, ItemStack weapon, ItemStack ammo, boolean isCrit) {
         if (projectile instanceof AbstractArrow arrow && shooter instanceof Player player && ResearchUpgrade.MARKSMAN.isActive(player)) {

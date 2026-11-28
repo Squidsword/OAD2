@@ -27,7 +27,7 @@ public enum Oad2Tier implements StringRepresentable {
     PINK_SAPPHIRE("pink_sapphire", 0xCD73F0, 0xF0C3FF, 0xF0C3FF, "I", 46, 0, 35, UniformInt.of(4, 8)),
     BLACK_OPAL("black_opal", 0xAA78E0, 0x27C8D2, 0x27C8D2, "II", 64, 0, 15, UniformInt.of(5, 9)),
     MYTHRIL("mythril", 0xD2E0F5, 0x78DCAA, 0x78DCAA, "III", 90, 0.05F, 20, UniformInt.of(6, 10)),
-    AETHERIUM("aetherium", 0x84B1FA, 0x54E5FC, 0x54E5FC, "IV", 128, 0.1F, 18, UniformInt.of(7, 11)),
+    AETHERITE("aetherite", 0x84B1FA, 0x54E5FC, 0x54E5FC, "IV", 128, 0.1F, 18, UniformInt.of(7, 11)),
     EMPYRIUM("empyrium", 0xF98E05, 0xFDEF76, 0xFDEF76, "V", 180, 0.15F, 15, UniformInt.of(8, 12)),
     ETERNIUM("eternium", 0xFEAEF9, 0xC3ECFD, 0xFED7B9, "VI", 256, 0.2F, 25, UniformInt.of(9, 13));
 

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smithing_transform",
-  "template": "oad2:aetherium_upgrade_smithing_template",
-  "base": "oad2:mythril_chestplate",
-  "addition": "#oad2:aetherium_tool_materials",
-  "result": {
-    "id": "oad2:aetherium_chestplate"
-  }
-}

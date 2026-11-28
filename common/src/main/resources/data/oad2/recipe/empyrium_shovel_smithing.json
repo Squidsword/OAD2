@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "template": "oad2:empyrium_upgrade_smithing_template",
-  "base": "oad2:aetherium_shovel",
+  "base": "oad2:aetherite_shovel",
   "addition": "#oad2:empyrium_tool_materials",
   "result": {
     "id": "oad2:empyrium_shovel"
