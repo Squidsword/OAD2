@@ -65,13 +65,17 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** Fire Aspect I sets a target alight for 4 seconds, and twice that from a researched Empyrium sword. */
-    public static void moltenEdgeExtendsFireAspect(GameTestHelper helper) {
+    /** Four seconds of Fire Aspect I burn a pig 4 times, or 5 when lit by a researched Empyrium sword: every 14 ticks instead of 20. */
+    public static void moltenEdgeQuickensFireAspect(GameTestHelper helper) {
         Item sword = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.SWORD);
-        int base = fireAspectTicks(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, sword), sword);
-        int researched = fireAspectTicks(helper, player(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_EDGE), EquipmentSlot.MAINHAND, sword), sword);
-        helper.assertValueEqual(researched, (int) (base * MoltenEdge.BURN_MULTIPLIER), "Fire Aspect burn ticks");
-        helper.succeed();
+        Pig plain = ignitedPig(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, sword), sword);
+        Pig molten = ignitedPig(helper, player(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_EDGE), EquipmentSlot.MAINHAND, sword), sword);
+        float full = plain.getMaxHealth();
+        helper.runAfterDelay(85, () -> {
+            helper.assertValueEqual(full - plain.getHealth(), 4.0F, "Vanilla Fire Aspect burn damage");
+            helper.assertValueEqual(full - molten.getHealth(), 5.0F, "Molten Edge burn damage");
+            helper.succeed();
+        });
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */
@@ -148,13 +152,11 @@ public final class ResearchGameTests {
         return kept;
     }
 
-    private static int fireAspectTicks(GameTestHelper helper, Player attacker, Item sword) {
+    private static Pig ignitedPig(GameTestHelper helper, Player attacker, Item sword) {
         Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK);
         new Ignite(LevelBasedValue.perLevel(4)).apply(helper.getLevel(), 1, new EnchantedItemInUse(new ItemStack(sword), EquipmentSlot.MAINHAND, attacker, stack -> {
         }), pig, pig.position());
-        int ticks = pig.getRemainingFireTicks();
-        pig.discard();
-        return ticks;
+        return pig;
     }
 
     private static float progress(GameTestHelper helper, Player player) {

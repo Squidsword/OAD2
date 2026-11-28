@@ -13,6 +13,7 @@
     "CombatRulesMixin",
     "CropBlockMixin",
     "EnchantmentHelperMixin",
+    "EntityMixin",
     "ExperienceOrbMixin",
     "FireworkRocketItemMixin",
     "IgniteMixin",
