@@ -6,6 +6,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.Item;
@@ -32,6 +34,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
 
     private final ContainerLevelAccess access;
+    /** Opened with /research rather than from a table, so there's no block to stay near. */
+    private final boolean portable;
     private final DataSlot discovered = DataSlot.standalone();
     private final DataSlot[] levels = new DataSlot[TIERS.length * UPGRADES.length];
     private final DataSlot[] mined = new DataSlot[TIERS.length];
@@ -45,8 +49,13 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     }
 
     public ResearchTableMenu(int containerId, Inventory inventory, ContainerLevelAccess access) {
+        this(containerId, inventory, access, false);
+    }
+
+    private ResearchTableMenu(int containerId, Inventory inventory, ContainerLevelAccess access, boolean portable) {
         super(Oad2Menus.RESEARCH_TABLE, containerId);
         this.access = access;
+        this.portable = portable;
         addDataSlot(discovered);
         for (int i = 0; i < levels.length; i++) {
             levels[i] = addDataSlot(DataSlot.standalone());
@@ -249,6 +258,11 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, Oad2Blocks.RESEARCH_TABLE);
+        return portable || stillValid(access, player, Oad2Blocks.RESEARCH_TABLE);
+    }
+
+    public static MenuProvider portable(Player player) {
+        return new SimpleMenuProvider((containerId, inventory, user) -> new ResearchTableMenu(containerId, inventory,
+                ContainerLevelAccess.create(player.level(), player.blockPosition()), true), ResearchTableBlock.TITLE);
     }
 }

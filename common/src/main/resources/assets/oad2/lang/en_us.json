@@ -13,6 +13,7 @@
   "tooltip.oad2.netherite_infused": "Netherite Infused",
   "block.oad2.research_table": "Research Table",
   "container.oad2.research_table": "Research Table",
+  "commands.oad2.research.locked": "You'll need a full set of diamond or netherite gear first.",
   "research.oad2.mastered": "Mastered",
   "research.oad2.discover": "Discover",
   "research.oad2.discovered": "%s discovered",

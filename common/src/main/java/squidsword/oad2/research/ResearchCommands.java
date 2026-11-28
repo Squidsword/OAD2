@@ -8,12 +8,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
@@ -27,9 +29,11 @@ import java.util.concurrent.CompletableFuture;
 public final class ResearchCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("research").executes(ResearchCommands::open));
         dispatcher.register(Commands.literal("oad2")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(ResearchCommands::open)
                 .then(Commands.literal("research")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("reset")
                                 .executes(context -> reset(context, List.of(context.getSource().getPlayerOrException())))
                                 .then(Commands.argument("targets", EntityArgument.players())
@@ -46,11 +50,24 @@ public final class ResearchCommands {
                                                 .executes(context -> change(context, research -> research.withMined(tier(context),
                                                         IntegerArgumentType.getInteger(context, "count"))))))))
                 .then(Commands.literal("veins")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             context.getSource().sendSuccess(() -> Component.literal(OreVeins.describe(player)), false);
                             return 1;
                         })));
+    }
+
+    /** Opens the Research Table anywhere, once the player has earned it. */
+    private static int open(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        AdvancementHolder unlock = context.getSource().getServer().getAdvancements().get(Constants.id("research_table"));
+        if (unlock == null || !player.getAdvancements().getOrStartProgress(unlock).isDone()) {
+            context.getSource().sendFailure(Component.translatable("commands.oad2.research.locked"));
+            return 0;
+        }
+        player.openMenu(ResearchTableMenu.portable(player));
+        return 1;
     }
 
     private static Oad2Tier tier(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

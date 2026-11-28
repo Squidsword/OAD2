@@ -14,7 +14,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class ResearchTableBlock extends Block {
 
-    private static final Component TITLE = Component.translatable("container.oad2.research_table");
+    static final Component TITLE = Component.translatable("container.oad2.research_table");
 
     public ResearchTableBlock(Properties properties) {
         super(properties);
