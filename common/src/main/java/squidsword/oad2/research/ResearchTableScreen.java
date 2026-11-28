@@ -67,6 +67,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int ARCHIVE_INTRO_HEIGHT = 36;
     private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
     private static final int ARCHIVE_TEXT = 0xFFE8D7FF;
+    private static final int CONSUME_BUTTON_SIZE = 22;
 
     /** -1 is the overview, 0 is Diamond, and 1 onward are tiers by ordinal + 1. */
     private int tab = -1;
@@ -74,6 +75,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private boolean draggingView;
     private boolean reviewing;
     private boolean wasMaxed;
+    /** The tier whose consume button is held, or null. */
+    private Oad2Tier consuming;
+    private int consumeTicks;
 
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
     }
@@ -492,12 +496,18 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.text(font, name(gem), left + 24, y + 4, color, false);
             graphics.text(font, Component.translatable("research.oad2.archive.row", count, PERCENT_FORMAT.format(ResearchData.archiveBonus(count))),
                     left + 24, y + 14, TEXT_DIM, false);
-            int buttonX = left + VIEW_WIDTH - 2 * UPGRADE_BUTTON_WIDTH - 8;
-            int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - UPGRADE_BUTTON_HEIGHT) / 2;
-            extractCostButton(graphics, gem, String.valueOf(ResearchTableMenu.ARCHIVE_STACK), menu.canArchive(tier, false, minecraft.player),
-                    color, buttonX, buttonY, mouseX, mouseY);
-            extractCostButton(graphics, gem, Component.translatable("research.oad2.archive.all").getString(), menu.canArchive(tier, true, minecraft.player),
-                    color, buttonX + UPGRADE_BUTTON_WIDTH + 4, buttonY, mouseX, mouseY);
+            int buttonX = left + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
+            int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - CONSUME_BUTTON_SIZE) / 2;
+            boolean hovered = isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE)
+                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+            boolean enabled = menu.canArchive(tier, minecraft.player);
+            extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, dim(color, 2), enabled,
+                    consuming == tier ? 3 : hovered && enabled ? 4 : 6);
+            graphics.item(new ItemStack(gem), buttonX + 3, buttonY + 3);
+            if (hovered) {
+                graphics.setTooltipForNextFrame(font, List.of(name(gem), Component.translatable("research.oad2.archive.hold")),
+                        Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
+            }
             y += ARCHIVE_ROW_HEIGHT;
         }
     }
@@ -571,11 +581,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         if (tab == ARCHIVE_TAB && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
             int y = topPos + VIEW_Y - scroll + HEADER_HEIGHT + ARCHIVE_INTRO_HEIGHT;
-            int buttonX = leftPos + VIEW_X + VIEW_WIDTH - 2 * UPGRADE_BUTTON_WIDTH - 8;
+            int buttonX = leftPos + VIEW_X + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
             for (Oad2Tier tier : Oad2Tier.values()) {
-                int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - UPGRADE_BUTTON_HEIGHT) / 2;
-                if (press(mouseX, mouseY, buttonX, buttonY, ResearchTableMenu.archiveButton(tier, false))
-                        || press(mouseX, mouseY, buttonX + UPGRADE_BUTTON_WIDTH + 4, buttonY, ResearchTableMenu.archiveButton(tier, true))) {
+                int buttonY = y + (ARCHIVE_ROW_HEIGHT - 2 - CONSUME_BUTTON_SIZE) / 2;
+                if (isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE)
+                        && click(ResearchTableMenu.archiveButton(tier))) {
+                    consuming = tier;
+                    consumeTicks = 0;
                     return true;
                 }
                 y += ARCHIVE_ROW_HEIGHT;
@@ -623,6 +635,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         draggingView = false;
+        consuming = null;
         return super.mouseReleased(event);
     }
 
@@ -635,10 +648,33 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             scroll = 0;
         }
         wasMaxed = maxed;
+        if (consuming != null) {
+            consumeTicks++;
+            for (int i = 0; i < consumeRate(consumeTicks) && consuming != null; i++) {
+                if (!click(ResearchTableMenu.archiveButton(consuming))) {
+                    consuming = null;
+                }
+            }
+        }
+    }
+
+    /** Consumes per tick while held: a short pause, a slow trickle, then up to 8 a tick by about two seconds in. */
+    private static int consumeRate(int ticks) {
+        if (ticks < 6) {
+            return 0;
+        }
+        if (ticks < 16) {
+            return ticks % 3 == 0 ? 1 : 0;
+        }
+        return Math.min(1 + (ticks - 16) / 4, 8);
     }
 
     private boolean press(int mouseX, int mouseY, int x, int y, int id) {
-        if (isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT) && menu.clickMenuButton(minecraft.player, id)) {
+        return isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT) && click(id);
+    }
+
+    private boolean click(int id) {
+        if (menu.clickMenuButton(minecraft.player, id)) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
             return true;
         }

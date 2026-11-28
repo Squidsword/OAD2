@@ -22,7 +22,8 @@ import java.util.function.UnaryOperator;
 public class ResearchTableMenu extends AbstractContainerMenu {
 
     public static final int DISCOVER_COST = 32;
-    public static final int ARCHIVE_STACK = 16;
+    /** Holding the consume button can fire several clicks a tick, so the chime is spaced out. */
+    private static final int ARCHIVE_SOUND_TICKS = 4;
 
     private static final Oad2Tier[] TIERS = Oad2Tier.values();
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
@@ -33,6 +34,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     private final DataSlot[] mined = new DataSlot[TIERS.length];
     /** Archive counts can pass 32767, so each is split across two 16-bit slots. */
     private final DataSlot[] archived = new DataSlot[TIERS.length * 2];
+    private long nextArchiveSound;
 
     public ResearchTableMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, ContainerLevelAccess.NULL);
@@ -67,8 +69,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         return mined[tier.ordinal()].get();
     }
 
-    public static int archiveButton(Oad2Tier tier, boolean all) {
-        return TIERS.length + TIERS.length * UPGRADES.length + tier.ordinal() * 2 + (all ? 1 : 0);
+    public static int archiveButton(Oad2Tier tier) {
+        return TIERS.length + TIERS.length * UPGRADES.length + tier.ordinal();
     }
 
     public int archived(Oad2Tier tier) {
@@ -88,8 +90,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         return isMaxed(TIERS[TIERS.length - 1]);
     }
 
-    public boolean canArchive(Oad2Tier tier, boolean all, Player player) {
-        return isArchiveOpen() && gemCount(tier, player) >= (all ? 1 : ARCHIVE_STACK);
+    public boolean canArchive(Oad2Tier tier, Player player) {
+        return isArchiveOpen() && gemCount(tier, player) > 0;
     }
 
     public boolean isDiscovered(Oad2Tier tier) {
@@ -137,22 +139,23 @@ public class ResearchTableMenu extends AbstractContainerMenu {
                     SoundEvents.SMITHING_TABLE_USE, research -> research.upgrade(tier, upgrade));
         }
         int archive = slot - levels.length;
-        if (archive >= 0 && archive < archived.length) {
-            Oad2Tier tier = TIERS[archive / 2];
-            boolean all = archive % 2 == 1;
-            if (!canArchive(tier, all, player)) {
+        if (archive >= 0 && archive < TIERS.length) {
+            Oad2Tier tier = TIERS[archive];
+            if (!canArchive(tier, player)) {
                 return false;
             }
             access.execute((level, pos) -> {
                 Item gem = Oad2Items.MATERIALS.get(tier);
-                int count = player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), false,
-                        all ? Integer.MAX_VALUE : ARCHIVE_STACK, player.inventoryMenu.getCraftSlots());
+                int count = player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), false, 1, player.inventoryMenu.getCraftSlots());
                 player.inventoryMenu.broadcastChanges();
                 ResearchData research = Services.PLATFORM.getResearch(player).archive(tier, count);
                 Services.PLATFORM.setResearch(player, research);
                 Oad2Bonuses.refresh(player);
                 sync(research);
-                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
+                if (level.getGameTime() >= nextArchiveSound) {
+                    nextArchiveSound = level.getGameTime() + ARCHIVE_SOUND_TICKS;
+                    level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
+                }
             });
             return true;
         }
