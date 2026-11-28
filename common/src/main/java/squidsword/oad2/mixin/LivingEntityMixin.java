@@ -20,7 +20,6 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.ResearchMining;
-import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.MoltenStride;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Undying;
@@ -34,12 +33,6 @@ public abstract class LivingEntityMixin {
 
     @Shadow
     protected abstract void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled);
-
-    /** Molten Edge: burning targets take extra damage from a player's melee strikes. Hooked here so players, whose actuallyHurt is overridden, are covered too. */
-    @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
-    private float oad2$moltenEdge(float damage, ServerLevel level, DamageSource source) {
-        return MoltenEdge.boost((LivingEntity) (Object) this, source, damage);
-    }
 
     /** Molten Stride: Depth Strider speeds the player through lava as it does through water. */
     @ModifyConstant(method = "travelInLava", constant = @Constant(floatValue = 0.02F))

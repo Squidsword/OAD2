@@ -21,7 +21,7 @@ public class Oad2NeoForgeGameTests {
 
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of(
             "deepdelve", ResearchGameTests::deepdelveMinesDeepslateTwiceAsFast,
-            "molten_edge", ResearchGameTests::moltenEdgeHitsBurningTargetsHarder,
+            "molten_edge", ResearchGameTests::moltenEdgeExtendsFireAspect,
             "undying", ResearchGameTests::undyingSometimesKeepsTheTotem,
             "damage_reduction", ResearchGameTests::damageReductionSoftensHits,
             "unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts);

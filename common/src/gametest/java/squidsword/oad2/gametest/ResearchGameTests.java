@@ -13,6 +13,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.item.enchantment.LevelBasedValue;
+import net.minecraft.world.item.enchantment.effects.Ignite;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -62,18 +65,12 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    public static void moltenEdgeHitsBurningTargetsHarder(GameTestHelper helper) {
+    /** Fire Aspect I sets a target alight for 4 seconds, and twice that from a researched Empyrium sword. */
+    public static void moltenEdgeExtendsFireAspect(GameTestHelper helper) {
         Item sword = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.SWORD);
-        float base = burningPigDamage(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, sword));
-        float researched = burningPigDamage(helper, player(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_EDGE), EquipmentSlot.MAINHAND, sword));
-
-        helper.assertTrue(Math.abs(researched - base * (1 + MoltenEdge.DAMAGE_BONUS)) < 1e-4,
-                "Burning pig took " + researched + " damage, expected " + base * (1 + MoltenEdge.DAMAGE_BONUS));
-
-        float playerBase = burningPlayerDamage(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, sword));
-        float playerResearched = burningPlayerDamage(helper, player(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_EDGE), EquipmentSlot.MAINHAND, sword));
-        helper.assertTrue(Math.abs(playerResearched - playerBase * (1 + MoltenEdge.DAMAGE_BONUS)) < 1e-4,
-                "Burning player took " + playerResearched + " damage, expected " + playerBase * (1 + MoltenEdge.DAMAGE_BONUS));
+        int base = fireAspectTicks(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, sword), sword);
+        int researched = fireAspectTicks(helper, player(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_EDGE), EquipmentSlot.MAINHAND, sword), sword);
+        helper.assertValueEqual(researched, (int) (base * MoltenEdge.BURN_MULTIPLIER), "Fire Aspect burn ticks");
         helper.succeed();
     }
 
@@ -151,22 +148,13 @@ public final class ResearchGameTests {
         return kept;
     }
 
-    private static float burningPigDamage(GameTestHelper helper, Player attacker) {
+    private static int fireAspectTicks(GameTestHelper helper, Player attacker, Item sword) {
         Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK);
-        pig.igniteForSeconds(5);
-        float before = pig.getHealth();
-        pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(attacker), 4);
-        float dealt = before - pig.getHealth();
+        new Ignite(LevelBasedValue.perLevel(4)).apply(helper.getLevel(), 1, new EnchantedItemInUse(new ItemStack(sword), EquipmentSlot.MAINHAND, attacker, stack -> {
+        }), pig, pig.position());
+        int ticks = pig.getRemainingFireTicks();
         pig.discard();
-        return dealt;
-    }
-
-    private static float burningPlayerDamage(GameTestHelper helper, Player attacker) {
-        Player target = helper.makeMockPlayer(GameType.SURVIVAL);
-        target.igniteForSeconds(5);
-        float before = target.getHealth();
-        target.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(attacker), 4);
-        return before - target.getHealth();
+        return ticks;
     }
 
     private static float progress(GameTestHelper helper, Player player) {

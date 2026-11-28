@@ -1,18 +1,14 @@
 package squidsword.oad2.research;
 
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 
-/** Empyrium's Toolmaking upgrade, with an Empyrium sword or axe or better in hand: burning enemies take more damage from your strikes. */
+/** Empyrium's Toolmaking upgrade: Fire Aspect on an Empyrium sword or axe or better burns twice as long. */
 public final class MoltenEdge {
 
-    public static final float DAMAGE_BONUS = 0.2F;
+    public static final float BURN_MULTIPLIER = 2;
 
-    public static float boost(LivingEntity target, DamageSource source, float damage) {
-        if (target.isOnFire() && source.getDirectEntity() instanceof Player attacker && ResearchUpgrade.MOLTEN_EDGE.isActive(attacker)) {
-            return damage * (1 + DAMAGE_BONUS);
-        }
-        return damage;
+    public static boolean burns(EnchantedItemInUse item) {
+        return item.owner() instanceof Player player && ResearchUpgrade.MOLTEN_EDGE.isActive(player) && ResearchUpgrade.MOLTEN_EDGE.meetsGear(item.itemStack());
     }
 }

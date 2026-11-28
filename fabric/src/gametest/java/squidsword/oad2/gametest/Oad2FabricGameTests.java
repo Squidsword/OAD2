@@ -12,7 +12,7 @@ public class Oad2FabricGameTests {
 
     @GameTest
     public void moltenEdge(GameTestHelper helper) {
-        ResearchGameTests.moltenEdgeHitsBurningTargetsHarder(helper);
+        ResearchGameTests.moltenEdgeExtendsFireAspect(helper);
     }
 
     @GameTest
