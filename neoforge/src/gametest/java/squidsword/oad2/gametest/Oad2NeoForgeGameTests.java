@@ -24,6 +24,7 @@ public class Oad2NeoForgeGameTests {
             "molten_edge", ResearchGameTests::moltenEdgeQuickensFireAspect,
             "undying", ResearchGameTests::undyingSometimesKeepsTheTotem,
             "voidstep", ResearchGameTests::voidstepCushionsEnderPearls,
+            "limitless", ResearchGameTests::limitlessLiftsTheAnvilCap,
             "damage_reduction", ResearchGameTests::damageReductionSoftensHits,
             "unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts);
 

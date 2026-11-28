@@ -27,6 +27,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, ResearchSection.TOOLMAKING, "deepdelve", 1, 24),
     MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.WEAPONS, ResearchSection.TOOLMAKING, "molten_edge", 1, 24),
     OBSIDIAN_BREAKER(Oad2Tier.EMPYRIUM, Gear.PICKAXE, ResearchSection.TOOLMAKING, "obsidian_breaker", 1, 24),
+    LIMITLESS(Oad2Tier.ETERNIUM, Gear.ALL, ResearchSection.TOOLMAKING, "limitless", 1, 24),
     MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, ResearchSection.TOOLMAKING, "marksman", 1, 24),
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 0.5F, true)),
     TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, "toughness", 1, 24, new Effect("toughness", 1, false)),
@@ -47,13 +48,14 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     /** The gear an upgrade works through, shown as icons on its research row. */
     public enum Gear {
-        NONE, WEAPONS, HOLSTER, PICKAXE, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
+        NONE, ALL, WEAPONS, HOLSTER, PICKAXE, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
 
         public List<Item> items(Oad2Tier tier) {
             Map<Oad2ToolType, Item> tools = Oad2Items.TOOLS.get(tier);
             Map<ArmorType, Item> armor = Oad2Items.ARMOR.get(tier);
             return switch (this) {
                 case NONE -> List.of();
+                case ALL -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.PICKAXE), armor.get(ArmorType.CHESTPLATE));
                 case WEAPONS, HOLSTER -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE));
                 case PICKAXE -> List.of(tools.get(Oad2ToolType.PICKAXE));
                 case DIGGING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SHOVEL));
@@ -140,6 +142,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             case BOOTS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.FEET;
             case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES);
             case PICKAXE -> stack.is(ItemTags.PICKAXES);
+            case ALL -> Oad2Items.INFUSABLE.contains(stack.getItem());
             default -> false;
         };
     }

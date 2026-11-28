@@ -14,6 +14,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.Ignite;
@@ -94,6 +97,28 @@ public final class ResearchGameTests {
             helper.assertFalse(Voidstep.protects(player(helper, ResearchData.EMPTY, EquipmentSlot.FEET, boots)), tier.id() + " boots without research");
         }
         helper.succeed();
+    }
+
+    /** Repairing a sword whose prior work costs 39 levels is "Too Expensive!", unless it's Eternium and the player has Limitless. */
+    public static void limitlessLiftsTheAnvilCap(GameTestHelper helper) {
+        ResearchData limitless = research(Oad2Tier.ETERNIUM, ResearchUpgrade.LIMITLESS);
+        helper.assertFalse(anvilRepairs(helper, ResearchData.EMPTY, Oad2Tier.ETERNIUM), "Eternium repair without research");
+        helper.assertTrue(anvilRepairs(helper, limitless, Oad2Tier.ETERNIUM), "Eternium repair with Limitless");
+        helper.assertFalse(anvilRepairs(helper, limitless, Oad2Tier.EMPYRIUM), "Empyrium repair with Limitless");
+        helper.succeed();
+    }
+
+    private static boolean anvilRepairs(GameTestHelper helper, ResearchData research, Oad2Tier tier) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        ItemStack worn = new ItemStack(tool(tier, Oad2ToolType.SWORD));
+        worn.setDamageValue(100);
+        worn.set(DataComponents.REPAIR_COST, 39);
+        anvil.getSlot(0).set(worn);
+        anvil.getSlot(1).set(new ItemStack(tool(tier, Oad2ToolType.SWORD)));
+        anvil.createResult();
+        return anvil.getCost() >= 40 && anvil.getSlot(2).hasItem();
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */

@@ -21,6 +21,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void limitless(GameTestHelper helper) {
+        ResearchGameTests.limitlessLiftsTheAnvilCap(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }

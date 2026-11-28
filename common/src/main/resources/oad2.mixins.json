@@ -6,6 +6,7 @@
   "mixins": [
     "AbstractHorseMixin",
     "AnimalMixin",
+    "AnvilMenuMixin",
     "BlockBehaviourMixin",
     "BlockItemMixin",
     "BefriendMixin",
@@ -27,6 +28,7 @@
     "TryToTameMixin"
   ],
   "client": [
+    "AnvilScreenMixin",
     "GameRendererMixin",
     "UseDurationMixin"
   ],
