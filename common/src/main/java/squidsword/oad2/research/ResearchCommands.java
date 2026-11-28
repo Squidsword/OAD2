@@ -16,6 +16,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import squidsword.oad2.Constants;
+import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
@@ -53,7 +54,7 @@ public final class ResearchCommands {
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
-                            context.getSource().sendSuccess(() -> Component.literal(OreVeins.describe(player)), false);
+                            context.getSource().sendSuccess(() -> Oad2Chat.message(Component.literal(OreVeins.describe(player))), false);
                             return 1;
                         })));
     }
@@ -63,7 +64,7 @@ public final class ResearchCommands {
         ServerPlayer player = context.getSource().getPlayerOrException();
         AdvancementHolder unlock = context.getSource().getServer().getAdvancements().get(Constants.id("research_table"));
         if (unlock == null || !player.getAdvancements().getOrStartProgress(unlock).isDone()) {
-            context.getSource().sendFailure(Component.translatable("commands.oad2.research.locked"));
+            context.getSource().sendFailure(Oad2Chat.message(Component.translatable("commands.oad2.research.locked")));
             return 0;
         }
         player.openMenu(ResearchTableMenu.portable(player));
@@ -77,7 +78,7 @@ public final class ResearchCommands {
                 return tier;
             }
         }
-        throw new SimpleCommandExceptionType(Component.literal("Unknown tier: " + id)).create();
+        throw new SimpleCommandExceptionType(Oad2Chat.message(Component.literal("Unknown tier: " + id))).create();
     }
 
     private static CompletableFuture<Suggestions> suggestTiers(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
@@ -92,7 +93,7 @@ public final class ResearchCommands {
         ServerPlayer player = context.getSource().getPlayerOrException();
         Services.PLATFORM.setResearch(player, change.apply(Services.PLATFORM.getResearch(player)));
         Oad2Bonuses.refresh(player);
-        context.getSource().sendSuccess(() -> Component.literal("Updated research for " + player.getScoreboardName()), true);
+        context.getSource().sendSuccess(() -> Oad2Chat.message(Component.literal("Updated research for " + player.getScoreboardName())), true);
         return 1;
     }
 
@@ -101,7 +102,7 @@ public final class ResearchCommands {
             Services.PLATFORM.setResearch(player, ResearchData.EMPTY);
             Oad2Bonuses.refresh(player);
         }
-        context.getSource().sendSuccess(() -> Component.translatable("commands.oad2.research.reset", players.size()), true);
+        context.getSource().sendSuccess(() -> Oad2Chat.message(Component.translatable("commands.oad2.research.reset", players.size())), true);
         return players.size();
     }
 }
