@@ -67,6 +67,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int UPGRADE_ROW_HEIGHT = 12 + 22 + 3;
     private static final Identifier SINGULARITY_ICON = Constants.id("icon/singularity");
     private static final int SINGULARITY_TAB = Oad2Tier.values().length + 1;
+    /** A locked tab teasing the next undiscovered tier. It never opens. */
+    private static final int TEASER_TAB = SINGULARITY_TAB + 1;
     private static final int SINGULARITY_ROW_HEIGHT = 28;
     private static final int SINGULARITY_INTRO_HEIGHT = 36;
     private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
@@ -124,10 +126,25 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 tabs.add(tier.ordinal() + 1);
             }
         }
+        if (teaserTier() != null) {
+            tabs.add(TEASER_TAB);
+        }
         if (menu.isSingularityOpen()) {
             tabs.add(SINGULARITY_TAB);
         }
         return tabs;
+    }
+
+    /** The tier after the highest discovered one, or null once every tier is discovered. */
+    private Oad2Tier teaserTier() {
+        Oad2Tier[] tiers = Oad2Tier.values();
+        int next = 0;
+        for (Oad2Tier tier : tiers) {
+            if (menu.isDiscovered(tier)) {
+                next = tier.ordinal() + 1;
+            }
+        }
+        return next < tiers.length ? tiers[next] : null;
     }
 
     private boolean isTierTab() {
@@ -158,8 +175,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         extractTabIcon(graphics, tab, x + 5, y + 3);
     }
 
-    private static void extractTabIcon(GuiGraphicsExtractor graphics, int tab, int x, int y) {
-        if (tab == SINGULARITY_TAB) {
+    private void extractTabIcon(GuiGraphicsExtractor graphics, int tab, int x, int y) {
+        if (tab == TEASER_TAB) {
+            graphics.centeredText(font, Component.literal("?"), x + 8, y + 4, TEXT_DIM);
+        } else if (tab == SINGULARITY_TAB) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, x, y, 16, 16);
         } else {
             graphics.item(new ItemStack(tabIcon(tab)), x, y);
@@ -178,6 +197,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private Component tabName(int tab) {
+        if (tab == TEASER_TAB) {
+            return Component.translatable("research.oad2.master_first", name(Oad2Items.previousMaterial(teaserTier())));
+        }
         if (tab == SINGULARITY_TAB) {
             return Component.translatable("research.oad2.singularity");
         }
@@ -582,7 +604,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         List<Integer> tabs = tabs();
         for (int i = 0; i < tabs.size(); i++) {
-            if (isInside(mouseX, mouseY, tabX(i), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT)) {
+            if (tabs.get(i) != TEASER_TAB && isInside(mouseX, mouseY, tabX(i), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT)) {
                 openTab(tabs.get(i));
                 return true;
             }
