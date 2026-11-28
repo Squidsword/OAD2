@@ -41,7 +41,7 @@ public abstract class LivingEntityMixin {
         return MoltenEdge.boost((LivingEntity) (Object) this, source, damage);
     }
 
-    /** Molten Stride: lava accelerates the player like Depth Strider does in water. */
+    /** Molten Stride: Depth Strider speeds the player through lava as it does through water. */
     @ModifyConstant(method = "travelInLava", constant = @Constant(floatValue = 0.02F))
     private float oad2$moltenStrideSpeed(float speed) {
         return MoltenStride.speed((LivingEntity) (Object) this, speed);

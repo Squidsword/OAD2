@@ -1,21 +1,22 @@
 package squidsword.oad2.research;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
-/** Empyrium's Resilience upgrade, worn with Empyrium boots or better: Depth Strider for lava. */
+/** Empyrium's Resilience upgrade, worn with Empyrium boots or better: Depth Strider works in lava the same way it does in water. */
 public final class MoltenStride {
 
-    /** How far toward land movement lava gets, like Depth Strider II does in water. Halved off the ground, as in vanilla. */
-    private static final float EFFICIENCY = 2 / 3F;
     private static final double LAVA_DRAG = 0.5;
     private static final double LAND_DRAG = 0.54600006;
 
+    /** Vanilla's water formula: the boots' Depth Strider efficiency, halved off the ground. */
     public static float efficiency(LivingEntity entity) {
         if (!(entity instanceof Player player) || !ResearchUpgrade.MOLTEN_STRIDE.isActive(player)) {
             return 0;
         }
-        return entity.onGround() ? EFFICIENCY : EFFICIENCY / 2;
+        float efficiency = (float) entity.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY);
+        return entity.onGround() ? efficiency : efficiency / 2;
     }
 
     public static float speed(LivingEntity entity, float speed) {
