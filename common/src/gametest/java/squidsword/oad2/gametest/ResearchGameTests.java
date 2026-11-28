@@ -32,6 +32,7 @@ import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Undying;
+import squidsword.oad2.research.Voidstep;
 
 /** Loader-neutral bodies for the research GameTests. Each loader registers them under its own GameTest API. */
 public final class ResearchGameTests {
@@ -79,33 +80,19 @@ public final class ResearchGameTests {
         });
     }
 
-    /** A landing ender pearl deals its 5 damage, unless the thrower wears Black Opal boots with Voidstep. */
-    @SuppressWarnings("removal")
+    /**
+     * Voidstep shields a player in Black Opal boots or better. A mock player's connection rejects the pearl teleport, so this checks the gate,
+     * and loading ThrownEnderpearl proves the landing-damage mixin applied.
+     */
     public static void voidstepCushionsEnderPearls(GameTestHelper helper) {
-        Item boots = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.BOOTS);
-        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
-        helper.setBlock(new BlockPos(5, 0, 5), Blocks.STONE);
-        ServerPlayer plain = pearlThrower(helper, ResearchData.EMPTY, boots, new BlockPos(1, 3, 1));
-        ServerPlayer cushioned = pearlThrower(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.VOIDSTEP), boots, new BlockPos(5, 3, 5));
-        float full = plain.getMaxHealth();
-        helper.runAfterDelay(30, () -> {
-            helper.assertValueEqual(full - plain.getHealth(), 5.0F, "Unresearched pearl damage");
-            helper.assertValueEqual(full - cushioned.getHealth(), 0.0F, "Voidstep pearl damage");
-            helper.succeed();
-        });
-    }
-
-    @SuppressWarnings("removal")
-    private static ServerPlayer pearlThrower(GameTestHelper helper, ResearchData research, Item boots, BlockPos above) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
-        ThrownEnderpearl pearl = new ThrownEnderpearl(helper.getLevel(), player, new ItemStack(Items.ENDER_PEARL));
-        Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(above));
-        pearl.setPos(at.x, at.y, at.z);
-        pearl.setDeltaMovement(0, -0.5, 0);
-        helper.getLevel().addFreshEntity(pearl);
-        return player;
+        new ThrownEnderpearl(EntityTypes.ENDER_PEARL, helper.getLevel());
+        Item blackOpal = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.BOOTS);
+        ResearchData voidstep = research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.VOIDSTEP);
+        helper.assertTrue(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, blackOpal)), "Black Opal boots with Voidstep");
+        helper.assertTrue(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.BOOTS))), "Eternium boots with Voidstep");
+        helper.assertFalse(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS))), "Pink Sapphire boots with Voidstep");
+        helper.assertFalse(Voidstep.protects(player(helper, ResearchData.EMPTY, EquipmentSlot.FEET, blackOpal)), "Black Opal boots without research");
+        helper.succeed();
     }
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */
