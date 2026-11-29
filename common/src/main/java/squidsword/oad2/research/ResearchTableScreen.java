@@ -24,7 +24,9 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMenu> {
@@ -62,6 +64,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int DIAMOND = 0xFF55FFFF;
 
     private static final int REVIEW_BUTTON_WIDTH = 100;
+    /** Mastered tiers the player switched to their upgrades. They stay there until the player goes back to the lore. */
+    private static final Set<Oad2Tier> REVIEWING = EnumSet.noneOf(Oad2Tier.class);
     private static final float GEAR_ICON_SCALE = 0.75F;
     private static final int GEAR_ICON_SIZE = 12;
     private static final int GEAR_ICON_STEP = 13;
@@ -91,7 +95,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private int tab = -1;
     private int scroll;
     private boolean draggingView;
-    private boolean reviewing;
     private boolean wasMaxed;
     /** The consume button held, or -1. */
     private int consuming = -1;
@@ -235,7 +238,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private void openTab(int newTab) {
         tab = newTab;
         scroll = 0;
-        reviewing = false;
     }
 
     // Overview: Diamond > tier > ... > Discover next
@@ -373,6 +375,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             return;
         }
         Oad2Tier tier = Oad2Tier.values()[tab - 1];
+        if (showsLoreButton()) {
+            int buttonX = loreButtonX(left);
+            boolean hovered = isInside(mouseX, mouseY, buttonX, top + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT)
+                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+            extractButtonFrame(graphics, buttonX, top + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
+            graphics.centeredText(font, Component.translatable("research.oad2.back_to_lore"), buttonX + loreButtonWidth() / 2, top + 11, 0xFFFFFFFF);
+        }
         for (PaneEntry entry : paneLayout()) {
             int y = top + entry.y();
             switch (entry.kind()) {
@@ -681,9 +690,21 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
     }
 
-    /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches back to the upgrades. */
+    /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches to the upgrades until Back to Lore. */
     private boolean showingLore() {
-        return tab == 0 || isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !reviewing;
+        return tab == 0 || isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !REVIEWING.contains(Oad2Tier.values()[tab - 1]);
+    }
+
+    private boolean showsLoreButton() {
+        return isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !showingLore();
+    }
+
+    private int loreButtonWidth() {
+        return font.width(Component.translatable("research.oad2.back_to_lore")) + 16;
+    }
+
+    private int loreButtonX(int left) {
+        return left + VIEW_WIDTH - loreButtonWidth() - 4;
     }
 
     /** Empty until the tier's lore is written, so the page never shows a raw translation key. */
@@ -767,7 +788,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         if (isTierTab() && showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
                 && isInside(mouseX, mouseY, leftPos + VIEW_X + 4, topPos + VIEW_Y - scroll + loreButtonY(), REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
-            reviewing = true;
+            REVIEWING.add(Oad2Tier.values()[tab - 1]);
+            scroll = 0;
+            return true;
+        }
+        if (showsLoreButton() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
+                && isInside(mouseX, mouseY, loreButtonX(leftPos + VIEW_X), topPos + VIEW_Y - scroll + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT)) {
+            REVIEWING.remove(Oad2Tier.values()[tab - 1]);
             scroll = 0;
             return true;
         }
@@ -816,7 +843,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     protected void containerTick() {
         super.containerTick();
         boolean maxed = isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]);
-        if (maxed && !wasMaxed && !reviewing) {
+        if (maxed && !wasMaxed && !REVIEWING.contains(Oad2Tier.values()[tab - 1])) {
             scroll = 0;
         }
         wasMaxed = maxed;
