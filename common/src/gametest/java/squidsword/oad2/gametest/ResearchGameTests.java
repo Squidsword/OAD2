@@ -811,6 +811,11 @@ public final class ResearchGameTests {
         helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.DISCOVERY_TUTORIAL_BUTTON), "Discovery tutorial button");
         helper.assertTrue(Services.PLATFORM.getResearch(player).discoveryTutorialSeen(), "Discovery tutorial seen");
         helper.assertTrue(Services.PLATFORM.getResearch(player).tutorialSeen(), "Tutorial still seen");
+        helper.assertFalse(Services.PLATFORM.getResearch(player).masteryTutorialSeen(), "Mastery tutorial not yet seen");
+
+        helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.MASTERY_TUTORIAL_BUTTON), "Mastery tutorial button");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).masteryTutorialSeen(), "Mastery tutorial seen");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).discoveryTutorialSeen(), "Discovery tutorial still seen");
         helper.assertTrue(Services.PLATFORM.getResearch(player).isDiscovered(Oad2Tier.PINK_SAPPHIRE), "Research kept");
         helper.succeed();
     }

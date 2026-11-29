@@ -103,6 +103,7 @@ class ResearchDataTest {
         ResearchData research = ResearchData.EMPTY
                 .withTutorialSeen()
                 .withDiscoveryTutorialSeen()
+                .withMasteryTutorialSeen()
                 .discover(Oad2Tier.PINK_SAPPHIRE)
                 .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
                 .mine(Oad2Tier.BLACK_OPAL)
@@ -110,6 +111,7 @@ class ResearchDataTest {
                 .consume(null, 5);
         assertTrue(research.tutorialSeen());
         assertTrue(research.discoveryTutorialSeen());
+        assertTrue(research.masteryTutorialSeen());
 
         var json = ResearchData.CODEC.encodeStart(JsonOps.INSTANCE, research).getOrThrow();
         assertEquals(research, ResearchData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
@@ -122,5 +124,6 @@ class ResearchDataTest {
         assertTrue(research.isDiscovered(Oad2Tier.PINK_SAPPHIRE));
         assertFalse(research.tutorialSeen());
         assertFalse(research.discoveryTutorialSeen());
+        assertFalse(research.masteryTutorialSeen());
     }
 }

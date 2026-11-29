@@ -117,12 +117,16 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private List<Step> steps = List.of();
     private int step;
     private boolean discoveryTutorialShown;
+    private boolean masteryTutorialShown;
 
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
     }
 
-    /** A tutorial step: the tab it shows, the spotlights cut out of the dim, and the callout's text. */
-    private record Step(int tab, Supplier<List<ScreenRectangle>> holes, Component text) {
+    /** A tutorial step: the tab it shows, the spotlights cut out of the dim, and the callout's text, with an optional dim footnote. */
+    private record Step(int tab, Supplier<List<ScreenRectangle>> holes, Component text, Component note) {
+        Step(int tab, Supplier<List<ScreenRectangle>> holes, Component text) {
+            this(tab, holes, text, null);
+        }
     }
 
     public ResearchTableScreen(ResearchTableMenu menu, Inventory inventory, Component title) {
@@ -296,7 +300,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** The overview's tab and, while there's an ore left, its Discover button with the cost under it. */
     private List<ScreenRectangle> discoverSpotlights() {
-        List<ScreenRectangle> holes = new ArrayList<>(List.of(spotlight(tabX(0), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT)));
+        List<ScreenRectangle> holes = new ArrayList<>(List.of(tabSpotlight(-1)));
         Element last = overview().getLast();
         if (last.discoverButton()) {
             holes.add(spotlight(leftPos + VIEW_X + last.x() - scroll, topPos + VIEW_Y + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2,
@@ -310,6 +314,21 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor())),
                 plural(Oad2Items.previousMaterial(tier)), plural(previousOre(tier)));
         return List.of(new Step(tier.ordinal() + 1, this::discoverySpotlights, text));
+    }
+
+    /** Both steps stay on the mastered tier's lore and point at tabs. */
+    private List<Step> masteryTutorial(Oad2Tier tier) {
+        int tab = tier.ordinal() + 1;
+        return List.of(
+                new Step(tab, () -> List.of(tabSpotlight(-1)), Component.translatable("research.oad2.tutorial.mastered",
+                        name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor())))),
+                new Step(tab, () -> List.of(tabSpotlight(SINGULARITY_TAB)),
+                        Component.translatable("research.oad2.tutorial.singularity", plural(Oad2Items.previousMaterial(tier))),
+                        Component.translatable("research.oad2.tutorial.singularity.note")));
+    }
+
+    private ScreenRectangle tabSpotlight(int tab) {
+        return spotlight(tabX(tabs().indexOf(tab)), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
     }
 
     /** The Spawn Chance and Vein Size cards on the open tier's pane. */
@@ -358,15 +377,21 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Component next = Component.translatable(step == steps.size() - 1 ? "research.oad2.tutorial.done" : "research.oad2.tutorial.next");
         int textWidth = VIEW_WIDTH - 12;
         List<FormattedCharSequence> lines = font.split(current.text(), textWidth);
-        int rows = lines.size() + (font.width(lines.getLast()) + 8 + font.width(next) <= textWidth ? 0 : 1);
-        ScreenRectangle box = callout(holes, rows * font.lineHeight + 10);
+        List<FormattedCharSequence> notes = current.note() == null ? List.of() : font.split(current.note(), textWidth);
+        int noteGap = notes.isEmpty() ? 0 : 4;
+        FormattedCharSequence last = notes.isEmpty() ? lines.getLast() : notes.getLast();
+        int rows = lines.size() + notes.size() + (font.width(last) + 8 + font.width(next) <= textWidth ? 0 : 1);
+        ScreenRectangle box = callout(holes, rows * font.lineHeight + noteGap + 10);
         graphics.fill(box.left(), box.top(), box.right(), box.bottom(), PANEL_BORDER);
         graphics.fill(box.left() + 1, box.top() + 1, box.right() - 1, box.bottom() - 1, PANEL);
         for (int i = 0; i < lines.size(); i++) {
             graphics.text(font, lines.get(i), box.left() + 6, box.top() + 6 + i * font.lineHeight, TEXT, false);
         }
+        for (int i = 0; i < notes.size(); i++) {
+            graphics.text(font, notes.get(i), box.left() + 6, box.top() + 6 + noteGap + (lines.size() + i) * font.lineHeight, TEXT_DIM, false);
+        }
         int nextX = box.right() - 6 - font.width(next);
-        int nextY = box.top() + 6 + (rows - 1) * font.lineHeight;
+        int nextY = box.top() + 6 + noteGap + (rows - 1) * font.lineHeight;
         boolean hovered = isInside(mouseX, mouseY, nextX - 2, nextY - 2, font.width(next) + 4, font.lineHeight + 2);
         graphics.text(font, next, nextX, nextY, hovered ? 0xFFFFFFFF : DIAMOND, false);
     }
@@ -1036,7 +1061,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return super.mouseReleased(event);
     }
 
-    /** Jumps to the lore the moment the last upgrade is bought, and spotlights the first discovered tier's Discovery once. */
+    /** Jumps to the lore the moment the last upgrade is bought, and spotlights the first tier's Discovery and then its mastery once each. */
     @Override
     protected void containerTick() {
         super.containerTick();
@@ -1046,6 +1071,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             discoveryTutorialShown = true;
             startTutorial(discoveryTutorial(first));
             click(ResearchTableMenu.DISCOVERY_TUTORIAL_BUTTON);
+        }
+        if (currentStep() == null && !masteryTutorialShown && menu.isDiscovered(first) && menu.isMaxed(first)
+                && !Services.PLATFORM.getResearch(minecraft.player).masteryTutorialSeen()) {
+            masteryTutorialShown = true;
+            startTutorial(masteryTutorial(first));
+            click(ResearchTableMenu.MASTERY_TUTORIAL_BUTTON);
         }
         boolean maxed = isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]);
         if (maxed && !wasMaxed && !REVIEWING.contains(Oad2Tier.values()[tab - 1])) {

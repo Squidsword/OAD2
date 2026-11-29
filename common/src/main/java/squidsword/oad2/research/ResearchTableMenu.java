@@ -38,6 +38,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     public static final int TUTORIAL_BUTTON = TIERS.length * (UPGRADES.length + 2) + 1;
     /** Marks the spotlight on the first discovered tier's Discovery seen. */
     public static final int DISCOVERY_TUTORIAL_BUTTON = TUTORIAL_BUTTON + 1;
+    /** Marks the spotlight on the first mastered tier seen. */
+    public static final int MASTERY_TUTORIAL_BUTTON = TUTORIAL_BUTTON + 2;
 
     private final ContainerLevelAccess access;
     /** Opened with /research rather than from a table, so there's no block to stay near. */
@@ -210,6 +212,10 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         }
         if (id == DISCOVERY_TUTORIAL_BUTTON) {
             access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withDiscoveryTutorialSeen()));
+            return true;
+        }
+        if (id == MASTERY_TUTORIAL_BUTTON) {
+            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withMasteryTutorialSeen()));
             return true;
         }
         return false;
