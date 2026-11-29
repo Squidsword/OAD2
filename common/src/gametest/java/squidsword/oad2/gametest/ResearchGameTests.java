@@ -84,6 +84,7 @@ import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.Bountiful;
 import squidsword.oad2.research.Deepdelve;
+import squidsword.oad2.research.Defense;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchTableMenu;
@@ -931,6 +932,43 @@ public final class ResearchGameTests {
         float expected = 23 * (1 - effectiveArmor / 25) * (1 - 16 / 25F) * (1 - 0.48F);
         assertNear(helper, hit(helper, maxed(), maxedSword(helper), defender), expected, "Maxed sword against maxed armor");
         helper.succeed();
+    }
+
+    /** The Stats tab's Total Defense examples match what the damage pipeline takes off a raw hit, for maxed Eternium and plain diamond. */
+    public static void totalDefenseMatchesTheDamagePipeline(GameTestHelper helper) {
+        Defense maxed = Defense.of(maxedDefender(helper));
+        helper.assertValueEqual(maxed, new Defense(23, 48, 16, 48), "Maxed Eternium defense");
+        for (float hit : new float[]{10, 20, 40}) {
+            Player defender = maxedDefender(helper);
+            assertNear(helper, taken(helper, defender, hit), maxed.taken(hit), "Maxed Eternium against " + hit);
+        }
+        for (float hit : new float[]{10, 20}) {
+            Player defender = helper.makeMockPlayer(GameType.SURVIVAL);
+            for (Item piece : List.of(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS)) {
+                defender.setItemSlot(NetheriteInfusion.slotFor(new ItemStack(piece)), new ItemStack(piece));
+            }
+            equip(defender);
+            assertNear(helper, taken(helper, defender, hit), Defense.of(defender).taken(hit), "Diamond against " + hit);
+        }
+        helper.succeed();
+    }
+
+    private static Player maxedDefender(GameTestHelper helper) {
+        Player defender = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(defender, maxed());
+        for (Item piece : Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).values()) {
+            ItemStack stack = NetheriteInfusion.infuse(new ItemStack(piece), helper.getLevel().registryAccess());
+            stack.enchant(enchantment(helper, Enchantments.PROTECTION), 4);
+            defender.setItemSlot(NetheriteInfusion.slotFor(stack), stack);
+        }
+        equip(defender);
+        return defender;
+    }
+
+    private static float taken(GameTestHelper helper, Player defender, float hit) {
+        float before = defender.getHealth();
+        defender.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), hit);
+        return before - defender.getHealth();
     }
 
     /**

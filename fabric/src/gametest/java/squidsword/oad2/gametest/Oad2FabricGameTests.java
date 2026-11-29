@@ -151,6 +151,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void totalDefense(GameTestHelper helper) {
+        ResearchGameTests.totalDefenseMatchesTheDamagePipeline(helper);
+    }
+
+    @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
     }

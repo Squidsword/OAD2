@@ -4,21 +4,26 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.equipment.ArmorType;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
+import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.tooltip.Oad2Tooltips;
 
@@ -35,6 +40,7 @@ final class ResearchStats {
     private static final int INACTIVE = 0x5E5868;
     /** Vanilla gear ranks below every OAD2 tier, in this order. */
     private static final List<String> VANILLA_MATERIALS = List.of("wooden", "golden", "stone", "copper", "iron", "diamond", "netherite");
+    private static final float[] EXAMPLE_HITS = {10, 20, 40};
     private static final Oad2Tier TOP = Oad2Tier.values()[Oad2Tier.values().length - 1];
 
     private enum Piece {
@@ -69,7 +75,7 @@ final class ResearchStats {
     }
 
     /** An empty stack means the player has none of this piece. */
-    record Card(ItemStack stack, Identifier emptySprite, List<Line> lines) {
+    record Card(ItemStack stack, Identifier emptySprite, Component title, List<Line> lines) {
 
         Oad2Tier tier() {
             return Oad2Items.TIERS.get(stack.getItem());
@@ -92,7 +98,9 @@ final class ResearchStats {
 
     static List<Card> cards(ResearchTableMenu menu, Player player) {
         ResearchStats stats = new ResearchStats(menu, player);
-        return Arrays.stream(Piece.values()).map(stats::card).toList();
+        List<Card> cards = new ArrayList<>(Arrays.stream(Piece.values()).map(stats::card).toList());
+        cards.add(stats.defense());
+        return cards;
     }
 
     /** Armor is what's worn. Tools are the best of that type anywhere on the player, hands included. */
@@ -138,7 +146,7 @@ final class ResearchStats {
             upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
                     .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt, upgrade.meetsGear(stack))));
         }
-        return new Card(stack, piece.emptySprite(), lines);
+        return new Card(stack, piece.emptySprite(), Component.translatable(stack.getItem().getDescriptionId()), lines);
     }
 
     private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt, boolean active) {
@@ -182,6 +190,70 @@ final class ResearchStats {
         Component sum = Component.literal(format(total, stat.percent())).withColor(color);
         lines.add(new Line(name.copy().withColor(contributes ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(sum),
                 new StatTally(rows, sum)));
+    }
+
+    /** What the worn armor adds up to, and how much of a raw hit it resists, the way the damage pipeline works it out. */
+    private Card defense() {
+        Defense defense = Defense.of(player);
+        int color = defenseColor();
+        Component armor = attributeName(Attributes.ARMOR);
+        Component protection = Component.translatable("enchantment.minecraft.protection");
+        Component reduction = ResearchUpgrade.DAMAGE_REDUCTION.effects().getFirst().statName();
+        List<Line> lines = new ArrayList<>();
+        lines.add(total(armor, format(defense.armor(), false), Component.translatable("research.oad2.stats.blocks_up_to", format(defense.armorBlocked() * 100, true)),
+                defense.armor() > 0, color, null));
+        lines.add(total(attributeName(Attributes.ARMOR_TOUGHNESS), format(defense.toughness(), false), null, defense.toughness() > 0, color, null));
+        StatTally penetration = new StatTally(List.of(
+                row(Component.translatable("research.oad2.stats.base"), format(CombatRules.BASE_ARMOR_TOUGHNESS, false), true),
+                row(Component.translatable("research.oad2.stats.toughness_quarter"), format(defense.toughness() / 4, false), defense.toughness() > 0)),
+                Component.literal(format(defense.penetrationResistance(), false)).withColor(color));
+        lines.add(total(Component.translatable("research.oad2.stats.penetration"), format(defense.penetrationResistance(), false),
+                Component.translatable("research.oad2.stats.per_armor"), defense.armor() > 0, color, penetration));
+        lines.add(total(protection, format(defense.protection(), false), Component.translatable("research.oad2.stats.blocks", format(defense.protectionBlocked() * 100, true)),
+                defense.protection() > 0, color, null));
+        lines.add(total(reduction, format(defense.reduction(), true), null, defense.reduction() > 0, color, null));
+        for (float hit : EXAMPLE_HITS) {
+            float taken = defense.taken(hit);
+            StatTally tally = new StatTally(List.of(
+                    row(Component.translatable("research.oad2.stats.hit"), format(hit, false), true),
+                    row(armor, format(defense.afterArmor(hit) - hit, false), defense.afterArmor(hit) < hit),
+                    row(protection, format(defense.afterProtection(hit) - defense.afterArmor(hit), false), defense.protection() > 0),
+                    row(reduction, format(taken - defense.afterProtection(hit), false), defense.reduction() > 0)),
+                    Component.literal(format(taken, false)).withColor(color));
+            lines.add(total(Component.translatable("research.oad2.stats.example", format(hit, false)), Component.translatable("research.oad2.stats.taken", format(taken, false)),
+                    Component.translatable("research.oad2.stats.resisted", format((1 - taken / hit) * 100, true)), taken < hit, color, tally));
+        }
+        return new Card(new ItemStack(Items.SHIELD), null, Component.translatable("research.oad2.stats.defense"), lines);
+    }
+
+    private static Line total(Component name, String value, Component detail, boolean active, int color, StatTally tally) {
+        return total(name, Component.literal(value), detail, active, color, tally);
+    }
+
+    private static Line total(Component name, Component value, Component detail, boolean active, int color, StatTally tally) {
+        MutableComponent text = name.copy().withColor(active ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(value.copy().withColor(active ? color : INACTIVE));
+        if (detail != null) {
+            text.append(Component.literal(" · ").append(detail).withColor(active ? ResearchTableScreen.TEXT_DIM : INACTIVE));
+        }
+        return new Line(text, tally);
+    }
+
+    private static StatTally.Row row(Component label, String value, boolean active) {
+        return new StatTally.Row(label.copy().withColor(active ? ResearchTableScreen.TEXT : INACTIVE),
+                Component.literal(value).withColor(active ? ResearchTableScreen.TEXT_DIM : INACTIVE));
+    }
+
+    /** The highest OAD2 tier worn, or plain text for vanilla armor. */
+    private int defenseColor() {
+        Oad2Tier best = null;
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            ItemStack piece = player.getItemBySlot(slot);
+            Oad2Tier tier = Oad2Items.TIERS.get(piece.getItem());
+            if (tier != null && Oad2Bonuses.isArmorIn(piece, slot) && (best == null || tier.ordinal() > best.ordinal())) {
+                best = tier;
+            }
+        }
+        return best == null ? ResearchTableScreen.TEXT : best.nameColor();
     }
 
     private static Component icon(Item item) {

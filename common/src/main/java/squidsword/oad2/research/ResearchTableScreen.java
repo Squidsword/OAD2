@@ -861,7 +861,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 graphics.text(font, Component.translatable("research.oad2.stats.none"), left + 24, y + 8, TEXT_DIM, false);
             } else {
                 graphics.item(card.stack(), left + 4, y + 4);
-                graphics.text(font, name(card.stack().getItem()), left + 24, y + 8, card.tier() == null ? TEXT : opaque(card.tier().nameColor()), false);
+                graphics.text(font, card.title(), left + 24, y + 8, card.tier() == null ? TEXT : opaque(card.tier().nameColor()), false);
             }
             int lineY = y + STAT_CARD_HEADER;
             for (ResearchStats.Line line : card.lines()) {

@@ -17,6 +17,10 @@ public final class ResearchDamage {
         if (!(entity instanceof Player player) || damage <= 0) {
             return damage;
         }
+        return (float) (damage * Math.max(0, 1 - percent(player) / 100));
+    }
+
+    static double percent(Player player) {
         ResearchData research = Services.PLATFORM.getResearch(player);
         double percent = 0;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -26,6 +30,6 @@ public final class ResearchDamage {
                 percent += research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0, tier);
             }
         }
-        return (float) (damage * Math.max(0, 1 - percent / 100));
+        return percent;
     }
 }
