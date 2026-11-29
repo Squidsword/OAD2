@@ -87,6 +87,11 @@ public final class ResearchGameTests {
         float stone = progress(helper, player(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.DEEPDELVE), EquipmentSlot.MAINHAND, blackOpal));
         float stoneBase = progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, blackOpal));
         helper.assertValueEqual(stone, stoneBase, "Black Opal pickaxe on stone");
+
+        helper.setBlock(BLOCK, Blocks.OBSIDIAN);
+        float obsidian = progress(helper, player(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.DEEPDELVE), EquipmentSlot.MAINHAND, blackOpal));
+        float obsidianBase = progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, blackOpal));
+        helper.assertValueEqual(obsidian, obsidianBase * Deepdelve.SPEED, "Black Opal pickaxe on obsidian");
         helper.succeed();
     }
 
@@ -167,19 +172,26 @@ public final class ResearchGameTests {
         return anvil.getSlot(2).getItem();
     }
 
-    /** Middle-clicking with a researched Pink Sapphire pickaxe places a torch from deep in the inventory; without the research it does nothing. */
+    /** Middle-clicking with a researched Pink Sapphire pickaxe places a torch from deep in the inventory, for free with Everlit on an Empyrium one; without the research it does nothing. */
     public static void torchbearerPlacesTorches(GameTestHelper helper) {
-        helper.assertValueEqual(torchesLeft(helper, ResearchData.EMPTY), 5, "Unresearched torches");
+        Item pinkSapphire = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE);
+        Item empyrium = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.PICKAXE);
+        ResearchData torchbearer = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.TORCHBEARER);
+        ResearchData everlit = torchbearer.upgrade(Oad2Tier.EMPYRIUM, ResearchUpgrade.EVERLIT);
+        helper.assertValueEqual(torchesLeft(helper, ResearchData.EMPTY, pinkSapphire), 5, "Unresearched torches");
         helper.assertBlockPresent(Blocks.AIR, BLOCK.above());
-        helper.assertValueEqual(torchesLeft(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.TORCHBEARER)), 4, "Torchbearer torches");
+        helper.assertValueEqual(torchesLeft(helper, torchbearer, pinkSapphire), 4, "Torchbearer torches");
+        helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
+        helper.assertValueEqual(torchesLeft(helper, everlit, pinkSapphire), 4, "Everlit with a Pink Sapphire pickaxe");
+        helper.assertValueEqual(torchesLeft(helper, everlit, empyrium), 5, "Everlit with an Empyrium pickaxe");
         helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
         helper.succeed();
     }
 
-    private static int torchesLeft(GameTestHelper helper, ResearchData research) {
+    private static int torchesLeft(GameTestHelper helper, ResearchData research, Item pickaxe) {
         helper.setBlock(BLOCK, Blocks.STONE);
         helper.setBlock(BLOCK.above(), Blocks.AIR);
-        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE));
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, pickaxe);
         ItemStack torches = new ItemStack(Items.TORCH, 5);
         player.getInventory().setItem(20, torches);
         Vec3 feet = Vec3.atBottomCenterOf(helper.absolutePos(BLOCK.above()));

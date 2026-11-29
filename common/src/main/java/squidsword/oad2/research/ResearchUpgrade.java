@@ -27,7 +27,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, "torchbearer", 1, 24),
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, "deepdelve", 1, 24),
     MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.WEAPONS, "molten_edge", 1, 24),
-    OBSIDIAN_BREAKER(Oad2Tier.EMPYRIUM, Gear.PICKAXE, "obsidian_breaker", 1, 24),
+    EVERLIT(Oad2Tier.EMPYRIUM, Gear.PICKAXE, "everlit", 1, 24),
     FORESIGHT(Oad2Tier.PINK_SAPPHIRE, Gear.HELMET, "foresight", 1, 24),
     LIMITLESS(Oad2Tier.ETERNIUM, Gear.LEGGINGS, "limitless", 1, 24),
     FLETCHER(Oad2Tier.MYTHRIL, Gear.HOLSTER, "fletcher", 1, 24),

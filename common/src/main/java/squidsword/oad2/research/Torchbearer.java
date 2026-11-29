@@ -23,7 +23,8 @@ public final class Torchbearer {
         if (torch.isEmpty() || !(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) {
             return false;
         }
-        if (((BlockItem) torch.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, torch, hit)).consumesAction()) {
+        ItemStack placed = ResearchUpgrade.EVERLIT.isActive(player) ? torch.copy() : torch;
+        if (((BlockItem) torch.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, placed, hit)).consumesAction()) {
             player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         }
         return true;
