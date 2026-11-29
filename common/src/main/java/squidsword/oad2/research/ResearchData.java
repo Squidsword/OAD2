@@ -1,5 +1,8 @@
 package squidsword.oad2.research;
 
+import net.minecraft.util.StringRepresentable;
+import java.util.HashMap;
+import com.mojang.serialization.JavaOps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -19,14 +22,32 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
     private static final double SINGULARITY_EXPONENT = 0.4;
     public static final ResearchData EMPTY = new ResearchData(Set.of(), Map.of(), Map.of(), Map.of(), 0);
     public static final MapCodec<ResearchData> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Oad2Tier.CODEC.listOf().<Set<Oad2Tier>>xmap(Set::copyOf, List::copyOf).optionalFieldOf("discovered", Set.of()).forGetter(ResearchData::discovered),
-            Codec.unboundedMap(Oad2Tier.CODEC, Codec.unboundedMap(ResearchUpgrade.CODEC, Codec.INT)).optionalFieldOf("levels", Map.of()).forGetter(ResearchData::levels),
-            Codec.unboundedMap(Oad2Tier.CODEC, Codec.INT).optionalFieldOf("mined", Map.of()).forGetter(ResearchData::mined),
-            Codec.unboundedMap(Oad2Tier.CODEC, Codec.INT).optionalFieldOf("consumed", Map.of()).forGetter(ResearchData::consumed),
+            Codec.STRING.listOf().<Set<Oad2Tier>>xmap(names -> Set.copyOf(lenientKeys(Oad2Tier.CODEC, names)),
+                    tiers -> tiers.stream().map(Oad2Tier::getSerializedName).toList()).optionalFieldOf("discovered", Set.of()).forGetter(ResearchData::discovered),
+            lenientMap(Oad2Tier.CODEC, lenientMap(ResearchUpgrade.CODEC, Codec.INT)).optionalFieldOf("levels", Map.of()).forGetter(ResearchData::levels),
+            lenientMap(Oad2Tier.CODEC, Codec.INT).optionalFieldOf("mined", Map.of()).forGetter(ResearchData::mined),
+            lenientMap(Oad2Tier.CODEC, Codec.INT).optionalFieldOf("consumed", Map.of()).forGetter(ResearchData::consumed),
             Codec.INT.optionalFieldOf("consumed_diamond", 0).forGetter(ResearchData::consumedDiamond)
     ).apply(instance, ResearchData::new));
     public static final Codec<ResearchData> CODEC = MAP_CODEC.codec();
     public static final StreamCodec<RegistryFriendlyByteBuf, ResearchData> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
+
+    /** Keys named by an upgrade or tier that no longer exists are dropped, so removing one doesn't wipe a player's research. */
+    private static <K extends StringRepresentable, V> Codec<Map<K, V>> lenientMap(Codec<K> keys, Codec<V> values) {
+        return Codec.unboundedMap(Codec.STRING, values).xmap(raw -> {
+            Map<K, V> known = new HashMap<>();
+            raw.forEach((name, value) -> keys.parse(JavaOps.INSTANCE, name).result().ifPresent(key -> known.put(key, value)));
+            return Map.copyOf(known);
+        }, map -> {
+            Map<String, V> named = new HashMap<>();
+            map.forEach((key, value) -> named.put(key.getSerializedName(), value));
+            return named;
+        });
+    }
+
+    private static <K> List<K> lenientKeys(Codec<K> keys, List<String> names) {
+        return names.stream().flatMap(name -> keys.parse(JavaOps.INSTANCE, name).result().stream()).toList();
+    }
 
     public boolean isDiscovered(Oad2Tier tier) {
         return discovered.contains(tier);
