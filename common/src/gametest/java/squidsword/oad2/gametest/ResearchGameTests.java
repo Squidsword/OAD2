@@ -615,6 +615,7 @@ public final class ResearchGameTests {
     @SuppressWarnings("removal")
     private static boolean phantomTargets(GameTestHelper helper, ResearchData research, Item helmet) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, research);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
         player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK)));
