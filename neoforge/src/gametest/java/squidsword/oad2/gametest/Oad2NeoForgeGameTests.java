@@ -34,7 +34,11 @@ public class Oad2NeoForgeGameTests {
             Map.entry("bountiful", ResearchGameTests::bountifulSometimesDropsMore),
             Map.entry("everburn", ResearchGameTests::everburnLengthensFuel),
             Map.entry("soft_landing", ResearchGameTests::softLandingSparesFarmland),
-            Map.entry("fletcher", ResearchGameTests::fletcherExtendsInfinity));
+            Map.entry("fletcher", ResearchGameTests::fletcherExtendsInfinity),
+            Map.entry("molten_core", ResearchGameTests::moltenCoreSprintsWhileHungry),
+            Map.entry("scavenger", ResearchGameTests::scavengerWidensPickup),
+            Map.entry("gourmand", ResearchGameTests::gourmandSpeedsEating),
+            Map.entry("siphon", ResearchGameTests::siphonPullsOrbsFromFurther));
 
     public Oad2NeoForgeGameTests(IEventBus eventBus) {
         eventBus.addListener(RegisterEvent.class, event -> event.register(Registries.TEST_FUNCTION,

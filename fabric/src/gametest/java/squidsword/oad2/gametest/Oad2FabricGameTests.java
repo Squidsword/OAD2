@@ -79,4 +79,24 @@ public class Oad2FabricGameTests {
     public void unshaken(GameTestHelper helper) {
         ResearchGameTests.unshakenIgnoresFireballBlasts(helper);
     }
+
+    @GameTest
+    public void moltenCore(GameTestHelper helper) {
+        ResearchGameTests.moltenCoreSprintsWhileHungry(helper);
+    }
+
+    @GameTest
+    public void scavenger(GameTestHelper helper) {
+        ResearchGameTests.scavengerWidensPickup(helper);
+    }
+
+    @GameTest
+    public void gourmand(GameTestHelper helper) {
+        ResearchGameTests.gourmandSpeedsEating(helper);
+    }
+
+    @GameTest
+    public void siphon(GameTestHelper helper) {
+        ResearchGameTests.siphonPullsOrbsFromFurther(helper);
+    }
 }

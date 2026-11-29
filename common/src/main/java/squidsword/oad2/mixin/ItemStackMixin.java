@@ -1,24 +1,30 @@
 package squidsword.oad2.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 import squidsword.oad2.Constants;
 import squidsword.oad2.bonus.NetheriteInfusion;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.research.Gourmand;
 
 import java.util.List;
 import java.util.Map;
@@ -54,5 +60,11 @@ public abstract class ItemStackMixin {
         });
         remaining.forEach((attribute, amount) -> consumer.accept(attribute,
                 new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE), ItemAttributeModifiers.Display.attributeModifiers()));
+    }
+
+    /** Gourmand: chewing particles and sounds keep pace with the shorter meal. */
+    @ModifyExpressionValue(method = "onUseTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/Consumable;shouldEmitParticlesAndSounds(I)Z"))
+    private boolean oad2$gourmandEffects(boolean emits, @Local Consumable consumable, @Local(argsOnly = true) LivingEntity user, @Local(argsOnly = true) int remaining) {
+        return Gourmand.hastens(user) ? Gourmand.emitsEffects(consumable, remaining) : emits;
     }
 }

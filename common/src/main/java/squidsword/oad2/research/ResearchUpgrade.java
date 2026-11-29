@@ -48,6 +48,10 @@ public enum ResearchUpgrade implements StringRepresentable {
     KINDRED(Oad2Tier.MYTHRIL, Gear.HELMET, "kindred", 1, 24),
     PRISMATIC_MENDING(Oad2Tier.ETERNIUM, Gear.HELMET, "prismatic_mending", 1, 24),
     HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, "horsemanship", 1, 24),
+    MOLTEN_CORE(Oad2Tier.EMPYRIUM, Gear.CHESTPLATE, "molten_core", 1, 24),
+    SCAVENGER(Oad2Tier.BLACK_OPAL, Gear.LEGGINGS, "scavenger", 1, 24),
+    GOURMAND(Oad2Tier.PINK_SAPPHIRE, Gear.CHESTPLATE, "gourmand", 1, 24),
+    SIPHON(Oad2Tier.ETERNIUM, Gear.BOOTS, "siphon", 1, 24),
     CROP_HARVEST(Gear.HOE, ResearchSection.ECONOMY, "crop_harvest", 2, 6, new Effect("crop_growth", 8, true)),
     BONUS_ORE(Gear.GATHERING, ResearchSection.ECONOMY, "bonus_ore", 2, 12, new Effect("bonus_ore", 6, true));
 

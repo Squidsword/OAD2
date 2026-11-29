@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
@@ -413,6 +414,89 @@ public final class ResearchGameTests {
             kept += player.getMainHandItem().getCount();
         }
         return kept;
+    }
+
+    /** Vanilla stops sprinting at 6 food. Molten Core under an Empyrium chestplate lowers that to 2, so 3 food still sprints. */
+    public static void moltenCoreSprintsWhileHungry(GameTestHelper helper) {
+        ResearchData moltenCore = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_CORE);
+        Item empyrium = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.CHESTPLATE);
+        helper.assertFalse(sprints(helper, ResearchData.EMPTY, empyrium, 3), "Sprint at 3 food without research");
+        helper.assertTrue(sprints(helper, moltenCore, empyrium, 3), "Sprint at 3 food with Molten Core");
+        helper.assertFalse(sprints(helper, moltenCore, empyrium, 2), "Sprint at 2 food with Molten Core");
+        helper.assertFalse(sprints(helper, moltenCore, Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE), 3),
+                "Molten Core under an Aetherite chestplate");
+        helper.succeed();
+    }
+
+    private static boolean sprints(GameTestHelper helper, ResearchData research, Item chestplate, int food) {
+        Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
+        player.getFoodData().setFoodLevel(food);
+        try {
+            Method hasEnoughFood = Player.class.getDeclaredMethod("hasEnoughFoodToDoExhaustiveManoeuvres");
+            hasEnoughFood.setAccessible(true);
+            return (boolean) hasEnoughFood.invoke(player);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** An item 1.8 blocks away is out of vanilla's pickup reach, but a player in researched Black Opal leggings picks it up. */
+    public static void scavengerWidensPickup(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
+        helper.assertFalse(picksUp(helper, ResearchData.EMPTY, leggings), "Pickup without research");
+        helper.assertTrue(picksUp(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.SCAVENGER), leggings), "Pickup with Scavenger");
+        helper.succeed();
+    }
+
+    private static boolean picksUp(GameTestHelper helper, ResearchData research, Item leggings) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+        Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
+        player.snapTo(feet.x, feet.y, feet.z, 0, 0);
+        ItemEntity item = new ItemEntity(helper.getLevel(), feet.x + 1.8, feet.y, feet.z, new ItemStack(Items.DIAMOND));
+        helper.getLevel().addFreshEntity(item);
+        player.aiStep();
+        boolean picked = item.isRemoved();
+        item.discard();
+        return picked;
+    }
+
+    /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
+    public static void gourmandSpeedsEating(GameTestHelper helper) {
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
+        Player base = player(helper, ResearchData.EMPTY, EquipmentSlot.CHEST, chestplate);
+        Player gourmand = player(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.GOURMAND), EquipmentSlot.CHEST, chestplate);
+        for (Item item : List.of(Items.BREAD, Items.MILK_BUCKET, Items.POTION)) {
+            helper.assertValueEqual(new ItemStack(item).getUseDuration(base), 32, item + " without research");
+            helper.assertValueEqual(new ItemStack(item).getUseDuration(gourmand), 23, item + " with Gourmand");
+        }
+        helper.succeed();
+    }
+
+    /** An orb 10 blocks away sits still for a plain player, and drifts toward one in researched Eternium boots. */
+    @SuppressWarnings("removal")
+    public static void siphonPullsOrbsFromFurther(GameTestHelper helper) {
+        Item boots = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.BOOTS);
+        double base = orbPull(helper, ResearchData.EMPTY, boots);
+        double pull = orbPull(helper, research(Oad2Tier.ETERNIUM, ResearchUpgrade.SIPHON), boots);
+        helper.assertTrue(base == 0, "An orb was pulled " + base + " toward a plain player");
+        helper.assertTrue(pull > 0, "An orb was pulled " + pull + " toward a Siphon player");
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    private static double orbPull(GameTestHelper helper, ResearchData research, Item boots) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, research);
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
+        Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
+        player.snapTo(feet);
+        ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), feet.x + 10, feet.y, feet.z, 1);
+        orb.setDeltaMovement(Vec3.ZERO);
+        orb.tick();
+        double pull = -orb.getDeltaMovement().x;
+        orb.discard();
+        player.connection.disconnect(Component.empty());
+        return pull;
     }
 
     private static Pig ignitedPig(GameTestHelper helper, Player attacker, Item sword) {

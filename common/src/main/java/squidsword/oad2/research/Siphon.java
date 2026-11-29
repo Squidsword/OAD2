@@ -1,0 +1,22 @@
+package squidsword.oad2.research;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
+
+/** Eternium's Signature upgrade, worn with Eternium boots or better: experience orbs drift to you from twice as far. */
+public final class Siphon {
+
+    public static final double RANGE = 16.0;
+    private static final double VANILLA_RANGE = 8.0;
+
+    public static double range(Player player) {
+        return ResearchUpgrade.SIPHON.isActive(player) ? RANGE : VANILLA_RANGE;
+    }
+
+    /** The nearest researched player in the wider range. */
+    public static @Nullable Player nearest(Entity orb) {
+        return orb.level().getNearestPlayer(orb.getX(), orb.getY(), orb.getZ(), RANGE,
+                entity -> !entity.isSpectator() && ResearchUpgrade.SIPHON.isActive((Player) entity));
+    }
+}
