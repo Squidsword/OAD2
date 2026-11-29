@@ -15,6 +15,7 @@
     "BowItemMixin",
     "CombatRulesMixin",
     "CropBlockMixin",
+    "CrossbowItemMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
     "EntityMixin",
