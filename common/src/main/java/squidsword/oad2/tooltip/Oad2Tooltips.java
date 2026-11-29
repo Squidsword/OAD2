@@ -115,7 +115,7 @@ public final class Oad2Tooltips {
     }
 
     /** The research upgrades that act on this item while it's held or worn. */
-    private static List<ResearchUpgrade> researchFor(ItemStack stack) {
+    public static List<ResearchUpgrade> researchFor(ItemStack stack) {
         if (NetheriteInfusion.slotFor(stack).isArmor()) {
             return List.of(ResearchUpgrade.TOUGHNESS, ResearchUpgrade.DAMAGE_REDUCTION);
         }

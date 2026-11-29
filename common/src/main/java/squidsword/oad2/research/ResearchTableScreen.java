@@ -53,8 +53,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int CARD_HOVER = 0xFF3C3148;
     private static final int LOCKED = 0xFF1A1520;
     private static final int BUTTON_EDGE = 0xFF0B080E;
-    private static final int TEXT = 0xFFE6E0EC;
-    private static final int TEXT_DIM = 0xFF8C8496;
+    static final int TEXT = 0xFFE6E0EC;
+    static final int TEXT_DIM = 0xFF8C8496;
     private static final int MASTERED = 0xFF7FE08A;
     private static final int DIAMOND = 0xFF55FFFF;
 
@@ -70,6 +70,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int SINGULARITY_TAB = Oad2Tier.values().length + 1;
     /** A locked tab teasing the next undiscovered tier. It never opens. */
     private static final int TEASER_TAB = SINGULARITY_TAB + 1;
+    private static final int STATS_TAB = TEASER_TAB + 1;
+    private static final int STAT_CARD_HEADER = 22;
     private static final int SINGULARITY_ROW_HEIGHT = 28;
     private static final int SINGULARITY_INTRO_HEIGHT = 36;
     private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
@@ -130,6 +132,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (teaserTier() != null) {
             tabs.add(TEASER_TAB);
         }
+        tabs.add(STATS_TAB);
         if (menu.isSingularityOpen()) {
             tabs.add(SINGULARITY_TAB);
         }
@@ -194,6 +197,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (tab == -1) {
             return Oad2Items.RESEARCH_TABLE;
         }
+        if (tab == STATS_TAB) {
+            return Items.WRITABLE_BOOK;
+        }
         return tab == 0 ? Items.DIAMOND : Oad2Items.MATERIALS.get(Oad2Tier.values()[tab - 1]);
     }
 
@@ -203,6 +209,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         if (tab == SINGULARITY_TAB) {
             return Component.translatable("research.oad2.singularity");
+        }
+        if (tab == STATS_TAB) {
+            return Component.translatable("research.oad2.stats");
         }
         return tab == -1 ? title : name(tabIcon(tab));
     }
@@ -310,6 +319,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private void extractPane(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
         if (tab == SINGULARITY_TAB) {
             extractSingularity(graphics, left, top, mouseX, mouseY);
+            return;
+        }
+        if (tab == STATS_TAB) {
+            extractStats(graphics, left, top);
             return;
         }
         Item icon = tabIcon(tab);
@@ -571,6 +584,45 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
     }
 
+    private void extractStats(GuiGraphicsExtractor graphics, int left, int top) {
+        graphics.item(new ItemStack(tabIcon(STATS_TAB)), left + 4, top + 4);
+        graphics.text(font, tabName(STATS_TAB), left + 26, top + 8, TEXT, false);
+        int y = top + HEADER_HEIGHT;
+        if (menu.singularityBonus() > 0) {
+            graphics.text(font, Component.translatable("research.oad2.stats.singularity", PERCENT_FORMAT.format(menu.singularityBonus())), left + 4, y, SINGULARITY_TEXT, false);
+            y += 14;
+        }
+        for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
+            List<FormattedCharSequence> lines = statLines(card);
+            int height = statCardHeight(lines);
+            graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
+            graphics.item(new ItemStack(card.item()), left + 4, y + 3);
+            graphics.text(font, name(card.item()), left + 24, y + 7, card.tier() == null ? DIAMOND : opaque(card.tier().nameColor()), false);
+            for (int i = 0; i < lines.size(); i++) {
+                graphics.text(font, lines.get(i), left + 6, y + STAT_CARD_HEADER + i * 10, TEXT, false);
+            }
+            y += height + 2;
+        }
+    }
+
+    private List<FormattedCharSequence> statLines(ResearchStats.Card card) {
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        card.lines().forEach(line -> lines.addAll(font.split(line, VIEW_WIDTH - 12)));
+        return lines;
+    }
+
+    private static int statCardHeight(List<FormattedCharSequence> lines) {
+        return STAT_CARD_HEADER + lines.size() * 10 + 2;
+    }
+
+    private int statsHeight() {
+        int height = HEADER_HEIGHT + (menu.singularityBonus() > 0 ? 14 : 0);
+        for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
+            height += statCardHeight(statLines(card)) + 2;
+        }
+        return height + 2;
+    }
+
     /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches back to the upgrades. */
     private boolean showingLore() {
         return tab == 0 || isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !reviewing;
@@ -593,6 +645,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private int paneHeight() {
         if (tab == SINGULARITY_TAB) {
             return HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT + (Oad2Tier.values().length + 1) * SINGULARITY_ROW_HEIGHT;
+        }
+        if (tab == STATS_TAB) {
+            return statsHeight();
         }
         if (showingLore()) {
             return tab == 0 ? loreButtonY() - 8 : loreButtonY() + UPGRADE_BUTTON_HEIGHT + 4;
