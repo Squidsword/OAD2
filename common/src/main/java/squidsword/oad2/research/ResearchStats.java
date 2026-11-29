@@ -178,7 +178,7 @@ final class ResearchStats {
             return;
         }
         int color = !contributes ? INACTIVE : upTo.nameColor();
-        Component name = stat.percent() ? stat.displayName() : baseName(upgrade);
+        Component name = stat.percent() ? stat.statName() : baseName(upgrade);
         Component sum = Component.literal(format(total, stat.percent())).withColor(color);
         lines.add(new Line(name.copy().withColor(contributes ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(sum),
                 new StatTally(rows, sum)));

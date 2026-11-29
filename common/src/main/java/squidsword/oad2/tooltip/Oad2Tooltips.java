@@ -1,7 +1,6 @@
 package squidsword.oad2.tooltip;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
@@ -144,8 +143,6 @@ public final class Oad2Tooltips {
         String amount = "+" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(value) + (effect.percent() ? "%" : "");
         MutableComponent line = Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
                 .append(" ");
-        String key = "tooltip.oad2.effect." + effect.id();
-        Component name = Language.getInstance().has(key) ? Component.translatable(key) : effect.displayName();
-        return line.append(Component.literal(amount + " ").append(name).withColor(tier.researchColor()));
+        return line.append(Component.literal(amount + " ").append(effect.statName()).withColor(tier.researchColor()));
     }
 }

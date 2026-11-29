@@ -1,6 +1,7 @@
 package squidsword.oad2.research;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.tags.ItemTags;
@@ -87,6 +88,12 @@ public enum ResearchUpgrade implements StringRepresentable {
 
         public Component displayName() {
             return Component.translatable("research.oad2.effect." + id);
+        }
+
+        /** The name on item tooltips and the Stats tab, where "per piece" is implied. */
+        public Component statName() {
+            String key = "tooltip.oad2.effect." + id;
+            return Language.getInstance().has(key) ? Component.translatable(key) : displayName();
         }
     }
 
