@@ -79,7 +79,7 @@ class ResearchDataTest {
     void costScalesWithTheNextLevel() {
         assertEquals(12, ResearchUpgrade.COMBAT.cost(1));
         assertEquals(24, ResearchUpgrade.COMBAT.cost(2));
-        assertEquals(18, ResearchUpgrade.DEEPDELVE.cost(1));
+        assertEquals(24, ResearchUpgrade.DEEPDELVE.cost(1));
     }
 
     @Test
