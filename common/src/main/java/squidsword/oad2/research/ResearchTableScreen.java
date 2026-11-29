@@ -8,6 +8,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -382,12 +383,19 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 entries.add(new PaneEntry(Kind.SECTION, section.displayName(), null, null, y, SECTION_HEIGHT));
                 y += SECTION_HEIGHT;
             }
-            int contentHeight = Math.max(1, upgrade.effects().size()) * 10;
+            int contentHeight = (upgrade.effects().isEmpty() ? descriptionLines(tier, upgrade).size() : upgrade.effects().size()) * 10;
             int height = Math.max(UPGRADE_ROW_HEIGHT, 16 + contentHeight + 2);
             entries.add(new PaneEntry(Kind.UPGRADE, null, upgrade, null, y, height));
             y += height + 2;
         }
         return entries;
+    }
+
+    /** A unique's description, wrapped to the space left of its gear icons. */
+    private List<FormattedCharSequence> descriptionLines(Oad2Tier tier, ResearchUpgrade upgrade) {
+        int gearWidth = upgrade.gear().items(tier).size() * GEAR_ICON_STEP;
+        int width = VIEW_WIDTH - 6 - (UPGRADE_BUTTON_WIDTH + 4) - 8 - gearWidth - 4;
+        return font.split(upgrade.description(), width);
     }
 
     private void extractUpgradeRow(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchUpgrade upgrade, int left, int y, int height, int mouseX, int mouseY) {
@@ -422,7 +430,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
 
         if (upgrade.effects().isEmpty()) {
-            graphics.text(font, upgrade.description(), left + 6, y + 16, maxed ? MASTERED : TEXT_DIM, false);
+            List<FormattedCharSequence> lines = descriptionLines(tier, upgrade);
+            for (int i = 0; i < lines.size(); i++) {
+                graphics.text(font, lines.get(i), left + 6, y + 16 + i * 10, maxed ? MASTERED : TEXT_DIM, false);
+            }
         }
         int completed = tier.ordinal() * max + level;
         for (int i = 0; i < upgrade.effects().size(); i++) {
