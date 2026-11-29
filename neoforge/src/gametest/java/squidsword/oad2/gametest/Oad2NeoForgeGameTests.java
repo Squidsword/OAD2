@@ -64,7 +64,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("unshaken_momentum", ResearchGameTests::unshakenKeepsMomentumThroughFire),
             Map.entry("bonus_ore", ResearchGameTests::bonusOreSometimesDropsAnother),
             Map.entry("harvest", ResearchGameTests::harvestResearchSpeedsGrowth),
-            Map.entry("kinship", ResearchGameTests::kinshipDoublesTamingOdds),
+            Map.entry("kinship", ResearchGameTests::kinshipBefriendsOnTheFirstTry),
             Map.entry("marksman", ResearchGameTests::marksmanDrawsFaster),
             Map.entry("molten_stride", ResearchGameTests::moltenStrideSwimsLava),
             Map.entry("kindred", ResearchGameTests::kindredHalvesBreedingCooldown),

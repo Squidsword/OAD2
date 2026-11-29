@@ -100,7 +100,6 @@ public final class ResearchGameTests {
     private static final int BOUNTIFUL_TRIALS = 2000;
     private static final int BONUS_ORE_TRIALS = 2000;
     private static final int HARVEST_TRIALS = 2000;
-    private static final int KINSHIP_TRIALS = 1000;
 
     private ResearchGameTests() {
     }
@@ -1025,20 +1024,16 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** A wild wolf takes a bone as a sign of ownership 1 time in 3, or 2 in 3 from a player in a researched Mythril chestplate. */
-    public static void kinshipDoublesTamingOdds(GameTestHelper helper) {
-        GameTestStats stats = new GameTestStats(helper);
+    /** With Kinship every wolf takes the first bone; vanilla tames one in three. */
+    public static void kinshipBefriendsOnTheFirstTry(GameTestHelper helper) {
         Player player = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP), EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE));
-        int tamed = 0;
-        for (int i = 0; i < KINSHIP_TRIALS; i++) {
+        for (int i = 0; i < 20; i++) {
             Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, BLOCK.above());
-            wolf.getRandom().setSeed(stats.nextSeed());
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE));
             wolf.mobInteract(player, InteractionHand.MAIN_HAND);
-            tamed += wolf.isTame() ? 1 : 0;
+            helper.assertTrue(wolf.isTame(), "A wolf refused a Kinship player's first bone");
             wolf.discard();
         }
-        stats.assertBinomial("Wolves tamed with Kinship", tamed, KINSHIP_TRIALS, 2 / 3.0);
         helper.succeed();
     }
 

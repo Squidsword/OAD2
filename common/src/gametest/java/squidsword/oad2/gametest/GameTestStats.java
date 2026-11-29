@@ -11,7 +11,7 @@ import java.util.SplittableRandom;
  */
 final class GameTestStats {
 
-    /** Undying, Bountiful, Bonus Ore, Harvest, Kinship and vein sizes. */
+    /** Undying, Bountiful, Bonus Ore, Harvest and vein sizes, plus one spare slot that keeps the budget conservative. */
     static final int TESTS = 6;
     /** Two-sided normal critical value for 0.05 / TESTS. */
     private static final double Z_CRITICAL = 2.6383;

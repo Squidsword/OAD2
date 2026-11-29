@@ -227,7 +227,7 @@ public class Oad2FabricGameTests {
 
     @GameTest
     public void kinship(GameTestHelper helper) {
-        ResearchGameTests.kinshipDoublesTamingOdds(helper);
+        ResearchGameTests.kinshipBefriendsOnTheFirstTry(helper);
     }
 
     @GameTest
