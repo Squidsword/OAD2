@@ -83,7 +83,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int STAT_LINE_HEIGHT = 12;
     /** Upgrades grouped by section, so a tier's Signature uniques come first. */
     private static final List<ResearchUpgrade> PANE_ORDER = Arrays.stream(ResearchUpgrade.values())
-            .sorted(Comparator.comparing(ResearchUpgrade::section))
+            .sorted(Comparator.comparing(ResearchUpgrade::section)
+                    .thenComparing(upgrade -> upgrade.section() == ResearchSection.SIGNATURE ? upgrade.gear().ordinal() : 0))
             .toList();
     private static final int STAT_CARD_GAP = 4;
     private static final int SINGULARITY_ROW_HEIGHT = 28;
