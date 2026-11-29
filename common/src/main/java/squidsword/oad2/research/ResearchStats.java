@@ -4,7 +4,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -16,14 +15,13 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.equipment.ArmorType;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
-import squidsword.oad2.bonus.NetheriteInfusion;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.tooltip.Oad2Tooltips;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** The Stats tab: each piece of the most advanced gear discovered, with its base stats and the research stacked on them. */
+/** The Stats tab: each piece of the most advanced gear discovered, with the stats research raises and how each total adds up. */
 final class ResearchStats {
 
     private static final List<Oad2ToolType> TOOL_ORDER = List.of(Oad2ToolType.SWORD, Oad2ToolType.AXE, Oad2ToolType.PICKAXE, Oad2ToolType.SHOVEL, Oad2ToolType.HOE);
@@ -32,7 +30,11 @@ final class ResearchStats {
             Items.DIAMOND_HOE, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS);
 
     /** Diamond gear has a null tier. */
-    record Card(Item item, Oad2Tier tier, List<Component> lines) {
+    record Card(Item item, Oad2Tier tier, List<Line> lines) {
+    }
+
+    /** Math lines sit indented under their stat's total. */
+    record Line(Component text, boolean indented) {
     }
 
     private final ResearchTableMenu menu;
@@ -50,6 +52,17 @@ final class ResearchStats {
     static List<Card> cards(ResearchTableMenu menu, Player player) {
         ResearchStats stats = new ResearchStats(menu, player);
         return stats.gear().stream().map(stats::card).toList();
+    }
+
+    /** Uniques that work through any OAD2 gear, listed once rather than on every card. */
+    static List<Line> allGear(ResearchTableMenu menu) {
+        List<Line> lines = new ArrayList<>();
+        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            if (upgrade.gear() == ResearchUpgrade.Gear.ALL) {
+                upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0).ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt)));
+            }
+        }
+        return lines;
     }
 
     private static Oad2Tier highestDiscovered(ResearchTableMenu menu) {
@@ -74,63 +87,76 @@ final class ResearchStats {
 
     private Card card(Item item) {
         ItemStack stack = new ItemStack(item);
-        List<ResearchUpgrade> research = tier == null ? List.of() : Oad2Tooltips.researchFor(stack);
-        List<Component> lines = new ArrayList<>();
-        if (NetheriteInfusion.slotFor(stack).isArmor()) {
-            stat(lines, attributeName(Attributes.ARMOR), attribute(stack, Attributes.ARMOR), Component.empty());
-            stat(lines, attributeName(Attributes.ARMOR_TOUGHNESS), attribute(stack, Attributes.ARMOR_TOUGHNESS), bonus(research, ResearchUpgrade.TOUGHNESS, 0));
-            stat(lines, attributeName(Attributes.KNOCKBACK_RESISTANCE), attribute(stack, Attributes.KNOCKBACK_RESISTANCE) * 10, Component.empty());
-        } else {
-            stat(lines, attributeName(Attributes.ATTACK_DAMAGE), attribute(stack, Attributes.ATTACK_DAMAGE), bonus(research, ResearchUpgrade.COMBAT, 0));
-            stat(lines, attributeName(Attributes.ATTACK_SPEED), attribute(stack, Attributes.ATTACK_SPEED), Component.empty());
-            if (!stack.is(ItemTags.SWORDS)) {
-                stat(lines, Component.translatable("research.oad2.stats.mining_speed"), miningSpeed(stack), bonus(research, ResearchUpgrade.EXCAVATION, 0));
-            }
+        List<Line> lines = new ArrayList<>();
+        if (tier == null) {
+            return new Card(item, null, lines);
         }
-        stat(lines, Component.translatable("research.oad2.stats.durability"), stack.getMaxDamage(), Component.empty());
-
-        for (ResearchUpgrade upgrade : research) {
+        for (ResearchUpgrade upgrade : Oad2Tooltips.researchFor(stack)) {
             for (int i = 0; i < upgrade.effects().size(); i++) {
-                MutableComponent segments = segments(upgrade, i);
-                if (upgrade.effects().get(i).percent() && !segments.getSiblings().isEmpty()) {
-                    lines.add(upgrade.effects().get(i).displayName().copy().withColor(ResearchTableScreen.TEXT_DIM).append(segments));
-                }
+                stat(lines, upgrade, i, stack);
             }
         }
-
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(stack))
-                    .ifPresent(onlyAt -> lines.add(upgrade.displayName().copy().append(":").withColor(onlyAt.researchColor())
-                            .append(Component.literal(" ").append(upgrade.description()).withColor(ResearchTableScreen.TEXT_DIM))));
+            if (upgrade.gear() != ResearchUpgrade.Gear.ALL) {
+                upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(stack))
+                        .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt)));
+            }
         }
         return new Card(item, tier, lines);
     }
 
-    private static void stat(List<Component> lines, Component label, double base, Component bonus) {
-        if (base == 0 && bonus.getSiblings().isEmpty()) {
-            return;
-        }
-        lines.add(label.copy().withColor(ResearchTableScreen.TEXT_DIM)
-                .append(Component.literal(" " + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(base)).withColor(ResearchTableScreen.TEXT))
-                .append(bonus));
+    private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt) {
+        return new Line(upgrade.displayName().copy().append(":").withColor(onlyAt.researchColor())
+                .append(Component.literal(" ").append(upgrade.description()).withColor(ResearchTableScreen.TEXT_DIM)), false);
     }
 
-    private MutableComponent bonus(List<ResearchUpgrade> research, ResearchUpgrade upgrade, int effect) {
-        return research.contains(upgrade) ? segments(upgrade, effect) : Component.empty();
-    }
-
-    /** One "+x" per tier that has researched this, up to the card's tier, in that tier's research color. */
-    private MutableComponent segments(ResearchUpgrade upgrade, int effect) {
+    /** The total in the card's tier color, then the math beneath it: the item's base, if any, and one "+ x" per tier. */
+    private void stat(List<Line> lines, ResearchUpgrade upgrade, int effect, ItemStack stack) {
         ResearchUpgrade.Effect stat = upgrade.effects().get(effect);
-        MutableComponent segments = Component.empty();
+        MutableComponent math = Component.empty().withColor(ResearchTableScreen.TEXT_DIM);
+        double total = 0;
+        if (!stat.percent()) {
+            total = base(upgrade, stack);
+            math.append(format(total, false));
+        }
+        boolean contributed = false;
         for (Oad2Tier step : Oad2Tier.values()) {
             int level = step.ordinal() <= tier.ordinal() ? menu.level(step, upgrade) : 0;
             if (level > 0) {
-                String amount = " +" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(stat.step() * level * multiplier) + (stat.percent() ? "%" : "");
-                segments.append(Component.literal(amount).withColor(step.researchColor()));
+                double amount = stat.step() * level * multiplier;
+                String prefix = math.getSiblings().isEmpty() ? "" : " + ";
+                math.append(Component.literal(prefix + format(amount, stat.percent())).withColor(step.researchColor()));
+                total += amount;
+                contributed = true;
             }
         }
-        return segments;
+        if (!contributed) {
+            return;
+        }
+        Component name = stat.percent() ? stat.displayName() : baseName(upgrade);
+        lines.add(new Line(name.copy().withColor(ResearchTableScreen.TEXT)
+                .append(Component.literal(" " + format(total, stat.percent())).withColor(tier.nameColor())), false));
+        lines.add(new Line(math, true));
+    }
+
+    private double base(ResearchUpgrade upgrade, ItemStack stack) {
+        return switch (upgrade) {
+            case COMBAT -> attribute(stack, Attributes.ATTACK_DAMAGE);
+            case EXCAVATION -> miningSpeed(stack);
+            default -> attribute(stack, Attributes.ARMOR_TOUGHNESS);
+        };
+    }
+
+    private static Component baseName(ResearchUpgrade upgrade) {
+        return switch (upgrade) {
+            case COMBAT -> attributeName(Attributes.ATTACK_DAMAGE);
+            case EXCAVATION -> Component.translatable("research.oad2.stats.mining_speed");
+            default -> attributeName(Attributes.ARMOR_TOUGHNESS);
+        };
+    }
+
+    private static String format(double value, boolean percent) {
+        return ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(value) + (percent ? "%" : "");
     }
 
     /** Summed the way vanilla's tooltip shows it, with the player's base value folded into attack damage and speed. */

@@ -72,6 +72,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int TEASER_TAB = SINGULARITY_TAB + 1;
     private static final int STATS_TAB = TEASER_TAB + 1;
     private static final int STAT_CARD_HEADER = 22;
+    private static final int STAT_INDENT = 8;
     private static final int SINGULARITY_ROW_HEIGHT = 28;
     private static final int SINGULARITY_INTRO_HEIGHT = 36;
     private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
@@ -592,23 +593,41 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.text(font, Component.translatable("research.oad2.stats.singularity", PERCENT_FORMAT.format(menu.singularityBonus())), left + 4, y, SINGULARITY_TEXT, false);
             y += 14;
         }
+        List<FormattedCharSequence> allGear = statLines(ResearchStats.allGear(menu));
+        if (!allGear.isEmpty()) {
+            Component title = Component.translatable("research.oad2.stats.all_gear");
+            graphics.text(font, title, left + 2, y + 5, TEXT, false);
+            graphics.fill(left + 4 + font.width(title), y + 9, left + VIEW_WIDTH, y + 10, PANEL_BORDER);
+            y += SECTION_HEIGHT;
+            int height = allGear.size() * 10 + 6;
+            graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
+            for (int i = 0; i < allGear.size(); i++) {
+                graphics.text(font, allGear.get(i), left + 6, y + 4 + i * 10, TEXT, false);
+            }
+            y += height + 2;
+        }
         for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
-            List<FormattedCharSequence> lines = statLines(card);
+            List<FormattedCharSequence> lines = statLines(card.lines());
             int height = statCardHeight(lines);
             graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
             graphics.item(new ItemStack(card.item()), left + 4, y + 3);
             graphics.text(font, name(card.item()), left + 24, y + 7, card.tier() == null ? DIAMOND : opaque(card.tier().nameColor()), false);
-            for (int i = 0; i < lines.size(); i++) {
-                graphics.text(font, lines.get(i), left + 6, y + STAT_CARD_HEADER + i * 10, TEXT, false);
+            int lineY = y + STAT_CARD_HEADER;
+            for (ResearchStats.Line line : card.lines()) {
+                int indent = line.indented() ? STAT_INDENT : 0;
+                for (FormattedCharSequence part : font.split(line.text(), VIEW_WIDTH - 12 - indent)) {
+                    graphics.text(font, part, left + 6 + indent, lineY, TEXT, false);
+                    lineY += 10;
+                }
             }
             y += height + 2;
         }
     }
 
-    private List<FormattedCharSequence> statLines(ResearchStats.Card card) {
-        List<FormattedCharSequence> lines = new ArrayList<>();
-        card.lines().forEach(line -> lines.addAll(font.split(line, VIEW_WIDTH - 12)));
-        return lines;
+    private List<FormattedCharSequence> statLines(List<ResearchStats.Line> lines) {
+        List<FormattedCharSequence> split = new ArrayList<>();
+        lines.forEach(line -> split.addAll(font.split(line.text(), VIEW_WIDTH - 12 - (line.indented() ? STAT_INDENT : 0))));
+        return split;
     }
 
     private static int statCardHeight(List<FormattedCharSequence> lines) {
@@ -617,8 +636,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private int statsHeight() {
         int height = HEADER_HEIGHT + (menu.singularityBonus() > 0 ? 14 : 0);
+        List<FormattedCharSequence> allGear = statLines(ResearchStats.allGear(menu));
+        if (!allGear.isEmpty()) {
+            height += SECTION_HEIGHT + allGear.size() * 10 + 6 + 2;
+        }
         for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
-            height += statCardHeight(statLines(card)) + 2;
+            height += statCardHeight(statLines(card.lines())) + 2;
         }
         return height + 2;
     }
