@@ -33,10 +33,16 @@ public abstract class HudMixin {
     private static void oad2$overloadedArmor(GuiGraphicsExtractor graphics, Player player, int yLineBase, int numHealthRows, int healthRowHeight, int xLeft, CallbackInfo ci) {
         int overloaded = player.getArmorValue() - 20;
         int yLineArmor = yLineBase - (numHealthRows - 1) * healthRowHeight - 10;
-        int color = 0xFF000000 | oad2$highestWornTier(player).map(Oad2Tier::nameColor).orElse(0xFFFFFF);
+        int color = 0xFF000000 | oad2$highestWornTier(player).map(HudMixin::oad2$overloadColor).orElse(0xFFFFFF);
         for (int i = 0; i * 2 < overloaded; i++) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, i * 2 + 1 < overloaded ? OAD2_OVERLOADED_FULL : OAD2_OVERLOADED_HALF, xLeft + i * 8, yLineArmor, 9, 9, color);
         }
+    }
+
+    /** Mythril's silver name color vanishes against the vanilla icons, so it uses its green highlight. */
+    @Unique
+    private static int oad2$overloadColor(Oad2Tier tier) {
+        return tier == Oad2Tier.MYTHRIL ? tier.subColor() : tier.nameColor();
     }
 
     @Unique
