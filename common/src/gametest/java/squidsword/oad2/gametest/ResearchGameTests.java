@@ -14,6 +14,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -27,12 +30,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.core.Holder;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -57,7 +54,6 @@ import squidsword.oad2.research.Everburn;
 import squidsword.oad2.research.Foresight;
 import squidsword.oad2.research.Quickfire;
 import squidsword.oad2.research.ResearchUpgrade;
-import squidsword.oad2.research.RoyalDraught;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Voidstep;
 
@@ -172,21 +168,24 @@ public final class ResearchGameTests {
         return anvil.getSlot(2).getItem();
     }
 
-    /** A drunk Potion of Swiftness lasts 40% longer under a researched Pink Sapphire chestplate; a drunk Poison doesn't. */
-    public static void royalDraughtLengthensPotions(GameTestHelper helper) {
-        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
-        ResearchData draught = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.ROYAL_DRAUGHT);
-        int swiftness = drink(helper, ResearchData.EMPTY, helmet, Potions.SWIFTNESS, MobEffects.SPEED);
-        helper.assertValueEqual(drink(helper, draught, helmet, Potions.SWIFTNESS, MobEffects.SPEED), Math.round(swiftness * (1 + RoyalDraught.DURATION_BONUS)), "Researched Swiftness");
-        int poison = drink(helper, ResearchData.EMPTY, helmet, Potions.POISON, MobEffects.POISON);
-        helper.assertValueEqual(drink(helper, draught, helmet, Potions.POISON, MobEffects.POISON), poison, "Researched Poison");
+    /** A researched Pink Sapphire pickaxe places a torch from deep in the inventory; without the research it does nothing. */
+    public static void torchbearerPlacesTorches(GameTestHelper helper) {
+        helper.assertValueEqual(torchesLeft(helper, ResearchData.EMPTY), 5, "Unresearched torches");
+        helper.assertBlockPresent(Blocks.AIR, BLOCK.above());
+        helper.assertValueEqual(torchesLeft(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.TORCHBEARER)), 4, "Torchbearer torches");
+        helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
         helper.succeed();
     }
 
-    private static int drink(GameTestHelper helper, ResearchData research, Item helmet, Holder<Potion> potion, Holder<MobEffect> effect) {
-        Player player = player(helper, research, EquipmentSlot.CHEST, helmet);
-        new PotionContents(potion).applyToLivingEntity(player, 1.0F);
-        return player.getEffect(effect).getDuration();
+    private static int torchesLeft(GameTestHelper helper, ResearchData research) {
+        helper.setBlock(BLOCK, Blocks.STONE);
+        helper.setBlock(BLOCK.above(), Blocks.AIR);
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE));
+        ItemStack torches = new ItemStack(Items.TORCH, 5);
+        player.getInventory().setItem(20, torches);
+        BlockPos pos = helper.absolutePos(BLOCK);
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        return torches.getCount();
     }
 
     /** Raw iron placed through the furnace screen by a researched player in a Black Opal chestplate takes 143 ticks instead of 200. */

@@ -27,12 +27,10 @@
     "LivingEntityMixin",
     "MountMixin",
     "PlayerMixin",
-    "PotionContentsMixin",
     "ProjectileWeaponItemMixin",
     "RunAroundLikeCrazyGoalMixin",
     "ServerExplosionMixin",
     "ThrownEnderpearlMixin",
-    "ThrownSplashPotionMixin",
     "TryToTameMixin"
   ],
   "client": [

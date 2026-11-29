@@ -31,8 +31,8 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void royalDraught(GameTestHelper helper) {
-        ResearchGameTests.royalDraughtLengthensPotions(helper);
+    public void torchbearer(GameTestHelper helper) {
+        ResearchGameTests.torchbearerPlacesTorches(helper);
     }
 
     @GameTest
