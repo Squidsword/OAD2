@@ -121,6 +121,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void barbed(GameTestHelper helper) {
+        ResearchGameTests.barbedSharpensThorns(helper);
+    }
+
+    @GameTest
     public void afterglow(GameTestHelper helper) {
         ResearchGameTests.afterglowDropsAllExperience(helper);
     }

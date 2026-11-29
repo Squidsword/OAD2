@@ -6,6 +6,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import squidsword.oad2.research.Barbed;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
@@ -28,6 +30,12 @@ public abstract class LivingEntityMixin {
     @ModifyConstant(method = "travelInLava", constant = @Constant(doubleValue = 0.5))
     private double oad2$moltenStrideDrag(double drag) {
         return MoltenStride.drag((LivingEntity) (Object) this);
+    }
+
+    /** Barbed: Thorns from a researched wearer hits harder. */
+    @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
+    private float oad2$barbed(float damage, ServerLevel level, DamageSource source) {
+        return Barbed.damage(source, damage);
     }
 
     /** Undying: a Totem of Undying sometimes isn't used up. */

@@ -16,6 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import squidsword.oad2.research.Barbed;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -564,6 +567,24 @@ public final class ResearchGameTests {
         float ground = player.getDestroySpeed(Blocks.STONE.defaultBlockState());
         player.setOnGround(false);
         return ground / player.getDestroySpeed(Blocks.STONE.defaultBlockState());
+    }
+
+    /** Thorns damage a zombie takes from a player is 40% higher when that player wears researched Black Opal leggings. */
+    public static void barbedSharpensThorns(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
+        helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, leggings), 2.0F, "Thorns without research");
+        helper.assertValueEqual(thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), leggings), 2.0F * Barbed.DAMAGE, "Thorns with Barbed");
+        helper.succeed();
+    }
+
+    private static float thornsDealt(GameTestHelper helper, ResearchData research, Item leggings) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, BLOCK.above());
+        float before = zombie.getHealth();
+        zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().thorns(player), 2.0F);
+        float dealt = before - zombie.getHealth();
+        zombie.discard();
+        return dealt;
     }
 
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
