@@ -311,10 +311,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private List<Step> discoveryTutorial(Oad2Tier tier) {
-        Component text = Component.translatable("research.oad2.tutorial.discovered",
-                name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor())),
-                plural(Oad2Items.previousMaterial(tier)), plural(previousOre(tier)));
-        return List.of(new Step(tier.ordinal() + 1, this::discoverySpotlights, text));
+        Component gem = name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor()));
+        int tierTab = tier.ordinal() + 1;
+        return List.of(
+                new Step(-1, () -> List.of(tabSpotlight(tierTab)), Component.translatable("research.oad2.tutorial.discovered", gem)),
+                new Step(tierTab, this::discoverySpotlights, Component.translatable("research.oad2.tutorial.discovered.veins",
+                        plural(Oad2Items.previousMaterial(tier)), plural(previousOre(tier)))));
     }
 
     /** Both steps stay on the mastered tier's lore and point at tabs. */
