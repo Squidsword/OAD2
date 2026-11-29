@@ -331,7 +331,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Component gem = name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor()));
         int tierTab = tier.ordinal() + 1;
         return List.of(
-                new Step(-1, () -> List.of(tabSpotlight(tierTab)), Component.translatable("research.oad2.tutorial.discovered", gem)),
+                new Step(-1, () -> List.of(tabSpotlight(tierTab)), Component.translatable("research.oad2.tutorial.discovered", gem),
+                        Component.translatable("research.oad2.tutorial.discovered.pickaxe", gem, name(Oad2Items.previousMaterial(tier)))),
                 new Step(tierTab, this::discoverySpotlights, Component.translatable("research.oad2.tutorial.discovered.veins",
                         plural(Oad2Items.previousMaterial(tier)), plural(previousOre(tier)))));
     }
