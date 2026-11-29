@@ -967,7 +967,7 @@ public final class ResearchGameTests {
 
     private static float taken(GameTestHelper helper, Player defender, float hit) {
         float before = defender.getHealth();
-        defender.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), hit);
+        defender.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(helper.makeMockPlayer(GameType.SURVIVAL)), hit);
         return before - defender.getHealth();
     }
 
