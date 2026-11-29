@@ -452,11 +452,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.fill(pipX, y + 4, pipX + 5, y + 9, pip < level ? color : LOCKED);
         }
 
-        // Middle column: the gear this works through, right-aligned against the action column and slightly dimmed.
+        // Middle column: the gear this works through, right-aligned against the button, centered on it and slightly dimmed.
         List<Item> gear = upgrade.gear().items(tier);
         int gearRight = buttonX - 3;
         int gearX = gearRight - gear.size() * GEAR_ICON_STEP;
-        int gearY = y + (height - GEAR_ICON_SIZE) / 2;
+        int gearY = upgradeButtonY(y, height) + (UPGRADE_BUTTON_HEIGHT - GEAR_ICON_SIZE) / 2;
         for (int i = 0; i < gear.size(); i++) {
             int iconX = gearX + i * GEAR_ICON_STEP;
             extractSmallItem(graphics, gear.get(i), iconX, gearY);
@@ -487,6 +487,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         int buttonY = upgradeButtonY(y, height);
         if (maxed) {
+            extractButtonFrame(graphics, buttonX, buttonY, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, MASTERED, true, 4);
             graphics.centeredText(font, Component.translatable("research.oad2.max"), buttonX + UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, MASTERED);
             return;
         }
