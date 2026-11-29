@@ -39,14 +39,10 @@ public abstract class HudMixin {
         }
     }
 
-    /** Pale name colors wash out against the vanilla icons: Mythril takes its green highlight, Eternium a glowing near-white pink. */
+    /** Mythril's silver name color vanishes against the vanilla icons, so it uses its green highlight. */
     @Unique
     private static int oad2$overloadColor(Oad2Tier tier) {
-        return switch (tier) {
-            case MYTHRIL -> tier.subColor();
-            case ETERNIUM -> 0xFFDDFC;
-            default -> tier.nameColor();
-        };
+        return tier == Oad2Tier.MYTHRIL ? tier.subColor() : tier.nameColor();
     }
 
     @Unique
