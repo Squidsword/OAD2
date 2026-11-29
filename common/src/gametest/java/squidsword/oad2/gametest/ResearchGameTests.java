@@ -807,16 +807,17 @@ public final class ResearchGameTests {
 
         helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.TUTORIAL_BUTTON), "Tutorial button");
         helper.assertTrue(Services.PLATFORM.getResearch(player).tutorialSeen(), "Tutorial seen");
-        helper.assertFalse(Services.PLATFORM.getResearch(player).discoveryTutorialSeen(), "Discovery tutorial not yet seen");
+        helper.assertFalse(Services.PLATFORM.getResearch(player).isAnnounced(Oad2Tier.PINK_SAPPHIRE), "Pink Sapphire not yet announced");
 
-        helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.DISCOVERY_TUTORIAL_BUTTON), "Discovery tutorial button");
-        helper.assertTrue(Services.PLATFORM.getResearch(player).discoveryTutorialSeen(), "Discovery tutorial seen");
+        helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.announceButton(Oad2Tier.PINK_SAPPHIRE)), "Announce button");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).isAnnounced(Oad2Tier.PINK_SAPPHIRE), "Pink Sapphire announced");
+        helper.assertFalse(Services.PLATFORM.getResearch(player).isAnnounced(Oad2Tier.BLACK_OPAL), "Black Opal not announced");
         helper.assertTrue(Services.PLATFORM.getResearch(player).tutorialSeen(), "Tutorial still seen");
         helper.assertFalse(Services.PLATFORM.getResearch(player).masteryTutorialSeen(), "Mastery tutorial not yet seen");
 
         helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.MASTERY_TUTORIAL_BUTTON), "Mastery tutorial button");
         helper.assertTrue(Services.PLATFORM.getResearch(player).masteryTutorialSeen(), "Mastery tutorial seen");
-        helper.assertTrue(Services.PLATFORM.getResearch(player).discoveryTutorialSeen(), "Discovery tutorial still seen");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).isAnnounced(Oad2Tier.PINK_SAPPHIRE), "Pink Sapphire still announced");
         helper.assertTrue(Services.PLATFORM.getResearch(player).isDiscovered(Oad2Tier.PINK_SAPPHIRE), "Research kept");
         helper.succeed();
     }

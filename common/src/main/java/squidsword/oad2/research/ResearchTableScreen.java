@@ -122,7 +122,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** The tutorial being shown, and its current step. Done once the step runs past the end. */
     private List<Step> steps = List.of();
     private int step;
-    private boolean discoveryTutorialShown;
+    /** Tiers whose discovery notice already showed this session, so a slow server sync can't repeat it. */
+    private final Set<Oad2Tier> announcedThisSession = EnumSet.noneOf(Oad2Tier.class);
     private boolean masteryTutorialShown;
 
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
@@ -1144,16 +1145,18 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return super.mouseReleased(event);
     }
 
-    /** Jumps to the lore the moment the last upgrade is bought, and spotlights the first tier's Discovery and then its mastery once each. */
+    /** Jumps to the lore the moment the last upgrade is bought. Each discovered tier gets its notice once, the first with its Discovery cards, then the first mastery. */
     @Override
     protected void containerTick() {
         super.containerTick();
         Oad2Tier first = Oad2Tier.values()[0];
-        if (currentStep() == null && !discoveryTutorialShown && menu.isDiscovered(first) && !menu.isMaxed(first)
-                && !Services.PLATFORM.getResearch(minecraft.player).discoveryTutorialSeen()) {
-            discoveryTutorialShown = true;
-            startTutorial(discoveryTutorial(first));
-            click(ResearchTableMenu.DISCOVERY_TUTORIAL_BUTTON);
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            if (currentStep() == null && !announcedThisSession.contains(tier) && menu.isDiscovered(tier) && !menu.isMaxed(tier)
+                    && !Services.PLATFORM.getResearch(minecraft.player).isAnnounced(tier)) {
+                announcedThisSession.add(tier);
+                startTutorial(tier == first ? discoveryTutorial(tier) : discoveryTutorial(tier).subList(0, 1));
+                click(ResearchTableMenu.announceButton(tier));
+            }
         }
         if (currentStep() == null && !masteryTutorialShown && menu.isDiscovered(first) && menu.isMaxed(first)
                 && !Services.PLATFORM.getResearch(minecraft.player).masteryTutorialSeen()) {

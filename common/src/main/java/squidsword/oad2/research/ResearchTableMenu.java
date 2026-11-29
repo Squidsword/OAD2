@@ -36,10 +36,14 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
     /** Marks the tutorial seen, so it only opens by itself once. It comes after the discover, upgrade and consume buttons. */
     public static final int TUTORIAL_BUTTON = TIERS.length * (UPGRADES.length + 2) + 1;
-    /** Marks the spotlight on the first discovered tier's Discovery seen. */
-    public static final int DISCOVERY_TUTORIAL_BUTTON = TUTORIAL_BUTTON + 1;
     /** Marks the spotlight on the first mastered tier seen. */
     public static final int MASTERY_TUTORIAL_BUTTON = TUTORIAL_BUTTON + 2;
+    /** One per tier: marks the notice for discovering it seen. */
+    private static final int ANNOUNCE_BUTTON = TUTORIAL_BUTTON + 3;
+
+    public static int announceButton(Oad2Tier tier) {
+        return ANNOUNCE_BUTTON + tier.ordinal();
+    }
 
     private final ContainerLevelAccess access;
     /** Opened with /research rather than from a table, so there's no block to stay near. */
@@ -210,8 +214,9 @@ public class ResearchTableMenu extends AbstractContainerMenu {
             access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withTutorialSeen()));
             return true;
         }
-        if (id == DISCOVERY_TUTORIAL_BUTTON) {
-            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withDiscoveryTutorialSeen()));
+        if (id >= ANNOUNCE_BUTTON && id < ANNOUNCE_BUTTON + TIERS.length) {
+            Oad2Tier tier = TIERS[id - ANNOUNCE_BUTTON];
+            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withAnnounced(tier)));
             return true;
         }
         if (id == MASTERY_TUTORIAL_BUTTON) {
