@@ -102,6 +102,9 @@ final class ResearchStats {
 
     /** Stat lines carry the tally shown on hover. Unique lines have none. */
     record Line(Component text, StatTally tally) {
+
+        /** A short break between a card's sections. */
+        static final Line GAP = new Line(Component.empty(), null);
     }
 
     private final ResearchTableMenu menu;
@@ -213,16 +216,20 @@ final class ResearchStats {
         List<Line> lines = new ArrayList<>();
         lines.add(total(armor, format(defense.armor(), false), Component.translatable("research.oad2.stats.blocks_up_to", format(defense.armorBlocked() * 100, true)),
                 defense.armor() > 0, color, null));
-        lines.add(total(attributeName(Attributes.ARMOR_TOUGHNESS), format(defense.toughness(), false), null, defense.toughness() > 0, color, null));
         StatTally penetration = new StatTally(List.of(
                 row(Component.translatable("research.oad2.stats.base"), format(CombatRules.BASE_ARMOR_TOUGHNESS, false), true),
                 row(Component.translatable("research.oad2.stats.toughness_quarter"), format(defense.toughness() / 4, false), defense.toughness() > 0)),
                 Component.literal(format(defense.penetrationResistance(), false)).withColor(color));
-        lines.add(total(Component.translatable("research.oad2.stats.penetration"), format(defense.penetrationResistance(), false),
-                Component.translatable("research.oad2.stats.per_armor"), defense.armor() > 0, color, penetration));
-        lines.add(total(protection, format(defense.protection(), false), Component.translatable("research.oad2.stats.blocks", format(defense.protectionBlocked() * 100, true)),
-                defense.protection() > 0, color, null));
-        lines.add(total(reduction, format(defense.reduction(), true), null, defense.reduction() > 0, color, null));
+        lines.add(total(attributeName(Attributes.ARMOR_TOUGHNESS), format(defense.toughness(), false),
+                Component.translatable("research.oad2.stats.per_armor", format(defense.penetrationResistance(), false)), defense.toughness() > 0, color, penetration));
+        if (defense.protection() > 0) {
+            lines.add(total(protection, format(defense.protection(), false), Component.translatable("research.oad2.stats.blocks", format(defense.protectionBlocked() * 100, true)),
+                    true, color, null));
+        }
+        if (defense.reduction() > 0) {
+            lines.add(total(reduction, format(defense.reduction(), true), null, true, color, null));
+        }
+        lines.add(Line.GAP);
         for (float hit : EXAMPLE_HITS) {
             float taken = defense.taken(hit);
             StatTally tally = new StatTally(List.of(

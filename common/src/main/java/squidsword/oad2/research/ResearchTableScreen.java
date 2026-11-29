@@ -88,6 +88,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int STATS_TAB = TEASER_TAB + 1;
     private static final int STAT_CARD_HEADER = 25;
     private static final int STAT_LINE_HEIGHT = 12;
+    private static final int STAT_SECTION_GAP = 5;
     /** Upgrades grouped by section, so a tier's Signature uniques come first. */
     private static final List<ResearchUpgrade> PANE_ORDER = Arrays.stream(ResearchUpgrade.values())
             .sorted(Comparator.comparing(ResearchUpgrade::section)
@@ -874,6 +875,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             }
             int lineY = y + STAT_CARD_HEADER;
             for (ResearchStats.Line line : card.lines()) {
+                if (line == ResearchStats.Line.GAP) {
+                    lineY += STAT_SECTION_GAP;
+                    continue;
+                }
                 List<FormattedCharSequence> parts = font.split(line.text(), VIEW_WIDTH - 12);
                 if (line.tally() != null && inView && isInside(mouseX, mouseY, left, lineY - 2, VIEW_WIDTH, parts.size() * STAT_LINE_HEIGHT)) {
                     hoveredTally = line.tally();
@@ -889,11 +894,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private int statCardHeight(ResearchStats.Card card) {
-        int lines = 0;
+        int height = STAT_CARD_HEADER + 2;
         for (ResearchStats.Line line : card.lines()) {
-            lines += font.split(line.text(), VIEW_WIDTH - 12).size();
+            height += line == ResearchStats.Line.GAP ? STAT_SECTION_GAP : font.split(line.text(), VIEW_WIDTH - 12).size() * STAT_LINE_HEIGHT;
         }
-        return STAT_CARD_HEADER + lines * STAT_LINE_HEIGHT + 2;
+        return height;
     }
 
     private int statsHeight() {
