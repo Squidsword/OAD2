@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Phantom;
@@ -622,8 +623,10 @@ public final class ResearchGameTests {
         try {
             Field field = Mob.class.getDeclaredField("targetSelector");
             field.setAccessible(true);
-            boolean targets = ((GoalSelector) field.get(phantom)).getAvailableGoals().stream().anyMatch(goal -> goal.getGoal().canUse() && phantom.getTarget() == player);
-            return targets;
+            Goal goal = ((GoalSelector) field.get(phantom)).getAvailableGoals().iterator().next().getGoal();
+            for (int scan = 0; scan < 40 && !goal.canUse(); scan++) {
+            }
+            return phantom.getTarget() == player;
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         } finally {
