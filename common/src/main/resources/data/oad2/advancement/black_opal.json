@@ -1,0 +1,33 @@
+{
+  "parent": "oad2:pink_sapphire",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "oad2:black_opal"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:black_opal"
+    },
+    "frame": "task",
+    "hidden": true,
+    "title": {
+      "translate": "advancements.oad2.black_opal.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.black_opal.description"
+    }
+  }
+}

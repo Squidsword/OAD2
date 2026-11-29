@@ -1,0 +1,33 @@
+{
+  "parent": "oad2:mythril",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "oad2:aetherite"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:aetherite"
+    },
+    "frame": "task",
+    "hidden": true,
+    "title": {
+      "translate": "advancements.oad2.aetherite.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.aetherite.description"
+    }
+  }
+}

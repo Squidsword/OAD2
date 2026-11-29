@@ -1,0 +1,33 @@
+{
+  "parent": "oad2:aetherite",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "oad2:empyrium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:empyrium"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "title": {
+      "translate": "advancements.oad2.empyrium.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.empyrium.description"
+    }
+  }
+}

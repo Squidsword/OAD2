@@ -1,0 +1,33 @@
+{
+  "parent": "oad2:black_opal",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "oad2:mythril"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:mythril"
+    },
+    "frame": "task",
+    "hidden": true,
+    "title": {
+      "translate": "advancements.oad2.mythril.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.mythril.description"
+    }
+  }
+}

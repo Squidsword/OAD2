@@ -1,0 +1,33 @@
+{
+  "parent": "oad2:research_table",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "oad2:pink_sapphire"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:pink_sapphire"
+    },
+    "frame": "task",
+    "hidden": true,
+    "title": {
+      "translate": "advancements.oad2.pink_sapphire.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.pink_sapphire.description"
+    }
+  }
+}

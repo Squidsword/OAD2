@@ -1,0 +1,33 @@
+{
+  "parent": "oad2:empyrium",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "oad2:eternium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:eternium"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "title": {
+      "translate": "advancements.oad2.eternium.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.eternium.description"
+    }
+  }
+}
