@@ -111,7 +111,7 @@
   "research.oad2.upgrade.weightless": "Weightless",
   "research.oad2.description.weightless": "You mine at full speed even when not on the ground",
   "research.oad2.upgrade.barbed": "Barbed",
-  "research.oad2.description.barbed": "Thorns deals double damage and no longer wears down your armor",
+  "research.oad2.description.barbed": "Thorns no longer consumes durability. Thorns deals double damage",
   "research.oad2.upgrade.siphon": "Siphon",
   "research.oad2.description.siphon": "You gain 20% more experience and pick it up from twice as far",
   "research.oad2.upgrade.skyward": "Skyward",
