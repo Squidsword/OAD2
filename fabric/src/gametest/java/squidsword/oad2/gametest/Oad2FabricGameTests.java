@@ -141,6 +141,16 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void toughnessPastTwenty(GameTestHelper helper) {
+        ResearchGameTests.toughnessResearchCountsOnFullEternium(helper);
+    }
+
+    @GameTest
+    public void maxedMatchup(GameTestHelper helper) {
+        ResearchGameTests.maxedSwordAgainstMaxedArmor(helper);
+    }
+
+    @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
     }

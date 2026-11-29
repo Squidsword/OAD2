@@ -858,11 +858,7 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /**
-     * Toughness research at every tier should turn full Eternium's 20 toughness into 44.
-     * TODO: not registered. Vanilla clamps the armor_toughness attribute at 20, which full Eternium (and Empyrium) reach without research,
-     * so Toughness research and Netherite infusion's toughness do nothing there. Register on both loaders once the cap is raised.
-     */
+    /** Toughness research at every tier turns full Eternium's 20 toughness into 44, past vanilla's cap of 20. */
     public static void toughnessResearchCountsOnFullEternium(GameTestHelper helper) {
         ResearchData research = ResearchData.EMPTY;
         for (Oad2Tier tier : Oad2Tier.values()) {
@@ -907,7 +903,6 @@ public final class ResearchGameTests {
     /**
      * The maxed sword's 23 damage against a maxed, infused Eternium set with Protection IV: 48 toughness leaves 23 - 23 / 14 armor, Protection
      * takes 64% of the rest, and Final Damage Reduction, 12% a piece, takes 48% of what's left.
-     * TODO: not registered. The toughness clamp at 20 (see {@link #toughnessResearchCountsOnFullEternium}) lets 0.91 through instead of 0.63.
      */
     public static void maxedSwordAgainstMaxedArmor(GameTestHelper helper) {
         Player defender = helper.makeMockPlayer(GameType.SURVIVAL);

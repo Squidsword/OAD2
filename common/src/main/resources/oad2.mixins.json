@@ -7,6 +7,7 @@
     "AbstractFurnaceBlockEntityMixin",
     "AnimalMixin",
     "AnvilMenuMixin",
+    "AttributesMixin",
     "AttackRangeMixin",
     "BlockBehaviourMixin",
     "BlockItemMixin",
