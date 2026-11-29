@@ -9,14 +9,9 @@ import squidsword.oad2.research.Ravenous;
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMixin {
 
-    /** Ravenous: eating keeps full speed and sprint. */
+    /** Ravenous: eating and drinking keep most of the player's speed. */
     @ModifyReturnValue(method = "itemUseSpeedMultiplier", at = @At("RETURN"))
-    private float oad2$ravenousSpeed(float multiplier) {
-        return Ravenous.unslowed((LocalPlayer) (Object) this) ? 1.0F : multiplier;
-    }
-
-    @ModifyReturnValue(method = "isSlowDueToUsingItem", at = @At("RETURN"))
-    private boolean oad2$ravenousSprint(boolean slow) {
-        return slow && !Ravenous.unslowed((LocalPlayer) (Object) this);
+    private float oad2$ravenous(float multiplier) {
+        return Ravenous.unslowed((LocalPlayer) (Object) this) ? Ravenous.SPEED : multiplier;
     }
 }
