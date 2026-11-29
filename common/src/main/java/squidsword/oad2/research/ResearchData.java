@@ -75,13 +75,13 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
 
     /** Natural ores of the previous tier broken, which feeds this tier's Discovery. */
     public int mined(Oad2Tier tier) {
-        return mined.getOrDefault(tier, 0);
+        return Math.min(ResearchDiscovery.MAX_MINED, mined.getOrDefault(tier, 0));
     }
 
     public ResearchData mine(Oad2Tier tier) {
         Map<Oad2Tier, Integer> updated = new EnumMap<>(Oad2Tier.class);
         updated.putAll(mined);
-        updated.merge(tier, 1, Integer::sum);
+        updated.put(tier, Math.min(ResearchDiscovery.MAX_MINED, mined(tier) + 1));
         return new ResearchData(discovered, levels, Map.copyOf(updated), consumed, consumedDiamond);
     }
 

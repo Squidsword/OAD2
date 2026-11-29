@@ -11,6 +11,8 @@ public enum ResearchDiscovery {
     public static final int MIN_VEIN_SIZE = 2;
     /** Six tiers at this floor make fully researched Eternium 8x rarer than diamond. */
     public static final double MIN_RARITY = Math.sqrt(2);
+    /** Mining past this count no longer changes anything. */
+    public static final int MAX_MINED = 512;
     private static final int[] VEIN_STEPS = {32, 64, 128, 256};
 
     private final String id;

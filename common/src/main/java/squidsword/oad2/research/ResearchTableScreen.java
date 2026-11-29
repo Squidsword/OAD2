@@ -508,6 +508,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             detail = detail.copy().append(Component.translatable("research.oad2.discovery.next_at", next));
         }
         boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
+        if (maxed) {
+            detail = detail.copy().append(Component.translatable("research.oad2.discovery.maxed"));
+        }
         graphics.text(font, detail, left + 6, lineY + 10, maxed ? MASTERED : TEXT_DIM, false);
     }
 

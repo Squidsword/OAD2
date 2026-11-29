@@ -26,6 +26,7 @@
   "research.oad2.discovery.blocks": "%s\u2013%s blocks",
   "research.oad2.discovery.mined": "Mined: %s %s",
   "research.oad2.discovery.next_at": " \u00b7 Next at %s",
+  "research.oad2.discovery.maxed": " \u00b7 Max",
   "research.oad2.max": "MAX",
   "research.oad2.progress": "%s / %s",
   "research.oad2.master_first": "Master %s to unveil",
