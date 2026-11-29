@@ -36,7 +36,7 @@ import java.util.Queue;
 import java.util.Set;
 
 /**
- * Invisible copies of diamond veins that show as OAD2 ore only while exposed and near a player.
+ * Invisible copies of diamond veins that show as OAD2 ore, whole, once any part is exposed near a player.
  *
  * <p>Veins are never stored. Each chunk's veins are a pure function of the world seed and chunk position, so old chunks work with no
  * retrogen. Chunks only save which vein blocks vanilla's air discard dropped. A vein block is ore only while it touches air or fluid and a player is within {@link #SHOW_RADIUS}. Once nobody is within
@@ -172,13 +172,19 @@ public final class OreVeins {
             if (!anyPlayerWithin(level, shown.origin(), SHOW_RADIUS)) {
                 continue;
             }
+            // A vein shows all at once: once any block of it is exposed, every block of it appears, buried ones included.
+            boolean exposed = !shown.blocks().isEmpty() || shown.shape().stream().anyMatch(pos -> level.isLoaded(pos)
+                    && isBase(level.getBlockState(pos)) && isExposed(level, pos) && !isAirDiscarded(level, pos));
+            if (!exposed) {
+                continue;
+            }
             boolean revealed = false;
             for (BlockPos pos : shown.shape()) {
                 if (shown.blocks().containsKey(pos) || !level.isLoaded(pos)) {
                     continue;
                 }
                 BlockState base = level.getBlockState(pos);
-                if (isBase(base) && isExposed(level, pos) && !isAirDiscarded(level, pos)) {
+                if (isBase(base) && !isAirDiscarded(level, pos)) {
                     level.setBlock(pos, oreFor(shown.tier(), base), Block.UPDATE_CLIENTS);
                     shown.blocks().put(pos, base);
                     revealed = true;

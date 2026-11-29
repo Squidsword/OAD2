@@ -504,7 +504,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (discovery == ResearchDiscovery.VEIN_SIZE && next > 0) {
             detail = detail.copy().append(Component.translatable("research.oad2.discovery.next_at", next));
         }
-        graphics.text(font, detail, left + 6, lineY + 10, TEXT_DIM, false);
+        boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
+        graphics.text(font, detail, left + 6, lineY + 10, maxed ? MASTERED : TEXT_DIM, false);
     }
 
     /** Rarity against diamond: every tier's research multiplied up the chain. */
