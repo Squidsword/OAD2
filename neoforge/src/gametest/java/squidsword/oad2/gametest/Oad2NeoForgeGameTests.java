@@ -29,6 +29,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("skyborne", ResearchGameTests::skyborneCombinesAnElytra),
             Map.entry("skyborne_grindstone", ResearchGameTests::skyborneSplitsAtAGrindstone),
             Map.entry("skyborne_tier_up", ResearchGameTests::skyborneTierUpsKeepTheirWings),
+            Map.entry("horsemanship_happy_ghast", ResearchGameTests::horsemanshipSpeedsHappyGhasts),
             Map.entry("quickfire", ResearchGameTests::quickfireSpeedsSmelting),
             Map.entry("damage_reduction", ResearchGameTests::damageReductionSoftensHits),
             Map.entry("unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts),

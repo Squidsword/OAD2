@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.player.Player;
@@ -59,6 +60,7 @@ import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.Everburn;
 import squidsword.oad2.research.Foresight;
+import squidsword.oad2.research.Horsemanship;
 import squidsword.oad2.research.Quickfire;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Torchbearer;
@@ -200,6 +202,27 @@ public final class ResearchGameTests {
         helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.ELYTRA)), "Elytra handed back");
         helper.assertTrue(grindstone.getSlot(1).getItem().isEmpty(), "Grindstone input consumed");
         helper.succeed();
+    }
+
+    /** A happy ghast flies 20% faster for a rider with Horsemanship under Mythril leggings. */
+    public static void horsemanshipSpeedsHappyGhasts(GameTestHelper helper) {
+        HappyGhast ghast = helper.spawn(EntityTypes.HAPPY_GHAST, BLOCK.above());
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.LEGGINGS);
+        double plain = riddenInput(ghast, player(helper, ResearchData.EMPTY, EquipmentSlot.LEGS, leggings));
+        double researched = riddenInput(ghast, player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.HORSEMANSHIP), EquipmentSlot.LEGS, leggings));
+        helper.assertValueEqual((float) (researched / plain), 1 + Horsemanship.SPEED_BONUS, "Happy ghast speed with Horsemanship");
+        helper.succeed();
+    }
+
+    private static double riddenInput(HappyGhast ghast, Player rider) {
+        rider.zza = 1;
+        try {
+            Method getRiddenInput = HappyGhast.class.getDeclaredMethod("getRiddenInput", Player.class, Vec3.class);
+            getRiddenInput.setAccessible(true);
+            return ((Vec3) getRiddenInput.invoke(ghast, rider, Vec3.ZERO)).length();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Smithing a winged Aetherite chestplate up to Empyrium shows Empyrium's wings. */

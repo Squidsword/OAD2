@@ -25,6 +25,7 @@
     "FireworkRocketItemMixin",
     "GrindstoneMenuMixin",
     "GrindstoneResultSlotMixin",
+    "HappyGhastMixin",
     "IgniteMixin",
     "ItemMixin",
     "ItemStackMixin",

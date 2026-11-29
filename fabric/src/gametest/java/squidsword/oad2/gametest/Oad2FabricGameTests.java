@@ -41,6 +41,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void horsemanshipHappyGhast(GameTestHelper helper) {
+        ResearchGameTests.horsemanshipSpeedsHappyGhasts(helper);
+    }
+
+    @GameTest
     public void torchbearer(GameTestHelper helper) {
         ResearchGameTests.torchbearerPlacesTorches(helper);
     }
