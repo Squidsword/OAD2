@@ -497,29 +497,30 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height) {
         int mined = menu.mined(tier);
+        int next = ResearchDiscovery.nextVeinStep(mined);
+        boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
+        Component max = maxed ? Component.translatable("research.oad2.discovery.maxed").withColor(MASTERED) : Component.empty();
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
         graphics.text(font, discovery.displayName(), left + 6, y + 4, TEXT, false);
         int lineY = y + 16;
         if (discovery == ResearchDiscovery.SPAWN_CHANCE) {
-            graphics.text(font, Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(totalRarity(tier)), name(Items.DIAMOND)),
-                    left + 6, lineY, opaque(tier.nameColor()), false);
+            Component total = Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(totalRarity(tier)), name(Items.DIAMOND))
+                    .withColor(opaque(tier.nameColor()));
             if (tier.previous().isPresent()) {
+                graphics.text(font, total, left + 6, lineY, TEXT, false);
                 lineY += 10;
                 graphics.text(font, Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(ResearchDiscovery.rarity(mined)),
-                        name(Oad2Items.previousMaterial(tier))), left + 6, lineY, TEXT_DIM, false);
+                        name(Oad2Items.previousMaterial(tier))).withColor(TEXT_DIM).append(max), left + 6, lineY, TEXT, false);
+            } else {
+                graphics.text(font, total.copy().append(max), left + 6, lineY, TEXT, false);
             }
         } else {
-            graphics.text(font, Component.translatable("research.oad2.discovery.blocks", ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.maxVeinSize(mined)),
-                    left + 6, lineY, opaque(tier.nameColor()), false);
+            graphics.text(font, Component.translatable("research.oad2.discovery.blocks", ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.maxVeinSize(mined))
+                    .withColor(opaque(tier.nameColor())).append(max), left + 6, lineY, TEXT, false);
         }
         Component detail = Component.translatable("research.oad2.discovery.mined", mined, name(previousOre(tier)));
-        int next = ResearchDiscovery.nextVeinStep(mined);
         if (discovery == ResearchDiscovery.VEIN_SIZE && next > 0) {
             detail = detail.copy().append(Component.translatable("research.oad2.discovery.next_at", next));
-        }
-        boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
-        if (maxed) {
-            detail = detail.copy().append(Component.translatable("research.oad2.discovery.maxed"));
         }
         graphics.text(font, detail, left + 6, lineY + 10, maxed ? MASTERED : TEXT_DIM, false);
     }
