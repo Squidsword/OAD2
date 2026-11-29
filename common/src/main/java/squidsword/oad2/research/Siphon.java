@@ -4,7 +4,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
-/** Black Opal's Signature upgrade, worn with Black Opal leggings or better: you pick up experience from twice as far. */
+/** Pink Sapphire's Signature upgrade, worn with Pink Sapphire leggings or better: you pick up experience from twice as far. */
 public final class Siphon {
 
     public static final double RANGE = 16.0;

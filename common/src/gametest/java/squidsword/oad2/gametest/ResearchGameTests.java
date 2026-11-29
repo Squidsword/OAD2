@@ -464,12 +464,12 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** An orb 10 blocks away sits still for a plain player, and drifts toward one in researched Black Opal leggings. */
+    /** An orb 10 blocks away sits still for a plain player, and drifts toward one in researched Pink Sapphire leggings. */
     @SuppressWarnings("removal")
     public static void siphonPullsOrbsFromFurther(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
         double base = orbPull(helper, ResearchData.EMPTY, leggings);
-        double pull = orbPull(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.SIPHON), leggings);
+        double pull = orbPull(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings);
         helper.assertTrue(base == 0, "An orb was pulled " + base + " toward a plain player");
         helper.assertTrue(pull > 0, "An orb was pulled " + pull + " toward a Siphon player");
         helper.succeed();
