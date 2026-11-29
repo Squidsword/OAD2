@@ -242,12 +242,11 @@ public final class ResearchGameTests {
         }
     }
 
-    /** A hard landing tramples farmland, unless Soft Landing is researched and the Aetherite boots carry Feather Falling. */
+    /** A hard landing tramples farmland, unless Soft Landing is researched under Aetherite boots. */
     public static void softLandingSparesFarmland(GameTestHelper helper) {
         ResearchData softLanding = research(Oad2Tier.AETHERITE, ResearchUpgrade.SOFT_LANDING);
-        helper.assertTrue(tramples(helper, ResearchData.EMPTY, true), "Feather Falling without research");
-        helper.assertTrue(tramples(helper, softLanding, false), "Soft Landing without Feather Falling");
-        helper.assertFalse(tramples(helper, softLanding, true), "Soft Landing with Feather Falling");
+        helper.assertTrue(tramples(helper, ResearchData.EMPTY, false), "Aetherite boots without research");
+        helper.assertFalse(tramples(helper, softLanding, false), "Soft Landing under Aetherite boots");
         helper.succeed();
     }
 
