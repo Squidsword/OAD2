@@ -25,7 +25,6 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Items;
-import squidsword.oad2.tooltip.Oad2Tooltips;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,25 +42,44 @@ final class ResearchStats {
     private static final float[] EXAMPLE_HITS = {10, 20, 40};
     private static final Oad2Tier TOP = Oad2Tier.values()[Oad2Tier.values().length - 1];
 
+    /** A card's stat line: the item's own value, plus the research that raises it. */
+    private enum Stat {
+        DAMAGE(ResearchUpgrade.COMBAT), EFFICIENCY(ResearchUpgrade.EXCAVATION), ARMOR(null), TOUGHNESS(ResearchUpgrade.TOUGHNESS),
+        DAMAGE_REDUCTION(ResearchUpgrade.DAMAGE_REDUCTION), GROWTH(ResearchUpgrade.CROP_HARVEST);
+
+        private final ResearchUpgrade upgrade;
+
+        Stat(ResearchUpgrade upgrade) {
+            this.upgrade = upgrade;
+        }
+
+        boolean percent() {
+            return upgrade != null && upgrade.effects().getFirst().percent();
+        }
+    }
+
     private enum Piece {
-        SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS), SPEAR(Oad2ToolType.SPEAR, ItemTags.SPEARS), AXE(Oad2ToolType.AXE, ItemTags.AXES), PICKAXE(Oad2ToolType.PICKAXE, ItemTags.PICKAXES),
-        SHOVEL(Oad2ToolType.SHOVEL, ItemTags.SHOVELS), HOE(Oad2ToolType.HOE, ItemTags.HOES),
+        SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS, Stat.DAMAGE), SPEAR(Oad2ToolType.SPEAR, ItemTags.SPEARS, Stat.DAMAGE), AXE(Oad2ToolType.AXE, ItemTags.AXES, Stat.DAMAGE),
+        PICKAXE(Oad2ToolType.PICKAXE, ItemTags.PICKAXES, Stat.EFFICIENCY), SHOVEL(Oad2ToolType.SHOVEL, ItemTags.SHOVELS, Stat.EFFICIENCY), HOE(Oad2ToolType.HOE, ItemTags.HOES, Stat.GROWTH),
         HELMET(ArmorType.HELMET), CHESTPLATE(ArmorType.CHESTPLATE), LEGGINGS(ArmorType.LEGGINGS), BOOTS(ArmorType.BOOTS);
 
         private final Oad2ToolType tool;
         private final TagKey<Item> tag;
         private final ArmorType armor;
+        private final List<Stat> stats;
 
-        Piece(Oad2ToolType tool, TagKey<Item> tag) {
+        Piece(Oad2ToolType tool, TagKey<Item> tag, Stat stat) {
             this.tool = tool;
             this.tag = tag;
             this.armor = null;
+            this.stats = List.of(stat);
         }
 
         Piece(ArmorType armor) {
             this.tool = null;
             this.tag = null;
             this.armor = armor;
+            this.stats = List.of(Stat.ARMOR, Stat.TOUGHNESS, Stat.DAMAGE_REDUCTION);
         }
 
         /** The top-tier item of this type, which every research and signature for the type works through. */
@@ -137,10 +155,8 @@ final class ResearchStats {
         ItemStack stack = shown(piece);
         ItemStack archetype = piece.archetype();
         List<Line> lines = new ArrayList<>();
-        for (ResearchUpgrade upgrade : Oad2Tooltips.researchFor(archetype)) {
-            for (int i = 0; i < upgrade.effects().size(); i++) {
-                stat(lines, upgrade, i, stack);
-            }
+        for (Stat stat : piece.stats) {
+            stat(lines, stat, stack);
         }
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
             upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
@@ -155,38 +171,33 @@ final class ResearchStats {
     }
 
     /**
-     * The total the shown item gets: its base plus research from tiers up to its own. Hovering shows the tally, with every tier the
-     * player has researched, those above the item's tier greyed out.
+     * The total the shown item gets: its base plus research from tiers up to its own, left off when it comes to nothing. Hovering shows
+     * the tally, with every tier the player has researched, those above the item's tier greyed out.
      */
-    private void stat(List<Line> lines, ResearchUpgrade upgrade, int effect, ItemStack stack) {
-        ResearchUpgrade.Effect stat = upgrade.effects().get(effect);
+    private void stat(List<Line> lines, Stat stat, ItemStack stack) {
         Oad2Tier upTo = Oad2Items.TIERS.get(stack.getItem());
         List<StatTally.Row> rows = new ArrayList<>();
-        double total = 0;
+        double total = base(stat, stack);
         if (!stat.percent()) {
-            total = stack.isEmpty() ? 0 : base(upgrade, stack);
-            Component label = stack.isEmpty() ? Component.translatable("research.oad2.stats.none").withColor(ResearchTableScreen.TEXT_DIM) : icon(stack.getItem());
-            rows.add(new StatTally.Row(label, Component.literal(format(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
+            rows.add(new StatTally.Row(icon(stack.getItem()), Component.literal(format(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
         }
-        boolean researched = false;
         boolean contributes = false;
         for (Oad2Tier step : Oad2Tier.values()) {
-            int level = menu.level(step, upgrade);
+            int level = stat.upgrade == null ? 0 : menu.level(step, stat.upgrade);
             if (level > 0) {
-                double amount = stat.step() * level * (upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : multiplier);
+                double amount = stat.upgrade.effects().getFirst().step() * level * (stat == Stat.DAMAGE_REDUCTION ? 1 : multiplier);
                 boolean active = upTo != null && step.ordinal() <= upTo.ordinal();
                 rows.add(new StatTally.Row(icon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
                         Component.literal(format(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));
                 total += active ? amount : 0;
                 contributes |= active;
-                researched = true;
             }
         }
-        if (!researched) {
+        if (total == 0) {
             return;
         }
         int color = !contributes ? INACTIVE : upTo.nameColor();
-        Component name = stat.percent() ? stat.statName() : baseName(upgrade);
+        Component name = name(stat);
         Component sum = Component.literal(format(total, stat.percent())).withColor(color);
         lines.add(new Line(name.copy().withColor(contributes ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(sum),
                 new StatTally(rows, sum)));
@@ -260,19 +271,22 @@ final class ResearchStats {
         return Component.object(new AtlasSprite(ITEMS_ATLAS, BuiltInRegistries.ITEM.getKey(item).withPrefix("item/")));
     }
 
-    private double base(ResearchUpgrade upgrade, ItemStack stack) {
-        return switch (upgrade) {
-            case COMBAT -> attribute(stack, Attributes.ATTACK_DAMAGE);
-            case EXCAVATION -> miningSpeed(stack);
-            default -> attribute(stack, Attributes.ARMOR_TOUGHNESS);
+    private double base(Stat stat, ItemStack stack) {
+        return switch (stat) {
+            case DAMAGE -> attribute(stack, Attributes.ATTACK_DAMAGE);
+            case EFFICIENCY -> miningSpeed(stack);
+            case ARMOR -> attribute(stack, Attributes.ARMOR);
+            case TOUGHNESS -> attribute(stack, Attributes.ARMOR_TOUGHNESS);
+            case DAMAGE_REDUCTION, GROWTH -> 0;
         };
     }
 
-    private static Component baseName(ResearchUpgrade upgrade) {
-        return switch (upgrade) {
-            case COMBAT -> attributeName(Attributes.ATTACK_DAMAGE);
-            case EXCAVATION -> Component.translatable("research.oad2.stats.mining_speed");
-            default -> attributeName(Attributes.ARMOR_TOUGHNESS);
+    private static Component name(Stat stat) {
+        return switch (stat) {
+            case DAMAGE -> attributeName(Attributes.ATTACK_DAMAGE);
+            case ARMOR -> attributeName(Attributes.ARMOR);
+            case TOUGHNESS -> attributeName(Attributes.ARMOR_TOUGHNESS);
+            case EFFICIENCY, DAMAGE_REDUCTION, GROWTH -> stat.upgrade.effects().getFirst().statName();
         };
     }
 
