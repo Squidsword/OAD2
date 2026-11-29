@@ -1,5 +1,6 @@
 package squidsword.oad2.tooltip;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
@@ -26,6 +27,7 @@ import java.util.List;
 public final class Oad2Tooltips {
 
     private static final int NETHERITE_COLOR = 0x9E8F99;
+    private static final int WINGED_COLOR = 0xB4A7D6;
     private static final int LABEL_GRAY = 0xAAAAAA;
     private static final int DIM_GRAY = 0x8C8C8C;
     private static final int DIAMOND_AQUA = 0x55FFFF;
@@ -43,6 +45,10 @@ public final class Oad2Tooltips {
 
         if (stack.getItem() instanceof BlockItem) {
             lines.add(next++, requiresPickaxe(tier));
+        }
+
+        if (stack.has(DataComponents.GLIDER)) {
+            lines.add(next++, Component.translatable("tooltip.oad2.winged").withColor(WINGED_COLOR));
         }
 
         if (stack.has(Oad2Components.NETHERITE_INFUSED)) {

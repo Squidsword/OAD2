@@ -147,6 +147,31 @@ public final class ResearchGameTests {
         return anvil.getCost() >= 40 && anvil.getSlot(2).hasItem();
     }
 
+    /** An Elytra combines into a researched Aetherite chestplate or better at an anvil, adding the glider; a winged chestplate can't take another. */
+    public static void skyborneCombinesAnElytra(GameTestHelper helper) {
+        ResearchData skyborne = research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE);
+        ItemStack aetherite = anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE)));
+        helper.assertTrue(aetherite.has(DataComponents.GLIDER), "Aetherite chestplate with Skyborne");
+        helper.assertTrue(anvilWithElytra(helper, ResearchData.EMPTY, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE))).isEmpty(),
+                "Aetherite chestplate without research");
+        helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.CHESTPLATE))).has(DataComponents.GLIDER),
+                "Empyrium chestplate with Skyborne");
+        helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE))).isEmpty(),
+                "Mythril chestplate with Skyborne");
+        helper.assertTrue(anvilWithElytra(helper, skyborne, aetherite).isEmpty(), "Already winged chestplate");
+        helper.succeed();
+    }
+
+    private static ItemStack anvilWithElytra(GameTestHelper helper, ResearchData research, ItemStack chestplate) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        anvil.getSlot(0).set(chestplate);
+        anvil.getSlot(1).set(new ItemStack(Items.ELYTRA));
+        anvil.createResult();
+        return anvil.getSlot(2).getItem();
+    }
+
     /** A drunk Potion of Swiftness lasts 40% longer under a researched Pink Sapphire chestplate; a drunk Poison doesn't. */
     public static void royalDraughtLengthensPotions(GameTestHelper helper) {
         Item helmet = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);

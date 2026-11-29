@@ -25,6 +25,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("undying", ResearchGameTests::undyingSometimesKeepsTheTotem),
             Map.entry("voidstep", ResearchGameTests::voidstepCushionsEnderPearls),
             Map.entry("limitless", ResearchGameTests::limitlessLiftsTheAnvilCap),
+            Map.entry("skyborne", ResearchGameTests::skyborneCombinesAnElytra),
             Map.entry("royal_draught", ResearchGameTests::royalDraughtLengthensPotions),
             Map.entry("quickfire", ResearchGameTests::quickfireSpeedsSmelting),
             Map.entry("damage_reduction", ResearchGameTests::damageReductionSoftensHits),

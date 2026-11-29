@@ -26,6 +26,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void skyborne(GameTestHelper helper) {
+        ResearchGameTests.skyborneCombinesAnElytra(helper);
+    }
+
+    @GameTest
     public void royalDraught(GameTestHelper helper) {
         ResearchGameTests.royalDraughtLengthensPotions(helper);
     }

@@ -1,19 +1,35 @@
 package squidsword.oad2.mixin;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import squidsword.oad2.research.Limitless;
+import squidsword.oad2.research.Skyborne;
 
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin extends ItemCombinerMenu {
+
+    @Shadow
+    private int repairItemCountCost;
+    @Shadow
+    @Final
+    private DataSlot cost;
 
     private AnvilMenuMixin(@Nullable MenuType<?> menuType, int containerId, Inventory inventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition slots) {
         super(menuType, containerId, inventory, access, slots);
@@ -23,5 +39,26 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     @ModifyConstant(method = {"createResult", "createResultInternal"}, constant = @Constant(intValue = 40, ordinal = 2))
     private int oad2$limitless(int cap) {
         return Limitless.uncapped(player) ? Integer.MAX_VALUE : cap;
+    }
+
+    /** Skyborne: an Elytra combines into the chestplate. Hooked after the body's first line, so NeoForge's createResult wrapper still fires its event. */
+    @Inject(method = {"createResult", "createResultInternal"}, cancellable = true,
+            at = @At(value = "FIELD", target = "Lnet/minecraft/world/inventory/AnvilMenu;onlyRenaming:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+    private void oad2$skyborne(CallbackInfo ci) {
+        ItemStack chestplate = inputSlots.getItem(0);
+        ItemStack elytra = inputSlots.getItem(1);
+        ItemStack result = Skyborne.combine(player, chestplate, elytra);
+        if (result.isEmpty()) {
+            return;
+        }
+        int priorWork = Math.max(chestplate.getOrDefault(DataComponents.REPAIR_COST, 0), elytra.getOrDefault(DataComponents.REPAIR_COST, 0));
+        int price = Skyborne.ANVIL_COST + chestplate.getOrDefault(DataComponents.REPAIR_COST, 0) + elytra.getOrDefault(DataComponents.REPAIR_COST, 0);
+        result.set(DataComponents.REPAIR_COST, AnvilMenu.calculateIncreasedRepairCost(priorWork));
+        boolean tooExpensive = price >= 40 && !player.hasInfiniteMaterials() && !Limitless.uncapped(player);
+        repairItemCountCost = 0;
+        cost.set(price);
+        resultSlots.setItem(0, tooExpensive ? ItemStack.EMPTY : result);
+        broadcastChanges();
+        ci.cancel();
     }
 }
