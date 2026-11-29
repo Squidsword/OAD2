@@ -4,7 +4,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
-/** Pink Sapphire's Resilience upgrade, worn with a Pink Sapphire helmet or better: potions you drink or splash last longer. */
+/** Pink Sapphire's Resilience upgrade, worn with a Pink Sapphire chestplate or better: potions you drink or splash last longer. */
 public final class RoyalDraught {
 
     public static final float DURATION_BONUS = 0.4F;

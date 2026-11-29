@@ -124,10 +124,8 @@ final class ResearchStats {
         }
         Component name = stat.percent() ? stat.displayName() : baseName(upgrade);
         Component sum = Component.literal(format(total, stat.percent())).withColor(tier.nameColor());
-        Component note = multiplier > 1 ? Component.translatable("research.oad2.stats.singularity",
-                ResearchTableScreen.PERCENT_FORMAT.format(menu.singularityBonus())).withColor(ResearchTableScreen.TEXT_DIM) : null;
         lines.add(new Line(name.copy().withColor(ResearchTableScreen.TEXT).append(" ").append(sum),
-                new StatTally(name.copy().withColor(tier.nameColor()), rows, sum, note)));
+                new StatTally(name.copy().withColor(tier.nameColor()), rows, sum)));
     }
 
     private static Component icon(Item item) {

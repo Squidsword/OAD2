@@ -147,9 +147,9 @@ public final class ResearchGameTests {
         return anvil.getCost() >= 40 && anvil.getSlot(2).hasItem();
     }
 
-    /** A drunk Potion of Swiftness lasts 40% longer under a researched Pink Sapphire helmet; a drunk Poison doesn't. */
+    /** A drunk Potion of Swiftness lasts 40% longer under a researched Pink Sapphire chestplate; a drunk Poison doesn't. */
     public static void royalDraughtLengthensPotions(GameTestHelper helper) {
-        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.HELMET);
+        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
         ResearchData draught = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.ROYAL_DRAUGHT);
         int swiftness = drink(helper, ResearchData.EMPTY, helmet, Potions.SWIFTNESS, MobEffects.SPEED);
         helper.assertValueEqual(drink(helper, draught, helmet, Potions.SWIFTNESS, MobEffects.SPEED), Math.round(swiftness * (1 + RoyalDraught.DURATION_BONUS)), "Researched Swiftness");
@@ -159,7 +159,7 @@ public final class ResearchGameTests {
     }
 
     private static int drink(GameTestHelper helper, ResearchData research, Item helmet, Holder<Potion> potion, Holder<MobEffect> effect) {
-        Player player = player(helper, research, EquipmentSlot.HEAD, helmet);
+        Player player = player(helper, research, EquipmentSlot.CHEST, helmet);
         new PotionContents(potion).applyToLivingEntity(player, 1.0F);
         return player.getEffect(effect).getDuration();
     }
