@@ -121,6 +121,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void sleepless(GameTestHelper helper) {
+        ResearchGameTests.sleeplessHidesFromPhantoms(helper);
+    }
+
+    @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
     }

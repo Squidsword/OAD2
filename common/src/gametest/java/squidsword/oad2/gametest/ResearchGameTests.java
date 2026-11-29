@@ -16,6 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.item.enchantment.effects.ChangeItemDamage;
 import squidsword.oad2.research.Barbed;
 import net.minecraft.core.registries.Registries;
@@ -597,6 +600,36 @@ public final class ResearchGameTests {
         float dealt = before - pig.getHealth();
         pig.discard();
         return dealt;
+    }
+
+    /** A phantom overhead targets a plain player, but passes over one in a researched Black Opal helmet. */
+    @SuppressWarnings("removal")
+    public static void sleeplessHidesFromPhantoms(GameTestHelper helper) {
+        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.HELMET);
+        helper.assertTrue(phantomTargets(helper, ResearchData.EMPTY, helmet), "A phantom ignored a plain player");
+        helper.assertFalse(phantomTargets(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.SLEEPLESS), helmet), "A phantom targeted a Sleepless player");
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    private static boolean phantomTargets(GameTestHelper helper, ResearchData research, Item helmet) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+        player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK)));
+        Phantom phantom = helper.spawn(EntityTypes.PHANTOM, BLOCK.above(6));
+        try {
+            Field field = Mob.class.getDeclaredField("targetSelector");
+            field.setAccessible(true);
+            boolean targets = ((GoalSelector) field.get(phantom)).getAvailableGoals().stream().anyMatch(goal -> goal.getGoal().canUse() && phantom.getTarget() == player);
+            return targets;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        } finally {
+            phantom.discard();
+            player.connection.disconnect(Component.empty());
+        }
     }
 
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */

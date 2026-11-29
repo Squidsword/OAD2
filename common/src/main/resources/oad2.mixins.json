@@ -32,6 +32,8 @@
     "ItemStackMixin",
     "LivingEntityMixin",
     "MountMixin",
+    "PhantomSpawnerMixin",
+    "PhantomTargetMixin",
     "PlayerMixin",
     "ProjectileWeaponItemMixin",
     "RunAroundLikeCrazyGoalMixin",
