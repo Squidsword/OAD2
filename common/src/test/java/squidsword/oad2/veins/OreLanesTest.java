@@ -2,7 +2,6 @@ package squidsword.oad2.veins;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.junit.jupiter.api.Test;
 import squidsword.oad2.Oad2Tier;
@@ -10,6 +9,9 @@ import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchDiscovery;
 
 import java.util.Optional;
+import java.util.PrimitiveIterator;
+import java.util.function.DoubleSupplier;
+import java.util.stream.IntStream;
 
 /** Draws vein numbers and checks each tier lands at 1 / (its rarity against diamond) per real diamond vein. */
 class OreLanesTest {
@@ -27,14 +29,14 @@ class OreLanesTest {
     void fullResearchMatchesTheDesignDoc() {
         ResearchData research = research(512, 512, 512, 512, 512, 512);
         double root2 = Math.sqrt(2);
-        assertShares(research, new double[]{root2, 2, 2 * root2, 4, 4 * root2, 8}, 1);
+        assertShares(research, new double[]{root2, 2, 2 * root2, 4, 4 * root2, 8}, uniform(1));
     }
 
     @Test
     void firstDiscoveryIsEightTimesRarerThanDiamond() {
         ResearchData research = ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE);
         double never = Double.POSITIVE_INFINITY;
-        assertShares(research, new double[]{8, never, never, never, never, never}, 2);
+        assertShares(research, new double[]{8, never, never, never, never, never}, uniform(2));
     }
 
     @Test
@@ -47,7 +49,28 @@ class OreLanesTest {
             product *= ResearchDiscovery.rarity(mined[i]);
             rarity[i] = product;
         }
-        assertShares(research, rarity, 3);
+        assertShares(research, rarity, uniform(3));
+    }
+
+    /**
+     * The same split, drawn from the numbers real chunks give their veins, so each tier is 3x rarer than the one before: 1 in 3 against
+     * diamond for Pink Sapphire, down to 1 in 729 for Eternium.
+     */
+    @Test
+    void generatedVeinsAreEachThreeTimesRarerThanTheLast() {
+        int[] mined = {128, 128, 128, 128, 128, 128};
+        double[] rarity = new double[TIERS.length];
+        for (int i = 0; i < TIERS.length; i++) {
+            rarity[i] = Math.pow(3, i + 1);
+        }
+        assertShares(research(mined), rarity, generatedVeins(4));
+    }
+
+    private static DoubleSupplier generatedVeins(long stream) {
+        PrimitiveIterator.OfDouble numbers = IntStream.iterate(0, chunk -> chunk + 1).boxed()
+                .flatMap(chunk -> OreVeins.generate(Stats.SEED + stream, chunk % 1000, chunk / 1000, -64).stream())
+                .mapToDouble(OreVeins.Vein::u).iterator();
+        return numbers::nextDouble;
     }
 
     private static ResearchData research(int... mined) {
@@ -58,7 +81,11 @@ class OreLanesTest {
         return research;
     }
 
-    private static void assertShares(ResearchData research, double[] rarityAgainstDiamond, long stream) {
+    private static DoubleSupplier uniform(long stream) {
+        return new XoroshiroRandomSource(Stats.SEED + stream)::nextDouble;
+    }
+
+    private static void assertShares(ResearchData research, double[] rarityAgainstDiamond, DoubleSupplier numbers) {
         double rarest = 1;
         for (double rarity : rarityAgainstDiamond) {
             if (Double.isFinite(rarity)) {
@@ -68,9 +95,8 @@ class OreLanesTest {
         int draws = (int) (RAREST_HITS * rarest * OreLanes.DENSITY);
 
         long[] observed = new long[TIERS.length + 1];
-        RandomSource random = new XoroshiroRandomSource(Stats.SEED + stream);
         for (int i = 0; i < draws; i++) {
-            double u = random.nextDouble();
+            double u = numbers.getAsDouble();
             Optional<Oad2Tier> lane = OreLanes.lane(u);
             boolean ore = lane.isPresent() && OreLanes.covers(research, lane.get(), u);
             observed[ore ? lane.get().ordinal() : TIERS.length]++;

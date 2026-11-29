@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 final class Stats {
 
-    static final int TESTS = 5;
+    static final int TESTS = 6;
     static final double ALPHA = 0.05 / TESTS;
     static final long SEED = Long.getLong("oad2.seed", new SplittableRandom().nextLong());
 

@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.function.ToDoubleFunction;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 /**
  * Vanilla diamond per chunk: 7 small, 4 buried and 1/9 large on a triangle from -144 to 16, plus 2 medium spread evenly over -64 to -4.
  * A triangle origin is the sum of two rolls of 0 to 80 above -144, so it lands inside the world when the sum reaches 80.
@@ -27,6 +30,14 @@ class OreVeinsTest {
         double diamondCaveVeins = (7 * 0.5 + 4 * 0 + 1 / 9.0 * 0.3) * TRIANGLE_IN_WORLD + 2 * 0.5;
         ToDoubleFunction<List<OreVeins.Vein>> kept = veins -> veins.stream().mapToDouble(vein -> 1 - vein.airDiscard()).sum();
         Stats.assertMean("Veins kept on cave walls per chunk", perChunk(2, kept), OreLanes.DENSITY * diamondCaveVeins);
+    }
+
+    /** Veins are never saved, so the same salt and chunk must always lay out the same veins, and another salt a different layout. */
+    @Test
+    void layoutIsAPureFunctionOfSaltAndChunk() {
+        assertEquals(OreVeins.generate(Stats.SEED, 3, -7, BOTTOM), OreVeins.generate(Stats.SEED, 3, -7, BOTTOM));
+        assertNotEquals(OreVeins.generate(Stats.SEED, 3, -7, BOTTOM), OreVeins.generate(Stats.SEED + 1, 3, -7, BOTTOM));
+        assertNotEquals(OreVeins.generate(Stats.SEED, 3, -7, BOTTOM), OreVeins.generate(Stats.SEED, -7, 3, BOTTOM));
     }
 
     private static double[] perChunk(long stream, ToDoubleFunction<List<OreVeins.Vein>> measure) {
