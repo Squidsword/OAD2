@@ -454,7 +454,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         // Middle column: the gear this works through, right-aligned against the action column and slightly dimmed.
         List<Item> gear = upgrade.gear().items(tier);
-        int gearRight = buttonX - 8;
+        int gearRight = buttonX - 3;
         int gearX = gearRight - gear.size() * GEAR_ICON_STEP;
         int gearY = y + (height - GEAR_ICON_SIZE) / 2;
         for (int i = 0; i < gear.size(); i++) {
