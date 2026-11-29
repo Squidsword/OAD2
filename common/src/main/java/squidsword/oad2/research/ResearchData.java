@@ -110,7 +110,7 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return upgrade.effects().get(effect).step() * levels * singularityMultiplier(upgrade);
     }
 
-    /** Final Damage Reduction takes the Singularity through effective health instead, so it never reaches 100%. */
+    /** Final Damage Reduction is exempt from the Singularity: scaled, it could reach 100%. */
     public double singularityMultiplier(ResearchUpgrade upgrade) {
         return upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : 1 + singularityBonus() / 100;
     }
