@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.research.MoltenCore;
 import squidsword.oad2.research.ResearchUpgrade;
-import squidsword.oad2.research.Scholar;
+import squidsword.oad2.research.Siphon;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 
-    /** Toolmaking's XP bonus from the highest-tier OAD2 sword in the inventory, and Scholar. Fractions round randomly so small orbs still benefit. */
+    /** Toolmaking's XP bonus from the highest-tier OAD2 sword in the inventory, and Siphon's. Fractions round randomly so small orbs still benefit. */
     @ModifyVariable(method = "giveExperiencePoints", at = @At("HEAD"), argsOnly = true)
     private int oad2$researchXp(int amount) {
         Player player = (Player) (Object) this;
@@ -32,8 +32,8 @@ public abstract class PlayerMixin {
             }
         }
         double multiplier = best == null ? 1 : 1 + Services.PLATFORM.getResearch(player).value(ResearchUpgrade.COMBAT, 1, best) / 100;
-        if (ResearchUpgrade.SCHOLAR.isActive(player)) {
-            multiplier *= Scholar.XP_MULTIPLIER;
+        if (ResearchUpgrade.SIPHON.isActive(player)) {
+            multiplier *= Siphon.XP_MULTIPLIER;
         }
         if (multiplier == 1) {
             return amount;

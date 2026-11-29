@@ -4,9 +4,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
-/** Pink Sapphire's Signature upgrade, worn with Pink Sapphire leggings or better: you pick up experience from twice as far. */
+/** Pink Sapphire's Signature upgrade, worn with Pink Sapphire leggings or better: you gain 20% more experience and pick it up from twice as far. */
 public final class Siphon {
 
+    public static final double XP_MULTIPLIER = 1.2;
     public static final double RANGE = 16.0;
     private static final double VANILLA_RANGE = 8.0;
 

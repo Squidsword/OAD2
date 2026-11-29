@@ -452,16 +452,16 @@ public final class ResearchGameTests {
         }
     }
 
-    /** Ten experience points become twelve in researched Pink Sapphire boots. */
-    public static void scholarBoostsExperience(GameTestHelper helper) {
-        Item boots = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS);
-        helper.assertValueEqual(experienceFrom(helper, ResearchData.EMPTY, boots, 10), 10, "Experience without research");
-        helper.assertValueEqual(experienceFrom(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SCHOLAR), boots, 10), 12, "Experience with Scholar");
+    /** Ten experience points become twelve in researched Pink Sapphire leggings. */
+    public static void siphonBoostsExperience(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
+        helper.assertValueEqual(experienceFrom(helper, ResearchData.EMPTY, leggings, 10), 10, "Experience without research");
+        helper.assertValueEqual(experienceFrom(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings, 10), 12, "Experience with Siphon");
         helper.succeed();
     }
 
-    private static int experienceFrom(GameTestHelper helper, ResearchData research, Item boots, int points) {
-        Player player = player(helper, research, EquipmentSlot.FEET, boots);
+    private static int experienceFrom(GameTestHelper helper, ResearchData research, Item leggings, int points) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
         player.giveExperiencePoints(points);
         return player.totalExperience;
     }

@@ -96,7 +96,7 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void scholar(GameTestHelper helper) {
-        ResearchGameTests.scholarBoostsExperience(helper);
+    public void siphonExperience(GameTestHelper helper) {
+        ResearchGameTests.siphonBoostsExperience(helper);
     }
 }
