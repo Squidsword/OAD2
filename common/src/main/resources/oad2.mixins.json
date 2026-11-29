@@ -40,6 +40,7 @@
     "AnvilScreenMixin",
     "EnchantmentScreenMixin",
     "GameRendererMixin",
+    "HudMixin",
     "LocalPlayerMixin",
     "UseDurationMixin"
   ],
