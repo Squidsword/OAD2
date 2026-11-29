@@ -4,7 +4,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -13,43 +12,29 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
-import squidsword.oad2.registry.Oad2Items;
 
-import java.util.Comparator;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.List;
 
 @Mixin(Hud.class)
 public abstract class HudMixin {
 
     @Unique
-    private static final Identifier OAD2_OVERLOADED_FULL = Constants.id("hud/armor_overloaded_full");
+    private static final Identifier OAD2_OVERLOADED_LEFT = Constants.id("hud/armor_overloaded_left");
     @Unique
-    private static final Identifier OAD2_OVERLOADED_HALF = Constants.id("hud/armor_overloaded_half");
+    private static final Identifier OAD2_OVERLOADED_RIGHT = Constants.id("hud/armor_overloaded_right");
+    /** Each point past 20 takes the color of the tier that first adds it. */
+    @Unique
+    private static final List<Oad2Tier> OAD2_OVERLOADED_TIERS = List.of(Oad2Tier.BLACK_OPAL, Oad2Tier.AETHERITE, Oad2Tier.ETERNIUM);
 
-    /** Armor above vanilla's 20 layers over the row from the left, like absorption over hearts, tinted by the highest tier worn. */
+    /** Armor above vanilla's 20 layers over the row from the left, half an icon per point, like absorption over hearts. */
     @Inject(method = "extractArmor", at = @At("TAIL"))
     private static void oad2$overloadedArmor(GuiGraphicsExtractor graphics, Player player, int yLineBase, int numHealthRows, int healthRowHeight, int xLeft, CallbackInfo ci) {
-        int overloaded = player.getArmorValue() - 20;
+        int overloaded = Math.min(player.getArmorValue() - 20, OAD2_OVERLOADED_TIERS.size());
         int yLineArmor = yLineBase - (numHealthRows - 1) * healthRowHeight - 10;
-        int color = 0xFF000000 | oad2$highestWornTier(player).map(HudMixin::oad2$overloadColor).orElse(0xFFFFFF);
-        for (int i = 0; i * 2 < overloaded; i++) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, i * 2 + 1 < overloaded ? OAD2_OVERLOADED_FULL : OAD2_OVERLOADED_HALF, xLeft + i * 8, yLineArmor, 9, 9, color);
+        for (int point = 0; point < overloaded; point++) {
+            Identifier half = point % 2 == 0 ? OAD2_OVERLOADED_LEFT : OAD2_OVERLOADED_RIGHT;
+            int color = 0xFF000000 | OAD2_OVERLOADED_TIERS.get(point).nameColor();
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, half, xLeft + point / 2 * 8, yLineArmor, 9, 9, color);
         }
-    }
-
-    /** Mythril's silver name color vanishes against the vanilla icons, so it uses its green highlight. */
-    @Unique
-    private static int oad2$overloadColor(Oad2Tier tier) {
-        return tier == Oad2Tier.MYTHRIL ? tier.subColor() : tier.nameColor();
-    }
-
-    @Unique
-    private static Optional<Oad2Tier> oad2$highestWornTier(Player player) {
-        return Stream.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)
-                .map(slot -> Oad2Items.TIERS.get(player.getItemBySlot(slot).getItem()))
-                .filter(Objects::nonNull)
-                .max(Comparator.naturalOrder());
     }
 }
