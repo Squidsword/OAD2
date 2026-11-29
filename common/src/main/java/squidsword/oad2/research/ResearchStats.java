@@ -161,6 +161,7 @@ final class ResearchStats {
             rows.add(new StatTally.Row(label, Component.literal(format(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
         }
         boolean researched = false;
+        boolean contributes = false;
         for (Oad2Tier step : Oad2Tier.values()) {
             int level = menu.level(step, upgrade);
             if (level > 0) {
@@ -169,16 +170,17 @@ final class ResearchStats {
                 rows.add(new StatTally.Row(icon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
                         Component.literal(format(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));
                 total += active ? amount : 0;
+                contributes |= active;
                 researched = true;
             }
         }
         if (!researched) {
             return;
         }
-        int color = upTo == null ? ResearchTableScreen.TEXT : upTo.nameColor();
+        int color = !contributes ? INACTIVE : upTo.nameColor();
         Component name = stat.percent() ? stat.displayName() : baseName(upgrade);
         Component sum = Component.literal(format(total, stat.percent())).withColor(color);
-        lines.add(new Line(name.copy().withColor(ResearchTableScreen.TEXT).append(" ").append(sum),
+        lines.add(new Line(name.copy().withColor(contributes ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(sum),
                 new StatTally(rows, sum)));
     }
 
