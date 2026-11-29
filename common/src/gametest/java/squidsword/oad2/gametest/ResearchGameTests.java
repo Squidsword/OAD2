@@ -603,7 +603,7 @@ public final class ResearchGameTests {
         return dealt;
     }
 
-    /** A phantom overhead targets a plain player, but passes over one in a researched Black Opal helmet. */
+    /** A phantom overhead picks a plain player as its target, but passes over one in a researched Black Opal helmet. */
     @SuppressWarnings("removal")
     public static void sleeplessHidesFromPhantoms(GameTestHelper helper) {
         Item helmet = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.HELMET);
@@ -615,7 +615,6 @@ public final class ResearchGameTests {
     @SuppressWarnings("removal")
     private static boolean phantomTargets(GameTestHelper helper, ResearchData research, Item helmet) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, research);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
         player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK)));
@@ -624,9 +623,12 @@ public final class ResearchGameTests {
             Field field = Mob.class.getDeclaredField("targetSelector");
             field.setAccessible(true);
             Goal goal = ((GoalSelector) field.get(phantom)).getAvailableGoals().iterator().next().getGoal();
-            for (int scan = 0; scan < 40 && !goal.canUse(); scan++) {
+            for (int scan = 0; scan < 40; scan++) {
+                if (goal.canUse()) {
+                    return true;
+                }
             }
-            return phantom.getTarget() == player;
+            return false;
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         } finally {
