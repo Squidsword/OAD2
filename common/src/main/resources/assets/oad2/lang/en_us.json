@@ -122,6 +122,7 @@
   "research.oad2.effect.excavation_efficiency": "Efficiency",
   "research.oad2.effect.excavation_reach": "Mining Reach",
   "research.oad2.effect.damage_reduction": "Damage Reduction per Piece",
+  "tooltip.oad2.effect.damage_reduction": "Damage Reduction",
   "research.oad2.effect.toughness": "Toughness per Piece",
   "research.oad2.effect.crop_growth": "Growth Speed",
   "research.oad2.effect.bonus_ore": "Extra Drop",
