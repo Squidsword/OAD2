@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.effects.ChangeItemDamage;
 import squidsword.oad2.research.Barbed;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -567,13 +568,25 @@ public final class ResearchGameTests {
         return ground / player.getDestroySpeed(Blocks.STONE.defaultBlockState());
     }
 
-    /** Thorns damage a pig takes from a player doubles when that player wears a researched Black Opal chestplate. */
+    /** Thorns from a researched Black Opal chestplate deals double damage and leaves the armor unworn. */
     public static void barbedSharpensThorns(GameTestHelper helper) {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.CHESTPLATE);
         helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, chestplate), 2.0F, "Thorns without research");
         float barbed = thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate);
         helper.assertTrue(Math.abs(barbed - 2.0F * Barbed.DAMAGE) < 1e-4, "Thorns with Barbed dealt " + barbed);
+        helper.assertValueEqual(thornsWear(helper, ResearchData.EMPTY, chestplate), 2, "Thorns wear without research");
+        helper.assertValueEqual(thornsWear(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate), 0, "Thorns wear with Barbed");
         helper.succeed();
+    }
+
+    private static int thornsWear(GameTestHelper helper, ResearchData research, Item chestplate) {
+        Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
+        ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
+        worn.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.THORNS), 3);
+        Pig attacker = helper.spawn(EntityTypes.PIG, BLOCK.above());
+        new ChangeItemDamage(LevelBasedValue.constant(2)).apply(helper.getLevel(), 3, new EnchantedItemInUse(worn, EquipmentSlot.CHEST, player), attacker, attacker.position());
+        attacker.discard();
+        return worn.getDamageValue();
     }
 
     private static float thornsDealt(GameTestHelper helper, ResearchData research, Item chestplate) {
