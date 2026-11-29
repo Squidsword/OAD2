@@ -1,5 +1,6 @@
 package squidsword.oad2.research;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.tooltip.AppliesToTooltip;
 
@@ -92,6 +94,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
     private static final int SINGULARITY_TEXT = 0xFFE8D7FF;
     private static final int CONSUME_BUTTON_SIZE = 22;
+    /** The "?" at the top right of the title row, which reopens the tutorial. */
+    private static final int HELP_SIZE = 11;
+    /** Singularity has no item, so it shows its sprite. */
+    private static final List<TutorialPage> TUTORIAL = List.of(
+            new TutorialPage("welcome", Oad2Items.RESEARCH_TABLE),
+            new TutorialPage("discovery", Items.DIAMOND_ORE),
+            new TutorialPage("upgrades", Items.DIAMOND),
+            new TutorialPage("signatures", Items.DIAMOND_CHESTPLATE),
+            new TutorialPage("mastery", Items.ENCHANTED_BOOK),
+            new TutorialPage("stats", Items.WRITABLE_BOOK),
+            new TutorialPage("singularity", null));
 
     /** -1 is the overview, 0 is Diamond, and 1 onward are tiers by ordinal + 1. */
     private int tab = -1;
@@ -104,12 +117,21 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** The stat line under the mouse this frame, shown as a tally tooltip. */
     private StatTally hoveredTally;
     private Identifier hoveredTallyStyle;
+    /** The tutorial page shown in place of the tabs' content, or -1. */
+    private int tutorialPage = -1;
 
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
     }
 
+    private record TutorialPage(String id, Item icon) {
+    }
+
     public ResearchTableScreen(ResearchTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3, VIEW_Y + VIEW_HEIGHT + 14);
+        if (!Services.PLATFORM.getResearch(minecraft.player).tutorialSeen()) {
+            tutorialPage = 0;
+            click(ResearchTableMenu.TUTORIAL_BUTTON);
+        }
     }
 
     @Override
@@ -123,6 +145,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         int viewLeft = leftPos + VIEW_X;
         int viewTop = topPos + VIEW_Y;
+        extractHelpButton(graphics, mouseX, mouseY);
+        if (tutorialPage >= 0) {
+            extractTutorial(graphics, viewLeft, viewTop, mouseX, mouseY);
+            return;
+        }
         graphics.enableScissor(viewLeft, viewTop, viewLeft + VIEW_WIDTH, viewTop + VIEW_HEIGHT);
         if (tab == -1) {
             extractOverview(graphics, viewLeft, viewTop, mouseX, mouseY);
@@ -240,6 +267,61 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private void openTab(int newTab) {
         tab = newTab;
         scroll = 0;
+        tutorialPage = -1;
+    }
+
+    // Tutorial
+
+    private void extractHelpButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x = helpX();
+        int y = topPos + 4;
+        boolean hovered = isInside(mouseX, mouseY, x, y, HELP_SIZE, HELP_SIZE);
+        extractButtonFrame(graphics, x, y, HELP_SIZE, HELP_SIZE, tutorialPage >= 0 ? DIAMOND : TEXT_DIM, true, hovered ? 2 : 3);
+        graphics.centeredText(font, Component.literal("?"), x + 6, y + 2, hovered ? 0xFFFFFFFF : TEXT);
+        if (hovered) {
+            graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.tutorial"), mouseX, mouseY);
+        }
+    }
+
+    private int helpX() {
+        return leftPos + VIEW_X + VIEW_WIDTH - HELP_SIZE;
+    }
+
+    /** An icon and title like a pane's header, the page's text, then Back, the page pips and Next along the bottom. */
+    private void extractTutorial(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+        TutorialPage page = TUTORIAL.get(tutorialPage);
+        if (page.icon() == null) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, left + 4, top + 4, 16, 16);
+        } else {
+            graphics.item(new ItemStack(page.icon()), left + 4, top + 4);
+        }
+        String key = "research.oad2.tutorial." + page.id();
+        graphics.text(font, Component.translatable(key), left + 26, top + 8, DIAMOND, false);
+        Component keyName = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
+        graphics.textWithWordWrap(font, Component.translatable(key + ".text", keyName), left + 4, top + HEADER_HEIGHT, VIEW_WIDTH - 8, TEXT, false);
+
+        int y = tutorialButtonY();
+        boolean last = tutorialPage == TUTORIAL.size() - 1;
+        extractTutorialButton(graphics, left + 4, y, tutorialPage == 0 ? "skip" : "back", TEXT_DIM, mouseX, mouseY);
+        extractTutorialButton(graphics, tutorialNextX(), y, last ? "done" : "next", last ? MASTERED : DIAMOND, mouseX, mouseY);
+        int pipX = left + (VIEW_WIDTH - TUTORIAL.size() * 7 + 2) / 2;
+        for (int i = 0; i < TUTORIAL.size(); i++) {
+            graphics.fill(pipX + i * 7, y + 9, pipX + i * 7 + 5, y + 14, i <= tutorialPage ? DIAMOND : LOCKED);
+        }
+    }
+
+    private void extractTutorialButton(GuiGraphicsExtractor graphics, int x, int y, String label, int color, int mouseX, int mouseY) {
+        boolean hovered = isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT);
+        extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
+        graphics.centeredText(font, Component.translatable("research.oad2.tutorial." + label), x + UPGRADE_BUTTON_WIDTH / 2, y + 7, 0xFFFFFFFF);
+    }
+
+    private int tutorialButtonY() {
+        return topPos + VIEW_Y + VIEW_HEIGHT - UPGRADE_BUTTON_HEIGHT - 4;
+    }
+
+    private int tutorialNextX() {
+        return leftPos + VIEW_X + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
     }
 
     // Overview: Diamond > tier > ... > Discover next
@@ -759,12 +841,27 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int mouseY = (int) event.y();
         draggingView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
 
+        if (isInside(mouseX, mouseY, helpX(), topPos + 4, HELP_SIZE, HELP_SIZE)) {
+            tutorialPage = 0;
+            return true;
+        }
         List<Integer> tabs = tabs();
         for (int i = 0; i < tabs.size(); i++) {
             if (tabs.get(i) != TEASER_TAB && isInside(mouseX, mouseY, tabX(i), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT)) {
                 openTab(tabs.get(i));
                 return true;
             }
+        }
+        if (tutorialPage >= 0) {
+            if (isInside(mouseX, mouseY, leftPos + VIEW_X + 4, tutorialButtonY(), UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
+                tutorialPage--;
+                return true;
+            }
+            if (isInside(mouseX, mouseY, tutorialNextX(), tutorialButtonY(), UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
+                tutorialPage = tutorialPage == TUTORIAL.size() - 1 ? -1 : tutorialPage + 1;
+                return true;
+            }
+            return super.mouseClicked(event, doubleClick);
         }
 
         if (tab == -1 && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
@@ -909,7 +1006,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(font, tabName(tab), titleLabelX, titleLabelY, TEXT, false);
+        graphics.text(font, tutorialPage >= 0 ? Component.translatable("research.oad2.tutorial") : tabName(tab), titleLabelX, titleLabelY, TEXT, false);
     }
 
     private void extractScrollbar(GuiGraphicsExtractor graphics, int x, int y, int length, int maxScroll, boolean horizontal) {
