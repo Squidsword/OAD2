@@ -102,22 +102,25 @@ class ResearchDataTest {
     void codecRoundTripsEveryField() {
         ResearchData research = ResearchData.EMPTY
                 .withTutorialSeen()
+                .withDiscoveryTutorialSeen()
                 .discover(Oad2Tier.PINK_SAPPHIRE)
                 .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
                 .mine(Oad2Tier.BLACK_OPAL)
                 .consume(Oad2Tier.ETERNIUM, 70_000)
                 .consume(null, 5);
         assertTrue(research.tutorialSeen());
+        assertTrue(research.discoveryTutorialSeen());
 
         var json = ResearchData.CODEC.encodeStart(JsonOps.INSTANCE, research).getOrThrow();
         assertEquals(research, ResearchData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
     }
 
     @Test
-    void oldSavesLoadWithTheTutorialUnseen() {
+    void oldSavesLoadWithTheTutorialsUnseen() {
         ResearchData research = ResearchData.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"discovered\": [\"pink_sapphire\"]}")).getOrThrow();
 
         assertTrue(research.isDiscovered(Oad2Tier.PINK_SAPPHIRE));
         assertFalse(research.tutorialSeen());
+        assertFalse(research.discoveryTutorialSeen());
     }
 }

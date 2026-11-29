@@ -171,8 +171,8 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void tutorialSeen(GameTestHelper helper) {
-        ResearchGameTests.tutorialButtonMarksTheTutorialSeen(helper);
+    public void tutorialsSeen(GameTestHelper helper) {
+        ResearchGameTests.tutorialButtonsMarkEachTutorialSeen(helper);
     }
 
     @GameTest

@@ -17,10 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchUpgrade, Integer>> levels, Map<Oad2Tier, Integer> mined, Map<Oad2Tier, Integer> consumed, int consumedDiamond, boolean tutorialSeen) {
+public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchUpgrade, Integer>> levels, Map<Oad2Tier, Integer> mined, Map<Oad2Tier, Integer> consumed, int consumedDiamond, boolean tutorialSeen, boolean discoveryTutorialSeen) {
 
     private static final double SINGULARITY_EXPONENT = 0.4;
-    public static final ResearchData EMPTY = new ResearchData(Set.of(), Map.of(), Map.of(), Map.of(), 0, false);
+    public static final ResearchData EMPTY = new ResearchData(Set.of(), Map.of(), Map.of(), Map.of(), 0, false, false);
     public static final MapCodec<ResearchData> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.STRING.listOf().<Set<Oad2Tier>>xmap(names -> Set.copyOf(lenientKeys(Oad2Tier.CODEC, names)),
                     tiers -> tiers.stream().map(Oad2Tier::getSerializedName).toList()).optionalFieldOf("discovered", Set.of()).forGetter(ResearchData::discovered),
@@ -28,7 +28,8 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
             lenientMap(Oad2Tier.CODEC, Codec.INT).optionalFieldOf("mined", Map.of()).forGetter(ResearchData::mined),
             lenientMap(Oad2Tier.CODEC, Codec.INT).optionalFieldOf("consumed", Map.of()).forGetter(ResearchData::consumed),
             Codec.INT.optionalFieldOf("consumed_diamond", 0).forGetter(ResearchData::consumedDiamond),
-            Codec.BOOL.optionalFieldOf("tutorial_seen", false).forGetter(ResearchData::tutorialSeen)
+            Codec.BOOL.optionalFieldOf("tutorial_seen", false).forGetter(ResearchData::tutorialSeen),
+            Codec.BOOL.optionalFieldOf("discovery_tutorial_seen", false).forGetter(ResearchData::discoveryTutorialSeen)
     ).apply(instance, ResearchData::new));
     public static final Codec<ResearchData> CODEC = MAP_CODEC.codec();
     public static final StreamCodec<RegistryFriendlyByteBuf, ResearchData> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
@@ -61,7 +62,7 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
     public ResearchData discover(Oad2Tier tier) {
         Set<Oad2Tier> updated = discovered.isEmpty() ? EnumSet.noneOf(Oad2Tier.class) : EnumSet.copyOf(discovered);
         updated.add(tier);
-        return new ResearchData(Set.copyOf(updated), levels, mined, consumed, consumedDiamond, tutorialSeen);
+        return new ResearchData(Set.copyOf(updated), levels, mined, consumed, consumedDiamond, tutorialSeen, discoveryTutorialSeen);
     }
 
     public ResearchData upgrade(Oad2Tier tier, ResearchUpgrade upgrade) {
@@ -71,7 +72,7 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         tierLevels.putAll(levels.getOrDefault(tier, Map.of()));
         tierLevels.put(upgrade, level(tier, upgrade) + 1);
         updated.put(tier, Map.copyOf(tierLevels));
-        return new ResearchData(discovered, Map.copyOf(updated), mined, consumed, consumedDiamond, tutorialSeen);
+        return new ResearchData(discovered, Map.copyOf(updated), mined, consumed, consumedDiamond, tutorialSeen, discoveryTutorialSeen);
     }
 
     /** Natural ores of the previous tier broken, which feeds this tier's Discovery. */
@@ -83,7 +84,7 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         Map<Oad2Tier, Integer> updated = new EnumMap<>(Oad2Tier.class);
         updated.putAll(mined);
         updated.put(tier, Math.min(ResearchDiscovery.MAX_MINED, mined(tier) + 1));
-        return new ResearchData(discovered, levels, Map.copyOf(updated), consumed, consumedDiamond, tutorialSeen);
+        return new ResearchData(discovered, levels, Map.copyOf(updated), consumed, consumedDiamond, tutorialSeen, discoveryTutorialSeen);
     }
 
     /** Levels of this upgrade completed across every tier. Each tier continues where the last left off. */
@@ -127,12 +128,12 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
 
     public ResearchData consume(Oad2Tier tier, int count) {
         if (tier == null) {
-            return new ResearchData(discovered, levels, mined, consumed, consumedDiamond + count, tutorialSeen);
+            return new ResearchData(discovered, levels, mined, consumed, consumedDiamond + count, tutorialSeen, discoveryTutorialSeen);
         }
         Map<Oad2Tier, Integer> updated = new EnumMap<>(Oad2Tier.class);
         updated.putAll(consumed);
         updated.merge(tier, count, Integer::sum);
-        return new ResearchData(discovered, levels, mined, Map.copyOf(updated), consumedDiamond, tutorialSeen);
+        return new ResearchData(discovered, levels, mined, Map.copyOf(updated), consumedDiamond, tutorialSeen, discoveryTutorialSeen);
     }
 
     /** Percent added to every research bonus, summed across Diamond and every tier. */
@@ -154,11 +155,15 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         Map<Oad2Tier, Integer> updated = new EnumMap<>(Oad2Tier.class);
         updated.putAll(mined);
         updated.put(tier, count);
-        return new ResearchData(discovered, levels, Map.copyOf(updated), consumed, consumedDiamond, tutorialSeen);
+        return new ResearchData(discovered, levels, Map.copyOf(updated), consumed, consumedDiamond, tutorialSeen, discoveryTutorialSeen);
     }
 
     public ResearchData withTutorialSeen() {
-        return new ResearchData(discovered, levels, mined, consumed, consumedDiamond, true);
+        return new ResearchData(discovered, levels, mined, consumed, consumedDiamond, true, discoveryTutorialSeen);
+    }
+
+    public ResearchData withDiscoveryTutorialSeen() {
+        return new ResearchData(discovered, levels, mined, consumed, consumedDiamond, tutorialSeen, true);
     }
 
     public ResearchData withMaxedUpgrades(Oad2Tier tier) {

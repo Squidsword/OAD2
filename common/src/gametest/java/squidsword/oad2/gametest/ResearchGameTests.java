@@ -799,13 +799,18 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    public static void tutorialButtonMarksTheTutorialSeen(GameTestHelper helper) {
+    public static void tutorialButtonsMarkEachTutorialSeen(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
         ResearchTableMenu menu = new ResearchTableMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
 
         helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.TUTORIAL_BUTTON), "Tutorial button");
         helper.assertTrue(Services.PLATFORM.getResearch(player).tutorialSeen(), "Tutorial seen");
+        helper.assertFalse(Services.PLATFORM.getResearch(player).discoveryTutorialSeen(), "Discovery tutorial not yet seen");
+
+        helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.DISCOVERY_TUTORIAL_BUTTON), "Discovery tutorial button");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).discoveryTutorialSeen(), "Discovery tutorial seen");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).tutorialSeen(), "Tutorial still seen");
         helper.assertTrue(Services.PLATFORM.getResearch(player).isDiscovered(Oad2Tier.PINK_SAPPHIRE), "Research kept");
         helper.succeed();
     }

@@ -36,6 +36,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
     /** Marks the tutorial seen, so it only opens by itself once. It comes after the discover, upgrade and consume buttons. */
     public static final int TUTORIAL_BUTTON = TIERS.length * (UPGRADES.length + 2) + 1;
+    /** Marks the spotlight on the first discovered tier's Discovery seen. */
+    public static final int DISCOVERY_TUTORIAL_BUTTON = TUTORIAL_BUTTON + 1;
 
     private final ContainerLevelAccess access;
     /** Opened with /research rather than from a table, so there's no block to stay near. */
@@ -204,6 +206,10 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         }
         if (id == TUTORIAL_BUTTON) {
             access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withTutorialSeen()));
+            return true;
+        }
+        if (id == DISCOVERY_TUTORIAL_BUTTON) {
+            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withDiscoveryTutorialSeen()));
             return true;
         }
         return false;

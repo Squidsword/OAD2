@@ -53,7 +53,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),
             Map.entry("upgrade_gem_cost", ResearchGameTests::upgradesCostTheTiersOwnGem),
-            Map.entry("tutorial_seen", ResearchGameTests::tutorialButtonMarksTheTutorialSeen),
+            Map.entry("tutorials_seen", ResearchGameTests::tutorialButtonsMarkEachTutorialSeen),
             Map.entry("maxed_sword", ResearchGameTests::maxedEterniumSwordHitsForTwentyThree),
             Map.entry("combat_tier_cap", ResearchGameTests::combatResearchStopsAtTheWeaponsTier),
             Map.entry("netherite_infusion", ResearchGameTests::netheriteInfusionBoostsWeaponsAndTools),

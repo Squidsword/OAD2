@@ -2,6 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -28,8 +29,11 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.Optional;
+import java.util.TreeSet;
+import java.util.function.Supplier;
 
 public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMenu> {
 
@@ -94,17 +98,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
     private static final int SINGULARITY_TEXT = 0xFFE8D7FF;
     private static final int CONSUME_BUTTON_SIZE = 22;
-    /** The "?" at the top right of the title row, which reopens the tutorial. */
-    private static final int HELP_SIZE = 11;
-    /** Singularity has no item, so it shows its sprite. */
-    private static final List<TutorialPage> TUTORIAL = List.of(
-            new TutorialPage("welcome", Oad2Items.RESEARCH_TABLE),
-            new TutorialPage("discovery", Items.DIAMOND_ORE),
-            new TutorialPage("upgrades", Items.DIAMOND),
-            new TutorialPage("signatures", Items.DIAMOND_CHESTPLATE),
-            new TutorialPage("mastery", Items.ENCHANTED_BOOK),
-            new TutorialPage("stats", Items.WRITABLE_BOOK),
-            new TutorialPage("singularity", null));
+    /** Dims everything around a tutorial step's spotlights. */
+    private static final int SPOTLIGHT_DIM = 0xB00B080E;
+    private static final int CALLOUT_GAP = 4;
 
     /** -1 is the overview, 0 is Diamond, and 1 onward are tiers by ordinal + 1. */
     private int tab = -1;
@@ -117,25 +113,32 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** The stat line under the mouse this frame, shown as a tally tooltip. */
     private StatTally hoveredTally;
     private Identifier hoveredTallyStyle;
-    /** The tutorial page shown in place of the tabs' content, or -1. */
-    private int tutorialPage = -1;
+    /** The tutorial being shown, and its current step. Done once the step runs past the end. */
+    private List<Step> steps = List.of();
+    private int step;
+    private boolean discoveryTutorialShown;
 
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
     }
 
-    private record TutorialPage(String id, Item icon) {
+    /** A tutorial step: the tab it shows, the spotlights cut out of the dim, and the callout's text. */
+    private record Step(int tab, Supplier<List<ScreenRectangle>> holes, Component text) {
     }
 
     public ResearchTableScreen(ResearchTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3, VIEW_Y + VIEW_HEIGHT + 14);
         if (!Services.PLATFORM.getResearch(minecraft.player).tutorialSeen()) {
-            tutorialPage = 0;
+            startTutorial(firstOpenTutorial());
             click(ResearchTableMenu.TUTORIAL_BUTTON);
         }
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        if (currentStep() != null) {
+            mouseX = -1;
+            mouseY = -1;
+        }
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         hoveredTally = null;
         extractTabs(graphics, mouseX, mouseY);
@@ -146,10 +149,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int viewLeft = leftPos + VIEW_X;
         int viewTop = topPos + VIEW_Y;
         extractHelpButton(graphics, mouseX, mouseY);
-        if (tutorialPage >= 0) {
-            extractTutorial(graphics, viewLeft, viewTop, mouseX, mouseY);
-            return;
-        }
         graphics.enableScissor(viewLeft, viewTop, viewLeft + VIEW_WIDTH, viewTop + VIEW_HEIGHT);
         if (tab == -1) {
             extractOverview(graphics, viewLeft, viewTop, mouseX, mouseY);
@@ -261,67 +260,161 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (tab == STATS_TAB) {
             return Component.translatable("research.oad2.stats");
         }
-        return tab == -1 ? title : name(tabIcon(tab));
+        return tab == -1 ? Component.translatable("research.oad2.overview") : name(tabIcon(tab));
     }
 
     private void openTab(int newTab) {
         tab = newTab;
         scroll = 0;
-        tutorialPage = -1;
     }
 
     // Tutorial
 
+    /** A plain "?" at the right of the title row, which replays the first-open tutorial. */
     private void extractHelpButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int x = helpX();
-        int y = topPos + 4;
-        boolean hovered = isInside(mouseX, mouseY, x, y, HELP_SIZE, HELP_SIZE);
-        extractButtonFrame(graphics, x, y, HELP_SIZE, HELP_SIZE, tutorialPage >= 0 ? DIAMOND : TEXT_DIM, true, hovered ? 2 : 3);
-        graphics.centeredText(font, Component.literal("?"), x + 6, y + 2, hovered ? 0xFFFFFFFF : TEXT);
+        ScreenRectangle help = helpArea();
+        boolean hovered = help.containsPoint(mouseX, mouseY);
+        graphics.text(font, "?", help.left() + 2, help.top() + 2, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
         if (hovered) {
             graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.tutorial"), mouseX, mouseY);
         }
     }
 
-    private int helpX() {
-        return leftPos + VIEW_X + VIEW_WIDTH - HELP_SIZE;
+    private ScreenRectangle helpArea() {
+        int size = font.width("?") + 4;
+        return new ScreenRectangle(leftPos + VIEW_X + VIEW_WIDTH - size + 2, topPos + titleLabelY - 2, size, font.lineHeight + 3);
     }
 
-    /** An icon and title like a pane's header, the page's text, then Back, the page pips and Next along the bottom. */
-    private void extractTutorial(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
-        TutorialPage page = TUTORIAL.get(tutorialPage);
-        if (page.icon() == null) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, left + 4, top + 4, 16, 16);
-        } else {
-            graphics.item(new ItemStack(page.icon()), left + 4, top + 4);
+    private List<Step> firstOpenTutorial() {
+        Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
+        return List.of(
+                new Step(-1, () -> List.of(spotlight(leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)),
+                        Component.translatable("research.oad2.tutorial.welcome")),
+                new Step(-1, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover")),
+                new Step(-1, List::of, Component.translatable("research.oad2.tutorial.hotkey", key)));
+    }
+
+    /** The overview's tab and, while there's an ore left, its Discover button with the cost under it. */
+    private List<ScreenRectangle> discoverSpotlights() {
+        List<ScreenRectangle> holes = new ArrayList<>(List.of(spotlight(tabX(0), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT)));
+        Element last = overview().getLast();
+        if (last.discoverButton()) {
+            holes.add(spotlight(leftPos + VIEW_X + last.x() - scroll, topPos + VIEW_Y + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2,
+                    BUTTON_WIDTH, BUTTON_HEIGHT + (menu.isUnlockable(last.tier()) ? 20 : 0)));
         }
-        String key = "research.oad2.tutorial." + page.id();
-        graphics.text(font, Component.translatable(key), left + 26, top + 8, DIAMOND, false);
-        Component keyName = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
-        graphics.textWithWordWrap(font, Component.translatable(key + ".text", keyName), left + 4, top + HEADER_HEIGHT, VIEW_WIDTH - 8, TEXT, false);
+        return holes;
+    }
 
-        int y = tutorialButtonY();
-        boolean last = tutorialPage == TUTORIAL.size() - 1;
-        extractTutorialButton(graphics, left + 4, y, tutorialPage == 0 ? "skip" : "back", TEXT_DIM, mouseX, mouseY);
-        extractTutorialButton(graphics, tutorialNextX(), y, last ? "done" : "next", last ? MASTERED : DIAMOND, mouseX, mouseY);
-        int pipX = left + (VIEW_WIDTH - TUTORIAL.size() * 7 + 2) / 2;
-        for (int i = 0; i < TUTORIAL.size(); i++) {
-            graphics.fill(pipX + i * 7, y + 9, pipX + i * 7 + 5, y + 14, i <= tutorialPage ? DIAMOND : LOCKED);
+    private List<Step> discoveryTutorial(Oad2Tier tier) {
+        Component text = Component.translatable("research.oad2.tutorial.discovered",
+                name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor())),
+                plural(Oad2Items.previousMaterial(tier)), plural(previousOre(tier)));
+        return List.of(new Step(tier.ordinal() + 1, this::discoverySpotlights, text));
+    }
+
+    /** The Spawn Chance and Vein Size cards on the open tier's pane. */
+    private List<ScreenRectangle> discoverySpotlights() {
+        List<PaneEntry> cards = paneLayout().stream().filter(entry -> entry.kind() == Kind.DISCOVERY).toList();
+        int top = topPos + VIEW_Y - scroll + cards.getFirst().y();
+        int bottom = topPos + VIEW_Y - scroll + cards.getLast().y() + cards.getLast().height();
+        return List.of(spotlight(leftPos + VIEW_X, top, VIEW_WIDTH, bottom - top));
+    }
+
+    private static ScreenRectangle spotlight(int x, int y, int width, int height) {
+        return new ScreenRectangle(x - 2, y - 2, width + 4, height + 4);
+    }
+
+    private Step currentStep() {
+        return step < steps.size() ? steps.get(step) : null;
+    }
+
+    private void startTutorial(List<Step> tutorial) {
+        steps = tutorial;
+        step = 0;
+        showStep();
+    }
+
+    private void nextStep() {
+        step++;
+        if (currentStep() != null) {
+            showStep();
         }
     }
 
-    private void extractTutorialButton(GuiGraphicsExtractor graphics, int x, int y, String label, int color, int mouseX, int mouseY) {
-        boolean hovered = isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT);
-        extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
-        graphics.centeredText(font, Component.translatable("research.oad2.tutorial." + label), x + UPGRADE_BUTTON_WIDTH / 2, y + 7, 0xFFFFFFFF);
+    /** The overview scrolls to its end, where the Discover button is. */
+    private void showStep() {
+        tab = currentStep().tab();
+        scroll = tab == -1 ? maxScroll() : 0;
     }
 
-    private int tutorialButtonY() {
-        return topPos + VIEW_Y + VIEW_HEIGHT - UPGRADE_BUTTON_HEIGHT - 4;
+    /** Dims the whole screen around the step's spotlights, outlines them, then draws the callout beside them. */
+    private void extractTutorial(GuiGraphicsExtractor graphics, Step current, int mouseX, int mouseY) {
+        List<ScreenRectangle> holes = current.holes().get();
+        fillAround(graphics, new ScreenRectangle(0, 0, width, height), holes, SPOTLIGHT_DIM);
+        for (ScreenRectangle hole : holes) {
+            graphics.outline(hole.left(), hole.top(), hole.width(), hole.height(), DIAMOND);
+        }
+
+        Component next = Component.translatable(step == steps.size() - 1 ? "research.oad2.tutorial.done" : "research.oad2.tutorial.next");
+        int textWidth = VIEW_WIDTH - 12;
+        List<FormattedCharSequence> lines = font.split(current.text(), textWidth);
+        int rows = lines.size() + (font.width(lines.getLast()) + 8 + font.width(next) <= textWidth ? 0 : 1);
+        ScreenRectangle box = callout(holes, rows * font.lineHeight + 10);
+        graphics.fill(box.left(), box.top(), box.right(), box.bottom(), PANEL_BORDER);
+        graphics.fill(box.left() + 1, box.top() + 1, box.right() - 1, box.bottom() - 1, PANEL);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.text(font, lines.get(i), box.left() + 6, box.top() + 6 + i * font.lineHeight, TEXT, false);
+        }
+        int nextX = box.right() - 6 - font.width(next);
+        int nextY = box.top() + 6 + (rows - 1) * font.lineHeight;
+        boolean hovered = isInside(mouseX, mouseY, nextX - 2, nextY - 2, font.width(next) + 4, font.lineHeight + 2);
+        graphics.text(font, next, nextX, nextY, hovered ? 0xFFFFFFFF : DIAMOND, false);
     }
 
-    private int tutorialNextX() {
-        return leftPos + VIEW_X + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
+    /** As wide as the view, just below or above a spotlight, inside the window if it fits there and the screen if not. Centered when there's no spotlight. */
+    private ScreenRectangle callout(List<ScreenRectangle> holes, int calloutHeight) {
+        for (ScreenRectangle bounds : List.of(new ScreenRectangle(leftPos + 4, topPos + 4, imageWidth - 8, imageHeight - 8), new ScreenRectangle(4, 4, width - 8, height - 8))) {
+            for (ScreenRectangle hole : holes) {
+                int x = Mth.clamp(hole.left() + (hole.width() - VIEW_WIDTH) / 2, bounds.left(), bounds.right() - VIEW_WIDTH);
+                for (int y : new int[] {hole.bottom() + CALLOUT_GAP, hole.top() - CALLOUT_GAP - calloutHeight}) {
+                    ScreenRectangle callout = new ScreenRectangle(x, y, VIEW_WIDTH, calloutHeight);
+                    if (bounds.encompasses(callout) && holes.stream().noneMatch(callout::intersects)) {
+                        return callout;
+                    }
+                }
+            }
+        }
+        return new ScreenRectangle(leftPos + (imageWidth - VIEW_WIDTH) / 2, topPos + (imageHeight - calloutHeight) / 2, VIEW_WIDTH, calloutHeight);
+    }
+
+    /** Fills the area band by band, skipping the holes that span each band. */
+    private static void fillAround(GuiGraphicsExtractor graphics, ScreenRectangle area, List<ScreenRectangle> holes, int color) {
+        List<ScreenRectangle> sorted = holes.stream().sorted(Comparator.comparingInt(ScreenRectangle::left)).toList();
+        TreeSet<Integer> edges = new TreeSet<>(List.of(area.bottom()));
+        for (ScreenRectangle hole : holes) {
+            edges.add(hole.top());
+            edges.add(hole.bottom());
+        }
+        int top = area.top();
+        for (int bottom : edges.subSet(area.top(), false, area.bottom(), true)) {
+            int x = area.left();
+            for (ScreenRectangle hole : sorted) {
+                if (hole.top() <= top && hole.bottom() >= bottom) {
+                    if (hole.left() > x) {
+                        graphics.fill(x, top, hole.left(), bottom, color);
+                    }
+                    x = Math.max(x, hole.right());
+                }
+            }
+            if (x < area.right()) {
+                graphics.fill(x, top, area.right(), bottom, color);
+            }
+            top = bottom;
+        }
+    }
+
+    private static Component plural(Item item) {
+        return Component.literal(name(item).getString().toLowerCase(Locale.ROOT) + "s");
     }
 
     // Overview: Diamond > tier > ... > Discover next
@@ -837,12 +930,16 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (currentStep() != null) {
+            nextStep();
+            return true;
+        }
         int mouseX = (int) event.x();
         int mouseY = (int) event.y();
         draggingView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
 
-        if (isInside(mouseX, mouseY, helpX(), topPos + 4, HELP_SIZE, HELP_SIZE)) {
-            tutorialPage = 0;
+        if (helpArea().containsPoint(mouseX, mouseY)) {
+            startTutorial(firstOpenTutorial());
             return true;
         }
         List<Integer> tabs = tabs();
@@ -851,17 +948,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 openTab(tabs.get(i));
                 return true;
             }
-        }
-        if (tutorialPage >= 0) {
-            if (isInside(mouseX, mouseY, leftPos + VIEW_X + 4, tutorialButtonY(), UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
-                tutorialPage--;
-                return true;
-            }
-            if (isInside(mouseX, mouseY, tutorialNextX(), tutorialButtonY(), UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
-                tutorialPage = tutorialPage == TUTORIAL.size() - 1 ? -1 : tutorialPage + 1;
-                return true;
-            }
-            return super.mouseClicked(event, doubleClick);
         }
 
         if (tab == -1 && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
@@ -926,6 +1012,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (currentStep() != null) {
+            return true;
+        }
         double amount = tab == -1 && horizontal != 0 ? horizontal : vertical;
         scrollBy((int) (-amount * 24));
         return true;
@@ -947,10 +1036,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return super.mouseReleased(event);
     }
 
-    /** Jumps to the lore the moment the last upgrade is bought. */
+    /** Jumps to the lore the moment the last upgrade is bought, and spotlights the first discovered tier's Discovery once. */
     @Override
     protected void containerTick() {
         super.containerTick();
+        Oad2Tier first = Oad2Tier.values()[0];
+        if (currentStep() == null && !discoveryTutorialShown && menu.isDiscovered(first) && !menu.isMaxed(first)
+                && !Services.PLATFORM.getResearch(minecraft.player).discoveryTutorialSeen()) {
+            discoveryTutorialShown = true;
+            startTutorial(discoveryTutorial(first));
+            click(ResearchTableMenu.DISCOVERY_TUTORIAL_BUTTON);
+        }
         boolean maxed = isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]);
         if (maxed && !wasMaxed && !REVIEWING.contains(Oad2Tier.values()[tab - 1])) {
             scroll = 0;
@@ -1004,9 +1100,22 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     // Drawing helpers
 
+    /** While a tutorial step shows, nothing under it reacts to the mouse, and the spotlight draws above everything. */
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        Step current = currentStep();
+        if (current == null) {
+            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
+        super.extractRenderState(graphics, -1, -1, partialTick);
+        graphics.nextStratum();
+        extractTutorial(graphics, current, mouseX, mouseY);
+    }
+
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(font, tutorialPage >= 0 ? Component.translatable("research.oad2.tutorial") : tabName(tab), titleLabelX, titleLabelY, TEXT, false);
+        graphics.text(font, tabName(tab), titleLabelX, titleLabelY, TEXT, false);
     }
 
     private void extractScrollbar(GuiGraphicsExtractor graphics, int x, int y, int length, int maxScroll, boolean horizontal) {
