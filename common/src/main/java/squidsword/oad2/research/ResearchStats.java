@@ -165,7 +165,7 @@ final class ResearchStats {
         for (Oad2Tier step : Oad2Tier.values()) {
             int level = menu.level(step, upgrade);
             if (level > 0) {
-                double amount = stat.step() * level * multiplier;
+                double amount = stat.step() * level * (upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : multiplier);
                 boolean active = upTo != null && step.ordinal() <= upTo.ordinal();
                 rows.add(new StatTally.Row(icon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
                         Component.literal(format(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));

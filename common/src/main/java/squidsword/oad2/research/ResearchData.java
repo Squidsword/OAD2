@@ -96,7 +96,7 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
 
     /** The current value of one of an upgrade's effects, in its own units (damage, percent, and so on), boosted by the Singularity. */
     public double value(ResearchUpgrade upgrade, int effect) {
-        return upgrade.effects().get(effect).step() * completed(upgrade) * (1 + singularityBonus() / 100);
+        return upgrade.effects().get(effect).step() * completed(upgrade) * singularityMultiplier(upgrade);
     }
 
     /** Like {@link #value}, but only counting research up to an item's own tier. Research from higher tiers doesn't reach lower gear. */
@@ -107,7 +107,12 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
                 levels += level(tier, upgrade);
             }
         }
-        return upgrade.effects().get(effect).step() * levels * (1 + singularityBonus() / 100);
+        return upgrade.effects().get(effect).step() * levels * singularityMultiplier(upgrade);
+    }
+
+    /** Final Damage Reduction takes the Singularity through effective health instead, so it never reaches 100%. */
+    public double singularityMultiplier(ResearchUpgrade upgrade) {
+        return upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : 1 + singularityBonus() / 100;
     }
 
     public boolean has(ResearchUpgrade unique, Oad2Tier tier) {
