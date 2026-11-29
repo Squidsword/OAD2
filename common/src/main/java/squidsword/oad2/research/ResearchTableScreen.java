@@ -218,7 +218,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private Component tabName(int tab) {
         if (tab == TEASER_TAB) {
-            return Component.translatable("research.oad2.master_first", name(Oad2Items.previousMaterial(teaserTier())));
+            Oad2Tier teaser = teaserTier();
+            return menu.isUnlockable(teaser)
+                    ? Component.translatable("research.oad2.unlock_ore")
+                    : Component.translatable("research.oad2.master_first", name(Oad2Items.previousMaterial(teaser)));
         }
         if (tab == SINGULARITY_TAB) {
             return Component.translatable("research.oad2.singularity");
@@ -556,10 +559,25 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         y += SINGULARITY_INTRO_HEIGHT - 14;
         graphics.text(font, Component.translatable("research.oad2.singularity.global", PERCENT_FORMAT.format(menu.singularityBonus())), left + 4, y, MASTERED, false);
         y += 14;
-        for (int i = 0; i <= Oad2Tier.values().length; i++) {
-            extractSingularityRow(graphics, ResearchTableMenu.material(i), left, y, mouseX, mouseY);
+        for (Oad2Tier tier : singularityRows()) {
+            extractSingularityRow(graphics, tier, left, y, mouseX, mouseY);
             y += SINGULARITY_ROW_HEIGHT;
         }
+    }
+
+    /** Diamond (null), the discovered tiers, then one mystery row for the next tier, so the ore count stays hidden. */
+    private List<Oad2Tier> singularityRows() {
+        List<Oad2Tier> rows = new ArrayList<>();
+        rows.add(null);
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            if (menu.isDiscovered(tier)) {
+                rows.add(tier);
+            }
+        }
+        if (teaserTier() != null) {
+            rows.add(teaserTier());
+        }
+        return rows;
     }
 
     /** Diamond is null. Rows stay hidden as ??? until the tier that unveils them is mastered. */
@@ -573,8 +591,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.text(font, Component.literal("???"), left + 24, y + (height - 7) / 2, TEXT_DIM, false);
             extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, PANEL_BORDER, false, 6);
             if (inView && isInside(mouseX, mouseY, left, y, VIEW_WIDTH, height)) {
-                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first",
-                        name(Oad2Items.MATERIALS.get(ResearchTableMenu.unveiledBy(tier)))), mouseX, mouseY);
+                Oad2Tier unveiledBy = ResearchTableMenu.unveiledBy(tier);
+                Component label = menu.isDiscovered(unveiledBy) ? name(Oad2Items.MATERIALS.get(unveiledBy)) : Component.literal("???");
+                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", label), mouseX, mouseY);
             }
             return;
         }
@@ -680,7 +699,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private int paneHeight() {
         if (tab == SINGULARITY_TAB) {
-            return HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT + (Oad2Tier.values().length + 1) * SINGULARITY_ROW_HEIGHT;
+            return HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT + singularityRows().size() * SINGULARITY_ROW_HEIGHT;
         }
         if (tab == STATS_TAB) {
             return statsHeight();
@@ -732,8 +751,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (tab == SINGULARITY_TAB && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
             int y = topPos + VIEW_Y - scroll + HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT;
             int buttonX = leftPos + VIEW_X + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
-            for (int i = 0; i <= Oad2Tier.values().length; i++) {
-                int button = ResearchTableMenu.consumeButton(ResearchTableMenu.material(i));
+            for (Oad2Tier tier : singularityRows()) {
+                int button = ResearchTableMenu.consumeButton(tier);
                 int buttonY = y + (SINGULARITY_ROW_HEIGHT - 2 - CONSUME_BUTTON_SIZE) / 2;
                 if (isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE) && click(button)) {
                     consuming = button;
