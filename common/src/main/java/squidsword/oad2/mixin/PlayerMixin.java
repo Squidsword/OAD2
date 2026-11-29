@@ -3,6 +3,9 @@ package squidsword.oad2.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import squidsword.oad2.bonus.Oad2Bonuses;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squidsword.oad2.research.Afterglow;
@@ -38,5 +41,14 @@ public abstract class PlayerMixin {
     @ModifyReturnValue(method = "getBaseExperienceReward", at = @At("RETURN"))
     private int oad2$afterglow(int reward) {
         return Afterglow.reward((Player) (Object) this, reward);
+    }
+
+    /** Reach research follows the inventory, so it's rechecked every second. */
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void oad2$refreshReach(CallbackInfo ci) {
+        Player player = (Player) (Object) this;
+        if (!player.level().isClientSide() && player.tickCount % 20 == 0) {
+            Oad2Bonuses.refreshReach(player);
+        }
     }
 }

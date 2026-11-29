@@ -30,8 +30,8 @@ import java.util.Set;
 public final class Oad2Bonuses {
 
     private static final List<Holder<Attribute>> ATTRIBUTES = List.of(
-            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY,
-            Attributes.ENTITY_INTERACTION_RANGE, Attributes.BLOCK_INTERACTION_RANGE);
+            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY);
+    private static final Identifier REACH_ID = Constants.id("research/reach");
 
     /** Research upgrades that grant an attribute, shown inside the item's vanilla attribute lines. */
     public static final Set<ResearchUpgrade> ATTRIBUTE_RESEARCH = Set.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.TOUGHNESS);
@@ -47,6 +47,40 @@ public final class Oad2Bonuses {
     public static void refresh(Player player) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             onEquipmentChange(player, slot, player.getItemBySlot(slot));
+        }
+        refreshReach(player);
+    }
+
+    /** Reach research comes from the best sword, or digging tool, carried anywhere in the inventory. */
+    public static void refreshReach(Player player) {
+        ResearchData research = Services.PLATFORM.getResearch(player);
+        Oad2Tier sword = null;
+        Oad2Tier digger = null;
+        for (ItemStack stack : player.getInventory()) {
+            Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
+            if (tier == null) {
+                continue;
+            }
+            if (stack.is(ItemTags.SWORDS) && (sword == null || tier.ordinal() > sword.ordinal())) {
+                sword = tier;
+            }
+            if ((stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.AXES)) && (digger == null || tier.ordinal() > digger.ordinal())) {
+                digger = tier;
+            }
+        }
+        setReach(player, Attributes.ENTITY_INTERACTION_RANGE, sword == null ? 0 : research.value(ResearchUpgrade.COMBAT, 1, sword));
+        setReach(player, Attributes.BLOCK_INTERACTION_RANGE, digger == null ? 0 : research.value(ResearchUpgrade.EXCAVATION, 1, digger));
+    }
+
+    private static void setReach(Player player, Holder<Attribute> attribute, double amount) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        AttributeModifier current = instance.getModifier(REACH_ID);
+        if (current == null ? amount == 0 : current.amount() == amount) {
+            return;
+        }
+        instance.removeModifier(REACH_ID);
+        if (amount > 0) {
+            instance.addTransientModifier(new AttributeModifier(REACH_ID, amount, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
@@ -74,11 +108,9 @@ public final class Oad2Bonuses {
         if (slot == EquipmentSlot.MAINHAND) {
             if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) {
                 bonuses.put(Attributes.ATTACK_DAMAGE, research.value(ResearchUpgrade.COMBAT, 0, tier));
-                bonuses.put(Attributes.ENTITY_INTERACTION_RANGE, research.value(ResearchUpgrade.COMBAT, 1, tier));
             }
             if (stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS)) {
                 bonuses.put(Attributes.MINING_EFFICIENCY, research.value(ResearchUpgrade.EXCAVATION, 0, tier));
-                bonuses.put(Attributes.BLOCK_INTERACTION_RANGE, research.value(ResearchUpgrade.EXCAVATION, 1, tier));
             }
         } else if (isArmorIn(stack, slot)) {
             bonuses.put(Attributes.ARMOR_TOUGHNESS, research.value(ResearchUpgrade.TOUGHNESS, 0, tier));
