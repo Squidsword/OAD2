@@ -166,6 +166,86 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void maxedSword(GameTestHelper helper) {
+        ResearchGameTests.maxedEterniumSwordHitsForTwentyThree(helper);
+    }
+
+    @GameTest
+    public void combatTierCap(GameTestHelper helper) {
+        ResearchGameTests.combatResearchStopsAtTheWeaponsTier(helper);
+    }
+
+    @GameTest
+    public void netheriteInfusion(GameTestHelper helper) {
+        ResearchGameTests.netheriteInfusionBoostsWeaponsAndTools(helper);
+    }
+
+    @GameTest
+    public void armorCap(GameTestHelper helper) {
+        ResearchGameTests.armorCapRisesToTwentyThree(helper);
+    }
+
+    @GameTest
+    public void toughness(GameTestHelper helper) {
+        ResearchGameTests.toughnessResearchHardensArmor(helper);
+    }
+
+    @GameTest
+    public void finalDamageReduction(GameTestHelper helper) {
+        ResearchGameTests.finalDamageReductionAddsUpAndSkipsTheSingularity(helper);
+    }
+
+    @GameTest
+    public void carriedReach(GameTestHelper helper) {
+        ResearchGameTests.reachFollowsTheBestCarriedGear(helper);
+    }
+
+    @GameTest
+    public void unshakenMomentum(GameTestHelper helper) {
+        ResearchGameTests.unshakenKeepsMomentumThroughFire(helper);
+    }
+
+    @GameTest
+    public void bonusOre(GameTestHelper helper) {
+        ResearchGameTests.bonusOreSometimesDropsAnother(helper);
+    }
+
+    @GameTest
+    public void harvest(GameTestHelper helper) {
+        ResearchGameTests.harvestResearchSpeedsGrowth(helper);
+    }
+
+    @GameTest
+    public void kinship(GameTestHelper helper) {
+        ResearchGameTests.kinshipDoublesTamingOdds(helper);
+    }
+
+    @GameTest
+    public void marksman(GameTestHelper helper) {
+        ResearchGameTests.marksmanDrawsFaster(helper);
+    }
+
+    @GameTest
+    public void moltenStride(GameTestHelper helper) {
+        ResearchGameTests.moltenStrideSwimsLava(helper);
+    }
+
+    @GameTest
+    public void kindred(GameTestHelper helper) {
+        ResearchGameTests.kindredHalvesBreedingCooldown(helper);
+    }
+
+    @GameTest
+    public void prismaticMending(GameTestHelper helper) {
+        ResearchGameTests.prismaticMendingDoublesRepair(helper);
+    }
+
+    @GameTest
+    public void siphonFalloff(GameTestHelper helper) {
+        ResearchGameTests.siphonPullFadesOverSixteenBlocks(helper);
+    }
+
+    @GameTest
     public void veinSizes(GameTestHelper helper) {
         OreVeinGameTests.veinSizesSpreadUpToTheResearchedMax(helper);
     }

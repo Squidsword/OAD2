@@ -34,6 +34,20 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.AttackRange;
 import squidsword.oad2.bonus.Oad2Bonuses;
+import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.block.Block;
+import squidsword.oad2.bonus.NetheriteInfusion;
+import squidsword.oad2.research.ResearchMining;
+import squidsword.oad2.research.Siphon;
 import java.util.List;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.block.EnchantingTableBlock;
@@ -84,6 +98,9 @@ public final class ResearchGameTests {
     private static final BlockPos BLOCK = BlockPos.ZERO;
     private static final int UNDYING_TRIALS = 2000;
     private static final int BOUNTIFUL_TRIALS = 2000;
+    private static final int BONUS_ORE_TRIALS = 2000;
+    private static final int HARVEST_TRIALS = 2000;
+    private static final int KINSHIP_TRIALS = 1000;
 
     private ResearchGameTests() {
     }
@@ -788,6 +805,471 @@ public final class ResearchGameTests {
         helper.assertTrue(Services.PLATFORM.getResearch(player).tutorialSeen(), "Tutorial seen");
         helper.assertTrue(Services.PLATFORM.getResearch(player).isDiscovered(Oad2Tier.PINK_SAPPHIRE), "Research kept");
         helper.succeed();
+    }
+
+    /** A Netherite-infused Eternium sword with Sharpness V and every tier's Combat research hits for 23: 1 base, 12 from the sword, 6 from research, 1 from the infusion and 3 from Sharpness. */
+    public static void maxedEterniumSwordHitsForTwentyThree(GameTestHelper helper) {
+        assertNear(helper, hit(helper, maxed(), maxedSword(helper), toughPig(helper)), 23, "Maxed Eternium sword damage");
+        helper.succeed();
+    }
+
+    /** Combat research counts only up to the weapon's tier: three tiers of it, 3 damage, for a Mythril sword, even with all six researched. */
+    public static void combatResearchStopsAtTheWeaponsTier(GameTestHelper helper) {
+        ItemStack mythril = new ItemStack(tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD));
+        float base = hit(helper, ResearchData.EMPTY, mythril, toughPig(helper));
+        float researched = hit(helper, maxed(), mythril.copy(), toughPig(helper));
+        assertNear(helper, researched - base, 3, "Combat damage on a Mythril sword");
+        helper.succeed();
+    }
+
+    /** Netherite infusion adds 1 attack damage to swords and spears, and 1 mining efficiency to tools but not to them. */
+    public static void netheriteInfusionBoostsWeaponsAndTools(GameTestHelper helper) {
+        for (Oad2ToolType type : List.of(Oad2ToolType.SWORD, Oad2ToolType.SPEAR, Oad2ToolType.PICKAXE)) {
+            Player plain = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, type));
+            Player infused = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, Items.AIR);
+            infused.setItemSlot(EquipmentSlot.MAINHAND, NetheriteInfusion.infuse(new ItemStack(tool(Oad2Tier.MYTHRIL, type)), helper.getLevel().registryAccess()));
+            equip(plain);
+            equip(infused);
+            double efficiency = infused.getAttributeValue(Attributes.MINING_EFFICIENCY) - plain.getAttributeValue(Attributes.MINING_EFFICIENCY);
+            helper.assertValueEqual(efficiency, type == Oad2ToolType.PICKAXE ? 1.0 : 0.0, "Infused " + type.id() + " mining efficiency");
+            if (type != Oad2ToolType.PICKAXE) {
+                helper.assertValueEqual(infused.getAttributeValue(Attributes.ATTACK_DAMAGE) - plain.getAttributeValue(Attributes.ATTACK_DAMAGE), 1.0,
+                        "Infused " + type.id() + " attack damage");
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Full Eternium is 23 armor and 20 toughness. Against 10 damage that's 23 - 10 / 7 effective armor, past vanilla's cap of 20, so 1.37
+     * gets through instead of 2.
+     */
+    public static void armorCapRisesToTwentyThree(GameTestHelper helper) {
+        float effectiveArmor = 23 - 10 / (2 + 20 / 4F);
+        assertNear(helper, armoredDamage(helper, armored(helper, ResearchData.EMPTY, Oad2Tier.ETERNIUM)), 10 * (1 - effectiveArmor / 25), "Damage through full Eternium");
+        helper.succeed();
+    }
+
+    /** Pink Sapphire Toughness research adds 1 to every Pink Sapphire piece, turning the set's 12 toughness into 16. */
+    public static void toughnessResearchHardensArmor(GameTestHelper helper) {
+        float effectiveArmor = 20 - 10 / (2 + 16 / 4F);
+        assertNear(helper, armoredDamage(helper, armored(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.TOUGHNESS), Oad2Tier.PINK_SAPPHIRE)),
+                10 * (1 - effectiveArmor / 25), "Damage through tough Pink Sapphire");
+        helper.succeed();
+    }
+
+    /**
+     * Toughness research at every tier should turn full Eternium's 20 toughness into 44.
+     * TODO: not registered. Vanilla clamps the armor_toughness attribute at 20, which full Eternium (and Empyrium) reach without research,
+     * so Toughness research and Netherite infusion's toughness do nothing there. Register on both loaders once the cap is raised.
+     */
+    public static void toughnessResearchCountsOnFullEternium(GameTestHelper helper) {
+        ResearchData research = ResearchData.EMPTY;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            research = research.upgrade(tier, ResearchUpgrade.TOUGHNESS);
+        }
+        float effectiveArmor = 23 - 10 / (2 + 44 / 4F);
+        assertNear(helper, armoredDamage(helper, armored(helper, research, Oad2Tier.ETERNIUM)), 10 * (1 - effectiveArmor / 25), "Damage through tough Eternium");
+        helper.succeed();
+    }
+
+    /** Cactus damage goes through armor, unlike generic damage, and isn't scaled by difficulty. */
+    private static float armoredDamage(GameTestHelper helper, Player player) {
+        float before = player.getHealth();
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().cactus(), 10);
+        return before - player.getHealth();
+    }
+
+    /**
+     * Final Damage Reduction adds up across pieces, each counting research up to its own tier: 12% from an Eternium chestplate and 2% from
+     * Pink Sapphire boots make 14%. A 50% Singularity doesn't stretch it, though it would stretch any other research.
+     */
+    public static void finalDamageReductionAddsUpAndSkipsTheSingularity(GameTestHelper helper) {
+        ResearchData singularity = ResearchData.EMPTY.consume(Oad2Tier.ETERNIUM, 12_500);
+        ResearchData reduction = singularity;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            reduction = reduction.upgrade(tier, ResearchUpgrade.DAMAGE_REDUCTION).upgrade(tier, ResearchUpgrade.DAMAGE_REDUCTION);
+        }
+        assertNear(helper, (float) singularity.singularityBonus(), 50, "Singularity bonus");
+        float base = damageTaken(helper, chestAndBoots(helper, singularity));
+        float reduced = damageTaken(helper, chestAndBoots(helper, reduction));
+        assertNear(helper, reduced, base * 0.86F, "Damage with 14% Final Damage Reduction");
+        helper.succeed();
+    }
+
+    private static Player chestAndBoots(GameTestHelper helper, ResearchData research) {
+        Player player = player(helper, research, EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.CHESTPLATE));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS)));
+        equip(player);
+        return player;
+    }
+
+    /**
+     * The maxed sword's 23 damage against a maxed, infused Eternium set with Protection IV: 48 toughness leaves 23 - 23 / 14 armor, Protection
+     * takes 64% of the rest, and Final Damage Reduction, 12% a piece, takes 48% of what's left.
+     * TODO: not registered. The toughness clamp at 20 (see {@link #toughnessResearchCountsOnFullEternium}) lets 0.91 through instead of 0.63.
+     */
+    public static void maxedSwordAgainstMaxedArmor(GameTestHelper helper) {
+        Player defender = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(defender, maxed());
+        for (Item piece : Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).values()) {
+            ItemStack stack = NetheriteInfusion.infuse(new ItemStack(piece), helper.getLevel().registryAccess());
+            stack.enchant(enchantment(helper, Enchantments.PROTECTION), 4);
+            defender.setItemSlot(NetheriteInfusion.slotFor(stack), stack);
+        }
+        equip(defender);
+
+        float effectiveArmor = 23 - 23 / (2 + 48 / 4F);
+        float expected = 23 * (1 - effectiveArmor / 25) * (1 - 16 / 25F) * (1 - 0.48F);
+        assertNear(helper, hit(helper, maxed(), maxedSword(helper), defender), expected, "Maxed sword against maxed armor");
+        helper.succeed();
+    }
+
+    /**
+     * Reach comes from the best weapon and digging tool carried, held or not, each counting research up to its own tier. A held Pink
+     * Sapphire spear takes the Mythril sword's reach, 0.2 a level over six levels, and an Aetherite pickaxe gives eight levels of block reach.
+     */
+    public static void reachFollowsTheBestCarriedGear(GameTestHelper helper) {
+        Player base = carrying(helper, ResearchData.EMPTY);
+        Player researched = carrying(helper, maxed());
+        assertNear(helper, (float) (researched.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) - base.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE)),
+                0.2F * 6, "Entity reach");
+        assertNear(helper, (float) (researched.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) - base.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE)),
+                0.2F * 8, "Block reach");
+        AttackRange range = base.getMainHandItem().get(DataComponents.ATTACK_RANGE);
+        assertNear(helper, range.effectiveMaxRange(researched) - range.effectiveMaxRange(base), 0.2F * 6, "Spear reach");
+        helper.succeed();
+    }
+
+    private static Player carrying(GameTestHelper helper, ResearchData research) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SPEAR));
+        player.getInventory().setItem(9, new ItemStack(tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD)));
+        player.getInventory().setItem(10, new ItemStack(tool(Oad2Tier.AETHERITE, Oad2ToolType.PICKAXE)));
+        player.getInventory().setItem(11, new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SHOVEL)));
+        Oad2Bonuses.refreshReach(player);
+        return player;
+    }
+
+    /** Burns, wither and poison re-send a hurt player's velocity, which cuts sprint momentum, and a blaze's fireball knocks them back. Unshaken under Empyrium leggings stops both. */
+    public static void unshakenKeepsMomentumThroughFire(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS);
+        ResearchData unshaken = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.UNSHAKEN);
+        var sources = helper.getLevel().damageSources();
+        for (DamageSource source : List.of(sources.onFire(), sources.wither(), sources.magic())) {
+            helper.assertTrue(resendsVelocity(helper, ResearchData.EMPTY, leggings, source), source.getMsgId() + " kept a plain player's momentum");
+            helper.assertFalse(resendsVelocity(helper, unshaken, leggings, source), source.getMsgId() + " cut an Unshaken player's momentum");
+        }
+        helper.assertTrue(fireballPushes(helper, ResearchData.EMPTY, leggings) > 0.1, "A fireball didn't push a plain player");
+        helper.assertValueEqual(fireballPushes(helper, unshaken, leggings), 0.0, "Fireball push on an Unshaken player");
+        helper.succeed();
+    }
+
+    private static boolean resendsVelocity(GameTestHelper helper, ResearchData research, Item leggings, DamageSource source) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+        player.hurtServer(helper.getLevel(), source, 1);
+        return player.syncVelocity;
+    }
+
+    private static double fireballPushes(GameTestHelper helper, ResearchData research, Item leggings) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+        SmallFireball fireball = new SmallFireball(helper.getLevel(), 0, 0, 0, new Vec3(1, 0, 0));
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fireball(fireball, null), 1);
+        return player.getDeltaMovement().horizontalDistance();
+    }
+
+    /** Bonus Ore adds an extra diamond to 24% of diamond ores mined with a Mythril pickaxe: 6% a level for the four levels up to Mythril. Eternium's two don't reach it. */
+    public static void bonusOreSometimesDropsAnother(GameTestHelper helper) {
+        GameTestStats stats = new GameTestStats(helper);
+        ResearchData research = ResearchData.EMPTY;
+        for (Oad2Tier tier : List.of(Oad2Tier.PINK_SAPPHIRE, Oad2Tier.MYTHRIL, Oad2Tier.ETERNIUM)) {
+            research = research.upgrade(tier, ResearchUpgrade.BONUS_ORE).upgrade(tier, ResearchUpgrade.BONUS_ORE);
+        }
+        helper.setBlock(BLOCK, Blocks.DIAMOND_ORE);
+        BlockPos pos = helper.absolutePos(BLOCK);
+        BlockState ore = helper.getLevel().getBlockState(pos);
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, Oad2ToolType.PICKAXE));
+        helper.getLevel().getRandom().setSeed(stats.nextSeed());
+        for (int i = 0; i < BONUS_ORE_TRIALS; i++) {
+            ResearchMining.onBlockBroken(helper.getLevel(), player, pos, ore);
+        }
+        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2));
+        int extra = drops.stream().filter(drop -> drop.getItem().is(Items.DIAMOND)).mapToInt(drop -> drop.getItem().getCount()).sum();
+        drops.forEach(ItemEntity::discard);
+        stats.assertBinomial("Bonus Ore extra diamonds", extra, BONUS_ORE_TRIALS, 0.24);
+        helper.succeed();
+    }
+
+    /**
+     * Farmland tilled with a fully researched Eternium hoe gives crops on it a 96% chance of a second growth roll. Wheat on dry farmland
+     * grows 1 tick in 13, so a tick now grows it with chance 1 - (12/13)(1 - 0.96/13).
+     */
+    public static void harvestResearchSpeedsGrowth(GameTestHelper helper) {
+        GameTestStats stats = new GameTestStats(helper);
+        ResearchData research = ResearchData.EMPTY;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            research = research.upgrade(tier, ResearchUpgrade.CROP_HARVEST).upgrade(tier, ResearchUpgrade.CROP_HARVEST);
+        }
+        helper.setBlock(BLOCK, Blocks.DIRT);
+        helper.setBlock(BLOCK.above(), Blocks.AIR);
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.ETERNIUM, Oad2ToolType.HOE));
+        BlockPos soil = helper.absolutePos(BLOCK);
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(soil), Direction.UP, soil, false)));
+        helper.assertBlockProperty(BLOCK, FarmlandBlock.MOISTURE, 0);
+        BlockPos crop = soil.above();
+        helper.assertTrue(helper.getLevel().getRawBrightness(crop, 0) >= 9, "Too dark for wheat to grow");
+
+        helper.getLevel().getRandom().setSeed(stats.nextSeed());
+        RandomSource random = RandomSource.create(stats.nextSeed());
+        int grew = 0;
+        for (int i = 0; i < HARVEST_TRIALS; i++) {
+            helper.getLevel().setBlock(crop, Blocks.WHEAT.defaultBlockState(), Block.UPDATE_CLIENTS);
+            helper.getLevel().getBlockState(crop).randomTick(helper.getLevel(), crop, random);
+            grew += ((CropBlock) Blocks.WHEAT).getAge(helper.getLevel().getBlockState(crop)) > 0 ? 1 : 0;
+        }
+        stats.assertBinomial("Wheat ticks that grew", grew, HARVEST_TRIALS, 1 - 12 / 13.0 * (1 - 0.96 / 13));
+        helper.succeed();
+    }
+
+    /** A wild wolf takes a bone as a sign of ownership 1 time in 3, or 2 in 3 from a player in a researched Mythril chestplate. */
+    public static void kinshipDoublesTamingOdds(GameTestHelper helper) {
+        GameTestStats stats = new GameTestStats(helper);
+        Player player = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP), EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE));
+        int tamed = 0;
+        for (int i = 0; i < KINSHIP_TRIALS; i++) {
+            Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, BLOCK.above());
+            wolf.getRandom().setSeed(stats.nextSeed());
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE));
+            wolf.mobInteract(player, InteractionHand.MAIN_HAND);
+            tamed += wolf.isTame() ? 1 : 0;
+            wolf.discard();
+        }
+        stats.assertBinomial("Wolves tamed with Kinship", tamed, KINSHIP_TRIALS, 2 / 3.0);
+        helper.succeed();
+    }
+
+    /**
+     * Fifteen ticks of draw is a 69% power shot, but with Marksman and an Aetherite sword holstered it counts as 21: a full-power critical
+     * arrow. A crossbow loads in 18 ticks instead of 25.
+     */
+    public static void marksmanDrawsFaster(GameTestHelper helper) {
+        ResearchData marksman = research(Oad2Tier.AETHERITE, ResearchUpgrade.MARKSMAN);
+        AbstractArrow plain = shoot(helper, ResearchData.EMPTY, 15);
+        AbstractArrow researched = shoot(helper, marksman, 15);
+        helper.assertFalse(plain.isCritArrow(), "A 15 tick draw shot a critical arrow");
+        helper.assertTrue(researched.isCritArrow(), "A 15 tick Marksman draw wasn't critical");
+        assertNear(helper, (float) plain.getDeltaMovement().length(), 3 * BowItem.getPowerForTime(15), 0.1F, "Plain arrow speed");
+        assertNear(helper, (float) researched.getDeltaMovement().length(), 3, 0.1F, "Marksman arrow speed");
+
+        helper.assertValueEqual(CrossbowItem.getChargeDuration(new ItemStack(Items.CROSSBOW), holstering(helper, ResearchData.EMPTY)), 25, "Crossbow charge");
+        helper.assertValueEqual(CrossbowItem.getChargeDuration(new ItemStack(Items.CROSSBOW), holstering(helper, marksman)), 18, "Marksman crossbow charge");
+        helper.succeed();
+    }
+
+    private static Player holstering(GameTestHelper helper, ResearchData research) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.BOW);
+        player.getInventory().setItem(20, new ItemStack(tool(Oad2Tier.AETHERITE, Oad2ToolType.SWORD)));
+        player.getInventory().setItem(21, new ItemStack(Items.ARROW, 8));
+        return player;
+    }
+
+    private static AbstractArrow shoot(GameTestHelper helper, ResearchData research, int ticks) {
+        Player player = holstering(helper, research);
+        Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
+        player.snapTo(feet.x, feet.y, feet.z, 0, 0);
+        ItemStack bow = player.getMainHandItem();
+        bow.releaseUsing(helper.getLevel(), player, bow.getUseDuration(player) - ticks);
+        AbstractArrow arrow = helper.getLevel().getEntitiesOfClass(AbstractArrow.class, new AABB(feet, feet).inflate(4)).getFirst();
+        arrow.discard();
+        return arrow;
+    }
+
+    /**
+     * Each tick in lava, a stride is 0.02, halved by drag, and Depth Strider III doesn't help. With Molten Stride under Empyrium boots it
+     * works as in water: walking speed, and land's drag of 0.546.
+     */
+    public static void moltenStrideSwimsLava(GameTestHelper helper) {
+        helper.setBlock(BLOCK, Blocks.STONE);
+        assertNear(helper, lavaStride(helper, ResearchData.EMPTY), 0.02F * 0.5F, "Stride without research");
+        assertNear(helper, lavaStride(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_STRIDE)), 0.1F * 0.54600006F, "Molten Stride");
+        helper.succeed();
+    }
+
+    private static float lavaStride(GameTestHelper helper, ResearchData research) {
+        ItemStack boots = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.BOOTS));
+        boots.enchant(enchantment(helper, Enchantments.DEPTH_STRIDER), 3);
+        Player player = player(helper, research, EquipmentSlot.FEET, Items.AIR);
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        equip(player);
+        player.setSpeed((float) player.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
+        player.snapTo(feet.x, feet.y, feet.z, 0, 0);
+        player.setOnGround(true);
+        player.setDeltaMovement(0, -0.1, 0);
+        try {
+            Method travelInLava = LivingEntity.class.getDeclaredMethod("travelInLava", Vec3.class, double.class, boolean.class, double.class);
+            travelInLava.setAccessible(true);
+            travelInLava.invoke(player, new Vec3(0, 0, 1), player.getGravity(), true, player.getY());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return (float) player.getDeltaMovement().z;
+    }
+
+    /** Cows bred by a player in a researched Mythril helmet can breed again after 3000 ticks instead of 6000. */
+    @SuppressWarnings("removal")
+    public static void kindredHalvesBreedingCooldown(GameTestHelper helper) {
+        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.HELMET);
+        helper.assertValueEqual(breedingCooldown(helper, ResearchData.EMPTY, helmet), 6000, "Breeding cooldown without research");
+        helper.assertValueEqual(breedingCooldown(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINDRED), helmet), 3000, "Breeding cooldown with Kindred");
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    private static int breedingCooldown(GameTestHelper helper, ResearchData research, Item helmet) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, research);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
+        Cow mother = helper.spawnWithNoFreeWill(EntityTypes.COW, BLOCK.above());
+        Cow father = helper.spawnWithNoFreeWill(EntityTypes.COW, BLOCK.above());
+        mother.setInLove(player);
+        mother.spawnChildFromBreeding(helper.getLevel(), father);
+        int cooldown = father.getAge();
+        helper.killAllEntitiesOfClass(Cow.class);
+        player.connection.disconnect(Component.empty());
+        return cooldown;
+    }
+
+    /** A 10 point orb mends 20 durability, Mending's 2 a point, or 40 under a researched Eternium helmet. */
+    @SuppressWarnings("removal")
+    public static void prismaticMendingDoublesRepair(GameTestHelper helper) {
+        helper.assertValueEqual(mended(helper, ResearchData.EMPTY), 20, "Durability mended without research");
+        helper.assertValueEqual(mended(helper, research(Oad2Tier.ETERNIUM, ResearchUpgrade.PRISMATIC_MENDING)), 40, "Durability mended with Prismatic Mending");
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    private static int mended(GameTestHelper helper, ResearchData research) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, research);
+        ItemStack helmet = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.HELMET));
+        helmet.enchant(enchantment(helper, Enchantments.MENDING), 1);
+        helmet.setDamageValue(100);
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        new ExperienceOrb(helper.getLevel(), player.getX(), player.getY(), player.getZ(), 10).playerTouch(player);
+        player.connection.disconnect(Component.empty());
+        return 100 - helmet.getDamageValue();
+    }
+
+    /** Siphon's pull fades over 16 blocks instead of 8: at 10 blocks it's (1 - d / 16)^2 * 0.1 toward the player, and at 17 there's none. */
+    @SuppressWarnings("removal")
+    public static void siphonPullFadesOverSixteenBlocks(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON));
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(leggings));
+        Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
+        player.snapTo(feet);
+        double distance = Math.sqrt(10 * 10 + player.getEyeHeight() / 2 * player.getEyeHeight() / 2);
+        double expected = 10 / distance * Math.pow(1 - distance / Siphon.RANGE, 2) * 0.1;
+        assertNear(helper, (float) followPull(helper, feet.add(10, 0, 0)), (float) expected, "Pull at 10 blocks");
+        assertNear(helper, (float) followPull(helper, feet.add(17, 0, 0)), 0, "Pull at 17 blocks");
+        player.connection.disconnect(Component.empty());
+        helper.succeed();
+    }
+
+    private static double followPull(GameTestHelper helper, Vec3 at) {
+        ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), at.x, at.y, at.z, 1);
+        orb.setDeltaMovement(Vec3.ZERO);
+        try {
+            Method follow = ExperienceOrb.class.getDeclaredMethod("followNearbyPlayer");
+            follow.setAccessible(true);
+            follow.invoke(orb);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        orb.discard();
+        return -orb.getDeltaMovement().x;
+    }
+
+    /** Every upgrade maxed at every tier, as a late game player would have it. */
+    private static ResearchData maxed() {
+        ResearchData research = ResearchData.EMPTY;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            research = research.withMaxedUpgrades(tier);
+        }
+        return research;
+    }
+
+    private static ItemStack maxedSword(GameTestHelper helper) {
+        ItemStack sword = NetheriteInfusion.infuse(new ItemStack(tool(Oad2Tier.ETERNIUM, Oad2ToolType.SWORD)), helper.getLevel().registryAccess());
+        sword.enchant(enchantment(helper, Enchantments.SHARPNESS), 5);
+        return sword;
+    }
+
+    private static Player armored(GameTestHelper helper, ResearchData research, Oad2Tier tier) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        Oad2Items.ARMOR.get(tier).values().forEach(piece -> player.setItemSlot(NetheriteInfusion.slotFor(new ItemStack(piece)), new ItemStack(piece)));
+        equip(player);
+        return player;
+    }
+
+    /** A pig with 100 health, so no hit kills it. */
+    private static Pig toughPig(GameTestHelper helper) {
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK.above());
+        pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        pig.setHealth(100);
+        return pig;
+    }
+
+    /** A fully charged, uncritical melee hit through the real attack path, returning the health it took. Only server players get Sharpness. */
+    @SuppressWarnings("removal")
+    private static float hit(GameTestHelper helper, ResearchData research, ItemStack weapon, LivingEntity target) {
+        ServerPlayer attacker = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(attacker, research);
+        attacker.setItemSlot(EquipmentSlot.MAINHAND, weapon);
+        equip(attacker);
+        try {
+            Field ticker = LivingEntity.class.getDeclaredField("attackStrengthTicker");
+            ticker.setAccessible(true);
+            ticker.setInt(attacker, 100);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        float before = target.getHealth();
+        attacker.attack(target);
+        float dealt = before - target.getHealth();
+        if (target instanceof Pig) {
+            target.discard();
+        }
+        attacker.connection.disconnect(Component.empty());
+        return dealt;
+    }
+
+    /**
+     * Mock players never tick, so this applies their gear the way a tick would: item attributes, enchantment effects, and each loader's
+     * equipment change event, which OAD2's own bonuses listen to.
+     */
+    private static void equip(LivingEntity entity) {
+        try {
+            Method detect = LivingEntity.class.getDeclaredMethod("detectEquipmentUpdates");
+            detect.setAccessible(true);
+            detect.invoke(entity);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
+        return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+    }
+
+    private static void assertNear(GameTestHelper helper, float actual, float expected, String label) {
+        assertNear(helper, actual, expected, 1e-4F, label);
+    }
+
+    private static void assertNear(GameTestHelper helper, float actual, float expected, float tolerance, String label) {
+        helper.assertTrue(Math.abs(actual - expected) < tolerance, label + ": " + actual + ", expected " + expected);
     }
 
     private static Pig ignitedPig(GameTestHelper helper, Player attacker, Item sword) {
