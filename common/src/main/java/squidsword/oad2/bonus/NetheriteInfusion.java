@@ -5,6 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -22,6 +23,7 @@ public final class NetheriteInfusion {
     private static final float DURABILITY_SKIP_CHANCE = 0.2F;
     private static final Map<Holder<Attribute>, Double> ARMOR_BONUSES = Map.of(Attributes.ARMOR_TOUGHNESS, 1.0, Attributes.KNOCKBACK_RESISTANCE, 0.1);
     private static final Map<Holder<Attribute>, Double> TOOL_BONUSES = Map.of(Attributes.ATTACK_DAMAGE, 1.0, Attributes.MINING_EFFICIENCY, 1.0);
+    private static final Map<Holder<Attribute>, Double> WEAPON_BONUSES = Map.of(Attributes.ATTACK_DAMAGE, 1.0);
 
     public static Map<Holder<Attribute>, Double> bonuses(ItemStack stack, EquipmentSlot slot) {
         if (!stack.has(Oad2Components.NETHERITE_INFUSED)) {
@@ -31,7 +33,10 @@ public final class NetheriteInfusion {
         if (equippable != null) {
             return equippable.slot() == slot ? ARMOR_BONUSES : Map.of();
         }
-        return slot == EquipmentSlot.MAINHAND && (stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON)) ? TOOL_BONUSES : Map.of();
+        if (slot != EquipmentSlot.MAINHAND || !(stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON))) {
+            return Map.of();
+        }
+        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) ? WEAPON_BONUSES : TOOL_BONUSES;
     }
 
     public static ItemStack infuse(ItemStack stack, HolderLookup.Provider registries) {
