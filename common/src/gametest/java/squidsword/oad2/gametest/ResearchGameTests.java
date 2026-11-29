@@ -666,10 +666,10 @@ public final class ResearchGameTests {
         }
     }
 
-    /** Dirt tilled with a researched Mythril hoe starts fully wet and stays wet with no water nearby. */
+    /** Away from water, plain farmland dries out, but dirt tilled with a researched Mythril hoe stays fully wet. */
     public static void wellspringKeepsFarmlandWet(GameTestHelper helper) {
         Item hoe = tool(Oad2Tier.MYTHRIL, Oad2ToolType.HOE);
-        helper.assertValueEqual(tilledMoisture(helper, ResearchData.EMPTY, hoe), 0, "Moisture without research");
+        helper.assertTrue(tilledMoisture(helper, ResearchData.EMPTY, hoe) < FarmlandBlock.MAX_MOISTURE, "Farmland without research stayed wet");
         helper.assertValueEqual(tilledMoisture(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.WELLSPRING), hoe), FarmlandBlock.MAX_MOISTURE, "Moisture with Wellspring");
         helper.succeed();
     }
@@ -683,7 +683,8 @@ public final class ResearchGameTests {
         for (int tick = 0; tick < 10; tick++) {
             helper.getLevel().getBlockState(pos).randomTick(helper.getLevel(), pos, helper.getLevel().getRandom());
         }
-        return helper.getLevel().getBlockState(pos).getValue(FarmlandBlock.MOISTURE);
+        BlockState soil = helper.getLevel().getBlockState(pos);
+        return soil.is(Blocks.FARMLAND) ? soil.getValue(FarmlandBlock.MOISTURE) : -1;
     }
 
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
