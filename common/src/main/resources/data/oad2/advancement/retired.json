@@ -1,0 +1,26 @@
+{
+  "parent": "oad2:eternium",
+  "criteria": {
+    "maxed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "maxed"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "oad2:research_table"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "title": {
+      "translate": "advancements.oad2.retired.title"
+    },
+    "description": {
+      "translate": "advancements.oad2.retired.description"
+    }
+  }
+}

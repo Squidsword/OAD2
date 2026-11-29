@@ -92,7 +92,9 @@ public final class ResearchCommands {
 
     private static int change(CommandContext<CommandSourceStack> context, Change change) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        Services.PLATFORM.setResearch(player, change.apply(Services.PLATFORM.getResearch(player)));
+        ResearchData research = change.apply(Services.PLATFORM.getResearch(player));
+        Services.PLATFORM.setResearch(player, research);
+        Retired.check(player, research);
         Oad2Bonuses.refresh(player);
         context.getSource().sendSuccess(() -> Oad2Chat.message(Component.literal("Updated research for " + player.getScoreboardName())), true);
         return 1;

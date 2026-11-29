@@ -122,6 +122,18 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : 1 + singularityBonus / 100;
     }
 
+    /** Every upgrade at every tier is maxed. The Singularity doesn't count. */
+    public boolean isFullyResearched() {
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+                if (upgrade.appliesTo(tier) && level(tier, upgrade) < upgrade.maxLevel()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     public boolean has(ResearchUpgrade unique, Oad2Tier tier) {
         return level(tier, unique) > 0;
     }

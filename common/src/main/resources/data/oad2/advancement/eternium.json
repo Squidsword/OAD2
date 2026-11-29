@@ -21,7 +21,7 @@
     "icon": {
       "id": "oad2:eternium"
     },
-    "frame": "challenge",
+    "frame": "goal",
     "hidden": true,
     "title": {
       "translate": "advancements.oad2.eternium.title"

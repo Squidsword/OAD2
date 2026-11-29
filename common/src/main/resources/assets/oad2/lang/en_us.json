@@ -186,6 +186,8 @@
   "advancements.oad2.empyrium.description": "Find Empyrium",
   "advancements.oad2.eternium.title": "Eternity",
   "advancements.oad2.eternium.description": "Find Eternium",
+  "advancements.oad2.retired.title": "Retired",
+  "advancements.oad2.retired.description": "You no longer yearn for the mines",
   "smithing_template.oad2.upgrade.applies_to": "%s Equipment",
   "smithing_template.oad2.upgrade.base_slot_description": "Add %s armor or tool",
   "smithing_template.oad2.upgrade.additions_slot_description": "Add %s",

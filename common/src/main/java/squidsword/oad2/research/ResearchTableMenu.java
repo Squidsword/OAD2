@@ -237,6 +237,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
             player.inventoryMenu.broadcastChanges();
             ResearchData research = change.apply(Services.PLATFORM.getResearch(player));
             Services.PLATFORM.setResearch(player, research);
+            Retired.check(player, research);
             Oad2Bonuses.refresh(player);
             sync(research);
             level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);

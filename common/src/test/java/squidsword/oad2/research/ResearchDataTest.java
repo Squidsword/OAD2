@@ -135,4 +135,14 @@ class ResearchDataTest {
         assertFalse(research.discoveryTutorialSeen());
         assertFalse(research.masteryTutorialSeen());
     }
+
+    @Test
+    void fullyResearchedNeedsEveryTierMaxed() {
+        ResearchData research = ResearchData.EMPTY;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            assertFalse(research.isFullyResearched());
+            research = research.withMaxedUpgrades(tier);
+        }
+        assertTrue(research.isFullyResearched());
+    }
 }
