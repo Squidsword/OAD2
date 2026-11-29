@@ -136,7 +136,7 @@ final class ResearchStats {
         }
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
             upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
-                    .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt, upgrade.meetsGear(stack))));
+                    .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt, upgrade.meetsGear(stack) && upgrade.hasRequiredEnchantment(stack))));
         }
         return new Card(stack, piece.emptySprite(), lines);
     }
