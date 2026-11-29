@@ -124,7 +124,7 @@
   "research.oad2.description.fletcher": "When in inventory, Infinity works on any arrow type",
   "research.oad2.upgrade.marksman": "Marksman",
   "research.oad2.description.marksman": "When in inventory, bows and crossbows draw 40% faster",
-  "research.oad2.description.unshaken": "Being on fire no longer impairs your movement",
+  "research.oad2.description.unshaken": "Damage over time effects no longer impair your movement (eg fire, wither, poison)",
   "research.oad2.upgrade.crop_harvest": "Harvest",
   "research.oad2.upgrade.bonus_ore": "Yield",
   "research.oad2.effect.combat_damage": "Weapon Damage",

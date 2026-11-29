@@ -45,7 +45,7 @@ public abstract class LivingEntityMixin {
         return !(self instanceof Player player && ResearchUpgrade.UNDYING.isActive(player) && self.getRandom().nextFloat() < Undying.SAVE_CHANCE);
     }
 
-    /** Unshaken: fire damage doesn't re-send velocity, which would otherwise cut sprint momentum every burn tick. */
+    /** Unshaken: damage over time doesn't re-send velocity, which would otherwise cut sprint momentum every tick. */
     @WrapWithCondition(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;markHurt()V"))
     private boolean oad2$unshakenStride(LivingEntity self, ServerLevel level, DamageSource source, float damage) {
         return !Unshaken.protects(self, source);
