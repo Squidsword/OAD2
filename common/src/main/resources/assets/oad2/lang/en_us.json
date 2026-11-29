@@ -64,7 +64,7 @@
   "research.oad2.tutorial.discover": "With a few spare diamonds, you can discover the next ore in the Discover tab.",
   "research.oad2.tutorial.hotkey": "You've unlocked the %1$s hotkey. Tap %1$s to open the Research Table from anywhere on the map.",
   "research.oad2.tutorial.mastered": "Your mastery of %s has revealed stronger possibilities. You're ready to unlock the next ore. Navigate back to the Discover tab.",
-  "research.oad2.tutorial.singularity": "You've unlocked the Singularity. You can feed it the rest of your %s to build a permanent multiplier to your research bonuses. The Singularity has diminishing returns per ore. To get the best effect, balance your offerings across all your unlocked ores.",
+  "research.oad2.tutorial.singularity": "You've unlocked the Singularity! You can feed it the rest of your %s to build a permanent multiplier to your research bonuses. The Singularity has diminishing returns per ore. To get the best effect, balance your offerings across all your unlocked ores.",
   "research.oad2.tutorial.singularity.note": "Final Damage Reduction does not benefit from the Singularity.",
   "research.oad2.tutorial.discovered": "You've unlocked %1$s! Let's take a look at the %1$s tab.",
   "research.oad2.tutorial.discovered.veins": "Right now, they're much rarer than %s. As you mine more and more natural %s, your expertise in mining will allow you to find larger and more plentiful veins.",
