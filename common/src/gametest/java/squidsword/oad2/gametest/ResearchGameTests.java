@@ -452,6 +452,20 @@ public final class ResearchGameTests {
         }
     }
 
+    /** Ten experience points become twelve in researched Pink Sapphire boots. */
+    public static void scholarBoostsExperience(GameTestHelper helper) {
+        Item boots = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS);
+        helper.assertValueEqual(experienceFrom(helper, ResearchData.EMPTY, boots, 10), 10, "Experience without research");
+        helper.assertValueEqual(experienceFrom(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SCHOLAR), boots, 10), 12, "Experience with Scholar");
+        helper.succeed();
+    }
+
+    private static int experienceFrom(GameTestHelper helper, ResearchData research, Item boots, int points) {
+        Player player = player(helper, research, EquipmentSlot.FEET, boots);
+        player.giveExperiencePoints(points);
+        return player.totalExperience;
+    }
+
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
     public static void gourmandSpeedsEating(GameTestHelper helper) {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);

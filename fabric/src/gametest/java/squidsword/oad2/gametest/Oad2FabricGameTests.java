@@ -94,4 +94,9 @@ public class Oad2FabricGameTests {
     public void siphon(GameTestHelper helper) {
         ResearchGameTests.siphonPullsOrbsFromFurther(helper);
     }
+
+    @GameTest
+    public void scholar(GameTestHelper helper) {
+        ResearchGameTests.scholarBoostsExperience(helper);
+    }
 }
