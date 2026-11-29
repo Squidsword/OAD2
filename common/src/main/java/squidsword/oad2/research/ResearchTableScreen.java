@@ -609,14 +609,19 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
             int height = statCardHeight(card);
             graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
-            graphics.item(new ItemStack(card.item()), left + 4, y + 4);
-            graphics.text(font, name(card.item()), left + 24, y + 8, card.tier() == null ? DIAMOND : opaque(card.tier().nameColor()), false);
+            if (card.stack().isEmpty()) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, card.emptySprite(), left + 4, y + 4, 16, 16);
+                graphics.text(font, Component.translatable("research.oad2.stats.none"), left + 24, y + 8, TEXT_DIM, false);
+            } else {
+                graphics.item(card.stack(), left + 4, y + 4);
+                graphics.text(font, name(card.stack().getItem()), left + 24, y + 8, card.tier() == null ? TEXT : opaque(card.tier().nameColor()), false);
+            }
             int lineY = y + STAT_CARD_HEADER;
             for (ResearchStats.Line line : card.lines()) {
                 List<FormattedCharSequence> parts = font.split(line.text(), VIEW_WIDTH - 12);
                 if (line.tally() != null && inView && isInside(mouseX, mouseY, left, lineY - 2, VIEW_WIDTH, parts.size() * STAT_LINE_HEIGHT)) {
                     hoveredTally = line.tally();
-                    hoveredTallyStyle = card.tier().tooltipStyle();
+                    hoveredTallyStyle = card.tier() == null ? null : card.tier().tooltipStyle();
                 }
                 for (FormattedCharSequence part : parts) {
                     graphics.text(font, part, left + 6, lineY, TEXT, false);

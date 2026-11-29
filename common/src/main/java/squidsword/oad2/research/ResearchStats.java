@@ -6,12 +6,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -21,19 +23,57 @@ import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.tooltip.Oad2Tooltips;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
-/** The Stats tab: each piece of the most advanced gear discovered, with the stats research raises. */
+/** The Stats tab: the gear the player has on them, every research bonus they own, and which of it that gear actually gets. */
 final class ResearchStats {
 
     private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
-    private static final List<Oad2ToolType> TOOL_ORDER = List.of(Oad2ToolType.SWORD, Oad2ToolType.AXE, Oad2ToolType.PICKAXE, Oad2ToolType.SHOVEL, Oad2ToolType.HOE);
-    private static final List<ArmorType> ARMOR_ORDER = List.of(ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS);
-    private static final List<Item> DIAMOND_GEAR = List.of(Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.DIAMOND_PICKAXE, Items.DIAMOND_SHOVEL,
-            Items.DIAMOND_HOE, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS);
+    /** Research the shown item is too low a tier for, or that doesn't work through it. */
+    private static final int INACTIVE = 0x5E5868;
+    /** Vanilla gear ranks below every OAD2 tier, in this order. */
+    private static final List<String> VANILLA_MATERIALS = List.of("wooden", "golden", "stone", "copper", "iron", "diamond", "netherite");
+    private static final Oad2Tier TOP = Oad2Tier.values()[Oad2Tier.values().length - 1];
 
-    /** Diamond gear has a null tier. */
-    record Card(Item item, Oad2Tier tier, List<Line> lines) {
+    private enum Piece {
+        SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS), AXE(Oad2ToolType.AXE, ItemTags.AXES), PICKAXE(Oad2ToolType.PICKAXE, ItemTags.PICKAXES),
+        SHOVEL(Oad2ToolType.SHOVEL, ItemTags.SHOVELS), HOE(Oad2ToolType.HOE, ItemTags.HOES),
+        HELMET(ArmorType.HELMET), CHESTPLATE(ArmorType.CHESTPLATE), LEGGINGS(ArmorType.LEGGINGS), BOOTS(ArmorType.BOOTS);
+
+        private final Oad2ToolType tool;
+        private final TagKey<Item> tag;
+        private final ArmorType armor;
+
+        Piece(Oad2ToolType tool, TagKey<Item> tag) {
+            this.tool = tool;
+            this.tag = tag;
+            this.armor = null;
+        }
+
+        Piece(ArmorType armor) {
+            this.tool = null;
+            this.tag = null;
+            this.armor = armor;
+        }
+
+        /** The top-tier item of this type, which every research and signature for the type works through. */
+        ItemStack archetype() {
+            return new ItemStack(tool != null ? Oad2Items.TOOLS.get(TOP).get(tool) : Oad2Items.ARMOR.get(TOP).get(armor));
+        }
+
+        Identifier emptySprite() {
+            return Identifier.withDefaultNamespace("container/slot/" + name().toLowerCase(Locale.ROOT));
+        }
+    }
+
+    /** An empty stack means the player has none of this piece. */
+    record Card(ItemStack stack, Identifier emptySprite, List<Line> lines) {
+
+        Oad2Tier tier() {
+            return Oad2Items.TIERS.get(stack.getItem());
+        }
     }
 
     /** Stat lines carry the tally shown on hover. Unique lines have none. */
@@ -42,90 +82,104 @@ final class ResearchStats {
 
     private final ResearchTableMenu menu;
     private final Player player;
-    private final Oad2Tier tier;
     private final double multiplier;
 
     private ResearchStats(ResearchTableMenu menu, Player player) {
         this.menu = menu;
         this.player = player;
-        this.tier = highestDiscovered(menu);
         this.multiplier = 1 + menu.singularityBonus() / 100;
     }
 
     static List<Card> cards(ResearchTableMenu menu, Player player) {
         ResearchStats stats = new ResearchStats(menu, player);
-        return stats.gear().stream().map(stats::card).toList();
+        return Arrays.stream(Piece.values()).map(stats::card).toList();
     }
 
-    private static Oad2Tier highestDiscovered(ResearchTableMenu menu) {
-        Oad2Tier highest = null;
-        for (Oad2Tier tier : Oad2Tier.values()) {
-            if (menu.isDiscovered(tier)) {
-                highest = tier;
+    /** Armor is what's worn. Tools are the best of that type anywhere on the player, hands included. */
+    private ItemStack shown(Piece piece) {
+        if (piece.armor != null) {
+            return player.getItemBySlot(piece.armor.getSlot());
+        }
+        Inventory inventory = player.getInventory();
+        ItemStack best = ItemStack.EMPTY;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.is(piece.tag) && (best.isEmpty() || rank(stack) > rank(best))) {
+                best = stack;
             }
         }
-        return highest;
+        return best;
     }
 
-    private List<Item> gear() {
-        if (tier == null) {
-            return DIAMOND_GEAR;
+    private static int rank(ItemStack stack) {
+        Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
+        if (tier != null) {
+            return VANILLA_MATERIALS.size() + tier.ordinal();
         }
-        List<Item> gear = new ArrayList<>();
-        TOOL_ORDER.forEach(type -> gear.add(Oad2Items.TOOLS.get(tier).get(type)));
-        ARMOR_ORDER.forEach(type -> gear.add(Oad2Items.ARMOR.get(tier).get(type)));
-        return gear;
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        for (int i = VANILLA_MATERIALS.size() - 1; i >= 0; i--) {
+            if (path.startsWith(VANILLA_MATERIALS.get(i) + "_")) {
+                return i;
+            }
+        }
+        return -1;
     }
 
-    private Card card(Item item) {
-        ItemStack stack = new ItemStack(item);
+    private Card card(Piece piece) {
+        ItemStack stack = shown(piece);
+        ItemStack archetype = piece.archetype();
         List<Line> lines = new ArrayList<>();
-        if (tier == null) {
-            return new Card(item, null, lines);
-        }
-        for (ResearchUpgrade upgrade : Oad2Tooltips.researchFor(stack)) {
+        for (ResearchUpgrade upgrade : Oad2Tooltips.researchFor(archetype)) {
             for (int i = 0; i < upgrade.effects().size(); i++) {
                 stat(lines, upgrade, i, stack);
             }
         }
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(stack))
-                    .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt)));
+            upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
+                    .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt, upgrade.meetsGear(stack))));
         }
-        return new Card(item, tier, lines);
+        return new Card(stack, piece.emptySprite(), lines);
     }
 
-    private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt) {
-        return new Line(upgrade.displayName().copy().append(":").withColor(onlyAt.researchColor())
-                .append(Component.literal(" ").append(upgrade.description()).withColor(ResearchTableScreen.TEXT_DIM)), null);
+    private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt, boolean active) {
+        return new Line(upgrade.displayName().copy().append(":").withColor(active ? onlyAt.researchColor() : INACTIVE)
+                .append(Component.literal(" ").append(upgrade.description()).withColor(active ? ResearchTableScreen.TEXT_DIM : INACTIVE)), null);
     }
 
-    /** The total in the card's tier color. Hovering it shows the tally: the item's base, if any, then each tier's share. */
+    /**
+     * The total the shown item gets: its base plus research from tiers up to its own. Hovering shows the tally, with every tier the
+     * player has researched, those above the item's tier greyed out.
+     */
     private void stat(List<Line> lines, ResearchUpgrade upgrade, int effect, ItemStack stack) {
         ResearchUpgrade.Effect stat = upgrade.effects().get(effect);
+        Oad2Tier upTo = Oad2Items.TIERS.get(stack.getItem());
         List<StatTally.Row> rows = new ArrayList<>();
         double total = 0;
         if (!stat.percent()) {
-            total = base(upgrade, stack);
-            rows.add(new StatTally.Row(icon(stack.getItem()), Component.literal(format(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
+            total = stack.isEmpty() ? 0 : base(upgrade, stack);
+            Component label = stack.isEmpty() ? Component.translatable("research.oad2.stats.none").withColor(ResearchTableScreen.TEXT_DIM) : icon(stack.getItem());
+            rows.add(new StatTally.Row(label, Component.literal(format(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
         }
-        boolean contributed = false;
+        boolean researched = false;
         for (Oad2Tier step : Oad2Tier.values()) {
-            int level = step.ordinal() <= tier.ordinal() ? menu.level(step, upgrade) : 0;
+            int level = menu.level(step, upgrade);
             if (level > 0) {
                 double amount = stat.step() * level * multiplier;
-                rows.add(new StatTally.Row(icon(Oad2Items.MATERIALS.get(step)), Component.literal(format(amount, stat.percent())).withColor(step.researchColor())));
-                total += amount;
-                contributed = true;
+                boolean active = upTo != null && step.ordinal() <= upTo.ordinal();
+                rows.add(new StatTally.Row(icon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
+                        Component.literal(format(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));
+                total += active ? amount : 0;
+                researched = true;
             }
         }
-        if (!contributed) {
+        if (!researched) {
             return;
         }
+        int color = upTo == null ? ResearchTableScreen.TEXT : upTo.nameColor();
         Component name = stat.percent() ? stat.displayName() : baseName(upgrade);
-        Component sum = Component.literal(format(total, stat.percent())).withColor(tier.nameColor());
+        Component sum = Component.literal(format(total, stat.percent())).withColor(color);
         lines.add(new Line(name.copy().withColor(ResearchTableScreen.TEXT).append(" ").append(sum),
-                new StatTally(name.copy().withColor(tier.nameColor()), rows, sum)));
+                new StatTally(rows, sum)));
     }
 
     private static Component icon(Item item) {

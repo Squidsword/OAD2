@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /** A stat's research as an accounting tally: icons on the left, amounts right-aligned, a rule, then the sum. */
-record StatTally(Component title, List<Row> rows, Component sum) implements ClientTooltipComponent {
+record StatTally(List<Row> rows, Component sum) implements ClientTooltipComponent {
 
     private static final int LINE = 10;
     private static final int RULE = 0xFF8C8496;
@@ -18,13 +18,13 @@ record StatTally(Component title, List<Row> rows, Component sum) implements Clie
 
     @Override
     public int getHeight(Font font) {
-        return LINE + 2 + rows.size() * LINE + 4 + LINE;
+        return rows.size() * LINE + 4 + LINE;
     }
 
     @Override
     public int getWidth(Font font) {
         int labels = rows.stream().mapToInt(row -> font.width(row.label())).max().orElse(0);
-        return Math.max(font.width(title), labels + 16 + valueWidth(font));
+        return labels + 16 + valueWidth(font);
     }
 
     private int valueWidth(Font font) {
@@ -34,8 +34,6 @@ record StatTally(Component title, List<Row> rows, Component sum) implements Clie
     @Override
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
         int right = x + width;
-        graphics.text(font, title, x, y, -1, true);
-        y += LINE + 2;
         for (Row row : rows) {
             graphics.text(font, row.label(), x, y, -1, true);
             graphics.text(font, row.value(), right - font.width(row.value()), y, -1, true);
