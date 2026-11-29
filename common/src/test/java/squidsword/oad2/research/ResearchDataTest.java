@@ -52,6 +52,20 @@ class ResearchDataTest {
         assertEquals(0.5 * 1.06, research.value(ResearchUpgrade.COMBAT, 0), EPSILON);
     }
 
+    /** 12500 Eternium is a 50% Singularity: Toughness grows by half, Final Damage Reduction stays put. */
+    @Test
+    void finalDamageReductionIgnoresTheSingularity() {
+        ResearchData research = ResearchData.EMPTY
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.DAMAGE_REDUCTION)
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.TOUGHNESS)
+                .consume(Oad2Tier.ETERNIUM, 12_500);
+
+        assertEquals(50.0, research.singularityBonus(), EPSILON);
+        assertEquals(1.5, research.value(ResearchUpgrade.TOUGHNESS, 0, Oad2Tier.PINK_SAPPHIRE), EPSILON);
+        assertEquals(1.0, research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0, Oad2Tier.PINK_SAPPHIRE), EPSILON);
+        assertEquals(1.0, research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0), EPSILON);
+    }
+
     /** The curve is concave, so consuming in batches must count the running total rather than add up each batch's bonus. */
     @Test
     void singularityBonusUsesTheRunningTotal() {
