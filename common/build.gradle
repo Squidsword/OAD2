@@ -38,6 +38,17 @@ test {
     systemProperties System.properties.subMap(['oad2.seed'])
 }
 
+// Compiles the loader-neutral GameTest bodies, so a broken one fails the build. Running them takes docs/dev/gametest.init.gradle.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('compileGametestJava')
+}
+
 configurations {
     commonJava {
         canBeResolved = false
