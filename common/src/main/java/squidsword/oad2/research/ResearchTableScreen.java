@@ -362,7 +362,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 extractButtonFrame(graphics, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
                 graphics.centeredText(font, Component.translatable("research.oad2.review"), left + 4 + REVIEW_BUTTON_WIDTH / 2, rowY + 7, 0xFFFFFFFF);
                 Oad2Tier mastered = Oad2Tier.values()[tab - 1];
-                if (mastered.next().isPresent()) {
+                if (mastered.next().isPresent() && menu.mined(mastered.next().get()) < ResearchDiscovery.MAX_MINED) {
                     Oad2Tier next = mastered.next().get();
                     Component hint = Component.translatable("research.oad2.keep_mining",
                             name(Oad2Items.MATERIALS.get(mastered)), name(Oad2Items.MATERIALS.get(next)));
