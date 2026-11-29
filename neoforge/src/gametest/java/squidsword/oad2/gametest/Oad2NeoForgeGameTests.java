@@ -51,7 +51,9 @@ public class Oad2NeoForgeGameTests {
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),
             Map.entry("upgrade_gem_cost", ResearchGameTests::upgradesCostTheTiersOwnGem),
-            Map.entry("tutorial_seen", ResearchGameTests::tutorialButtonMarksTheTutorialSeen));
+            Map.entry("tutorial_seen", ResearchGameTests::tutorialButtonMarksTheTutorialSeen),
+            Map.entry("vein_sizes", OreVeinGameTests::veinSizesSpreadUpToTheResearchedMax),
+            Map.entry("air_discard", OreVeinGameTests::airDiscardLeavesExposedBlocksStone));
 
     public Oad2NeoForgeGameTests(IEventBus eventBus) {
         eventBus.addListener(RegisterEvent.class, event -> event.register(Registries.TEST_FUNCTION,

@@ -164,4 +164,14 @@ public class Oad2FabricGameTests {
     public void tutorialSeen(GameTestHelper helper) {
         ResearchGameTests.tutorialButtonMarksTheTutorialSeen(helper);
     }
+
+    @GameTest
+    public void veinSizes(GameTestHelper helper) {
+        OreVeinGameTests.veinSizesSpreadUpToTheResearchedMax(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void airDiscard(GameTestHelper helper) {
+        OreVeinGameTests.airDiscardLeavesExposedBlocksStone(helper);
+    }
 }

@@ -2,6 +2,7 @@ package squidsword.oad2.gametest;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 
+import java.util.Arrays;
 import java.util.SplittableRandom;
 
 /**
@@ -10,10 +11,12 @@ import java.util.SplittableRandom;
  */
 final class GameTestStats {
 
-    /** Skyward, Undying, Bountiful and Yield. */
-    static final int TESTS = 4;
+    /** Undying, Bountiful, Bonus Ore, Harvest, Kinship and vein sizes. */
+    static final int TESTS = 6;
     /** Two-sided normal critical value for 0.05 / TESTS. */
-    private static final double Z_CRITICAL = 2.4977;
+    private static final double Z_CRITICAL = 2.6383;
+    /** One-sided normal critical value for 0.05 / TESTS, for chi-square's upper tail. */
+    private static final double Z_UPPER = 2.3940;
 
     private final GameTestHelper helper;
     private final long seed = Long.getLong("oad2.seed", new SplittableRandom().nextLong());
@@ -33,5 +36,15 @@ final class GameTestStats {
         double z = (successes - expected) / Math.sqrt(trials * p * (1 - p));
         helper.assertTrue(Math.abs(z) < Z_CRITICAL, String.format("%s: %d of %d, expected %.1f, z = %.2f. Replay with -Doad2.seed=%d",
                 label, successes, trials, expected, z, seed));
+    }
+
+    /** Chi-square test that counts are spread evenly, with the Wilson-Hilferty normal approximation to its tail. */
+    void assertUniform(String label, int[] counts) {
+        double expected = Arrays.stream(counts).sum() / (double) counts.length;
+        double chiSquare = Arrays.stream(counts).mapToDouble(count -> (count - expected) * (count - expected) / expected).sum();
+        int df = counts.length - 1;
+        double z = (Math.cbrt(chiSquare / df) - (1 - 2.0 / (9 * df))) / Math.sqrt(2.0 / (9 * df));
+        helper.assertTrue(z < Z_UPPER, String.format("%s: %s, expected %.1f each, chi-square %.1f on %d df. Replay with -Doad2.seed=%d",
+                label, Arrays.toString(counts), expected, chiSquare, df, seed));
     }
 }
