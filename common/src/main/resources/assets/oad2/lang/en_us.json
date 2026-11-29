@@ -82,7 +82,7 @@
   "research.oad2.upgrade.prismatic_mending": "Prismatic Mending",
   "research.oad2.description.prismatic_mending": "Mending repairs twice as much per experience orb",
   "research.oad2.upgrade.torchbearer": "Torchbearer",
-  "research.oad2.description.torchbearer": "Right-clicking with a pickaxe places a torch from your inventory",
+  "research.oad2.description.torchbearer": "Right-clicking with a pickaxe and an empty off hand places a torch from your inventory",
   "research.oad2.upgrade.bountiful": "Bountiful",
   "research.oad2.description.bountiful": "Mature crops have a 30% chance to drop one extra harvest",
   "research.oad2.upgrade.quickfire": "Quickfire",

@@ -11,12 +11,12 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Pink Sapphire's signature, with a Pink Sapphire pickaxe or better in hand: right-clicking places a torch from the inventory. */
+/** Pink Sapphire's signature, with a Pink Sapphire pickaxe or better in hand: right-clicking with an empty off hand places a torch from the inventory. */
 public final class Torchbearer {
 
     public static InteractionResult place(UseOnContext context) {
         Player player = context.getPlayer();
-        if (player == null || context.getHand() != InteractionHand.MAIN_HAND || !ResearchUpgrade.TORCHBEARER.isActive(player)) {
+        if (player == null || context.getHand() != InteractionHand.MAIN_HAND || !player.getOffhandItem().isEmpty() || !ResearchUpgrade.TORCHBEARER.isActive(player)) {
             return InteractionResult.PASS;
         }
         ItemStack torch = torch(player.getInventory());
