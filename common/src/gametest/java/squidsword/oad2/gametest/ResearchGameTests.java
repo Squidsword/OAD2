@@ -270,19 +270,19 @@ public final class ResearchGameTests {
         return torches.getCount();
     }
 
-    /** Raw iron placed through the furnace screen by a researched player in a Black Opal chestplate takes 143 ticks instead of 200. */
+    /** Raw iron placed through the furnace screen by a researched player in Black Opal leggings takes 143 ticks instead of 200. */
     public static void quickfireSpeedsSmelting(GameTestHelper helper) {
-        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.CHESTPLATE);
-        helper.assertValueEqual(cookTime(helper, ResearchData.EMPTY, chestplate), 200, "Unresearched smelt time");
-        helper.assertValueEqual(cookTime(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.QUICKFIRE), chestplate), Quickfire.cookTime(200), "Quickfire smelt time");
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
+        helper.assertValueEqual(cookTime(helper, ResearchData.EMPTY, leggings), 200, "Unresearched smelt time");
+        helper.assertValueEqual(cookTime(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.QUICKFIRE), leggings), Quickfire.cookTime(200), "Quickfire smelt time");
         helper.succeed();
     }
 
-    private static int cookTime(GameTestHelper helper, ResearchData research, Item chestplate) {
+    private static int cookTime(GameTestHelper helper, ResearchData research, Item leggings) {
         helper.setBlock(BLOCK, Blocks.AIR);
         helper.setBlock(BLOCK, Blocks.FURNACE);
         AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(BLOCK, AbstractFurnaceBlockEntity.class);
-        Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
         player.containerMenu = furnace.createMenu(1, player.getInventory(), player);
         furnace.setItem(0, new ItemStack(Items.RAW_IRON));
         try {
@@ -567,17 +567,17 @@ public final class ResearchGameTests {
         return ground / player.getDestroySpeed(Blocks.STONE.defaultBlockState());
     }
 
-    /** Thorns damage a pig takes from a player is 40% higher when that player wears researched Black Opal leggings. */
+    /** Thorns damage a pig takes from a player doubles when that player wears a researched Black Opal chestplate. */
     public static void barbedSharpensThorns(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
-        helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, leggings), 2.0F, "Thorns without research");
-        float barbed = thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), leggings);
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.CHESTPLATE);
+        helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, chestplate), 2.0F, "Thorns without research");
+        float barbed = thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate);
         helper.assertTrue(Math.abs(barbed - 2.0F * Barbed.DAMAGE) < 1e-4, "Thorns with Barbed dealt " + barbed);
         helper.succeed();
     }
 
-    private static float thornsDealt(GameTestHelper helper, ResearchData research, Item leggings) {
-        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+    private static float thornsDealt(GameTestHelper helper, ResearchData research, Item chestplate) {
+        Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
         Pig pig = helper.spawn(EntityTypes.PIG, BLOCK.above());
         float before = pig.getHealth();
         pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().thorns(player), 2.0F);
