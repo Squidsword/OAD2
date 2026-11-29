@@ -1,5 +1,6 @@
 package squidsword.oad2.research;
 
+import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -86,13 +87,23 @@ class ResearchDataTest {
     @Test
     void codecRoundTripsEveryField() {
         ResearchData research = ResearchData.EMPTY
+                .withTutorialSeen()
                 .discover(Oad2Tier.PINK_SAPPHIRE)
                 .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
                 .mine(Oad2Tier.BLACK_OPAL)
                 .consume(Oad2Tier.ETERNIUM, 70_000)
                 .consume(null, 5);
+        assertTrue(research.tutorialSeen());
 
         var json = ResearchData.CODEC.encodeStart(JsonOps.INSTANCE, research).getOrThrow();
         assertEquals(research, ResearchData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+    }
+
+    @Test
+    void oldSavesLoadWithTheTutorialUnseen() {
+        ResearchData research = ResearchData.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"discovered\": [\"pink_sapphire\"]}")).getOrThrow();
+
+        assertTrue(research.isDiscovered(Oad2Tier.PINK_SAPPHIRE));
+        assertFalse(research.tutorialSeen());
     }
 }

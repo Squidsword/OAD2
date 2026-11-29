@@ -779,6 +779,17 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
+    public static void tutorialButtonMarksTheTutorialSeen(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
+        ResearchTableMenu menu = new ResearchTableMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+
+        helper.assertTrue(menu.clickMenuButton(player, ResearchTableMenu.TUTORIAL_BUTTON), "Tutorial button");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).tutorialSeen(), "Tutorial seen");
+        helper.assertTrue(Services.PLATFORM.getResearch(player).isDiscovered(Oad2Tier.PINK_SAPPHIRE), "Research kept");
+        helper.succeed();
+    }
+
     private static Pig ignitedPig(GameTestHelper helper, Player attacker, Item sword) {
         Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK);
         new Ignite(LevelBasedValue.perLevel(4)).apply(helper.getLevel(), 1, new EnchantedItemInUse(new ItemStack(sword), EquipmentSlot.MAINHAND, attacker, stack -> {

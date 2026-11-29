@@ -159,4 +159,9 @@ public class Oad2FabricGameTests {
     public void upgradeGemCost(GameTestHelper helper) {
         ResearchGameTests.upgradesCostTheTiersOwnGem(helper);
     }
+
+    @GameTest
+    public void tutorialSeen(GameTestHelper helper) {
+        ResearchGameTests.tutorialButtonMarksTheTutorialSeen(helper);
+    }
 }
