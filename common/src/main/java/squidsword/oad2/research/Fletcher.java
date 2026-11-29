@@ -8,7 +8,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** Mythril's Toolmaking upgrade, with a Mythril sword or axe or better holstered: Infinity also spares tipped and spectral arrows. */
+/** Aetherite's Signature upgrade, with an Aetherite sword, axe or spear or better in the inventory: Infinity also spares tipped and spectral arrows. */
 public final class Fletcher {
 
     public static boolean spares(LivingEntity holder, ItemStack weapon, ItemStack ammo) {

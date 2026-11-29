@@ -403,9 +403,9 @@ public final class ResearchGameTests {
         return !helper.getLevel().getBlockState(pos).is(Blocks.FARMLAND);
     }
 
-    /** An Infinity bow keeps tipped arrows when a Mythril sword is holstered with Fletcher; otherwise each shot uses one up. */
+    /** An Infinity bow keeps tipped arrows when an Aetherite sword is carried with Fletcher; otherwise each shot uses one up. */
     public static void fletcherExtendsInfinity(GameTestHelper helper) {
-        ResearchData fletcher = research(Oad2Tier.MYTHRIL, ResearchUpgrade.FLETCHER);
+        ResearchData fletcher = research(Oad2Tier.AETHERITE, ResearchUpgrade.FLETCHER);
         helper.assertValueEqual(arrowsLeft(helper, ResearchData.EMPTY, true, Items.TIPPED_ARROW), 4, "Tipped arrows without research");
         helper.assertValueEqual(arrowsLeft(helper, fletcher, true, Items.TIPPED_ARROW), 5, "Tipped arrows with Fletcher");
         helper.assertValueEqual(arrowsLeft(helper, fletcher, true, Items.SPECTRAL_ARROW), 5, "Spectral arrows with Fletcher");
@@ -414,7 +414,7 @@ public final class ResearchGameTests {
     }
 
     private static int arrowsLeft(GameTestHelper helper, ResearchData research, boolean infinity, Item arrow) {
-        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD));
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.AETHERITE, Oad2ToolType.SWORD));
         ItemStack bow = new ItemStack(Items.BOW);
         if (infinity) {
             bow.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), 1);
