@@ -466,6 +466,20 @@ public final class ResearchGameTests {
         return player.totalExperience;
     }
 
+    /** Vanilla drops 100 of a level-30 player's 1395 points on death; researched Pink Sapphire boots drop them all. */
+    public static void afterglowDropsAllExperience(GameTestHelper helper) {
+        Item boots = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS);
+        helper.assertValueEqual(deathExperience(helper, ResearchData.EMPTY, boots), 100, "Death experience without research");
+        helper.assertValueEqual(deathExperience(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.AFTERGLOW), boots), 1395, "Death experience with Afterglow");
+        helper.succeed();
+    }
+
+    private static int deathExperience(GameTestHelper helper, ResearchData research, Item boots) {
+        Player player = player(helper, research, EquipmentSlot.FEET, boots);
+        player.giveExperienceLevels(30);
+        return player.getExperienceReward(helper.getLevel(), null);
+    }
+
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
     public static void gourmandSpeedsEating(GameTestHelper helper) {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);

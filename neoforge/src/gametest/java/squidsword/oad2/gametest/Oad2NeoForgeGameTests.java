@@ -38,7 +38,8 @@ public class Oad2NeoForgeGameTests {
             Map.entry("molten_core", ResearchGameTests::moltenCoreSprintsWhileHungry),
             Map.entry("gourmand", ResearchGameTests::gourmandSpeedsEating),
             Map.entry("siphon", ResearchGameTests::siphonPullsOrbsFromFurther),
-            Map.entry("siphon_experience", ResearchGameTests::siphonBoostsExperience));
+            Map.entry("siphon_experience", ResearchGameTests::siphonBoostsExperience),
+            Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience));
 
     public Oad2NeoForgeGameTests(IEventBus eventBus) {
         eventBus.addListener(RegisterEvent.class, event -> event.register(Registries.TEST_FUNCTION,

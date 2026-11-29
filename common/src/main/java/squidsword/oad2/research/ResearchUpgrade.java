@@ -52,6 +52,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     MOLTEN_CORE(Oad2Tier.EMPYRIUM, Gear.CHESTPLATE, "molten_core", 1, 24),
     GOURMAND(Oad2Tier.PINK_SAPPHIRE, Gear.CHESTPLATE, "gourmand", 1, 24),
     SIPHON(Oad2Tier.PINK_SAPPHIRE, Gear.LEGGINGS, "siphon", 1, 24),
+    AFTERGLOW(Oad2Tier.PINK_SAPPHIRE, Gear.BOOTS, "afterglow", 1, 24),
     CROP_HARVEST(Gear.HOE, ResearchSection.ECONOMY, "crop_harvest", 2, 6, new Effect("crop_growth", 8, true)),
     BONUS_ORE(Gear.GATHERING, ResearchSection.ECONOMY, "bonus_ore", 2, 12, new Effect("bonus_ore", 6, true));
 

@@ -99,4 +99,9 @@ public class Oad2FabricGameTests {
     public void siphonExperience(GameTestHelper helper) {
         ResearchGameTests.siphonBoostsExperience(helper);
     }
+
+    @GameTest
+    public void afterglow(GameTestHelper helper) {
+        ResearchGameTests.afterglowDropsAllExperience(helper);
+    }
 }
