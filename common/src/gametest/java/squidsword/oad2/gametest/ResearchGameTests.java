@@ -17,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import squidsword.oad2.research.Barbed;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -579,7 +578,7 @@ public final class ResearchGameTests {
 
     private static float thornsDealt(GameTestHelper helper, ResearchData research, Item leggings) {
         Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
-        Zombie zombie = helper.spawn(EntityType.ZOMBIE, BLOCK.above());
+        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, BLOCK.above());
         float before = zombie.getHealth();
         zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().thorns(player), 2.0F);
         float dealt = before - zombie.getHealth();
