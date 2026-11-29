@@ -71,12 +71,6 @@ public final class ResearchMining {
                 }
             }
         }
-
-        Oad2Tier digTier = Oad2Items.TIERS.get(tool.getItem());
-        if (digTier != null && isExcavationTool(tool) && tool.isDamaged()
-                && serverLevel.getRandom().nextDouble() * 100 < research.value(ResearchUpgrade.EXCAVATION, 1, digTier)) {
-            tool.setDamageValue(tool.getDamageValue() - 1);
-        }
     }
 
     /** Blocks whose natural copies earn research or Yield, so player-placed ones are remembered and excluded. */
@@ -97,10 +91,6 @@ public final class ResearchMining {
     public static int rolls(double percent, ServerLevel level) {
         int guaranteed = (int) (percent / 100);
         return guaranteed + (level.getRandom().nextDouble() * 100 < percent - guaranteed * 100 ? 1 : 0);
-    }
-
-    private static boolean isExcavationTool(ItemStack stack) {
-        return stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS);
     }
 
     private static boolean hasSilkTouch(ServerLevel level, ItemStack tool) {

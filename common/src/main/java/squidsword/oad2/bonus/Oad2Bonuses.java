@@ -30,7 +30,8 @@ import java.util.Set;
 public final class Oad2Bonuses {
 
     private static final List<Holder<Attribute>> ATTRIBUTES = List.of(
-            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY);
+            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY,
+            Attributes.ENTITY_INTERACTION_RANGE, Attributes.BLOCK_INTERACTION_RANGE);
 
     /** Research upgrades that grant an attribute, shown inside the item's vanilla attribute lines. */
     public static final Set<ResearchUpgrade> ATTRIBUTE_RESEARCH = Set.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.TOUGHNESS);
@@ -73,9 +74,11 @@ public final class Oad2Bonuses {
         if (slot == EquipmentSlot.MAINHAND) {
             if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) {
                 bonuses.put(Attributes.ATTACK_DAMAGE, research.value(ResearchUpgrade.COMBAT, 0, tier));
+                bonuses.put(Attributes.ENTITY_INTERACTION_RANGE, research.value(ResearchUpgrade.COMBAT, 1, tier));
             }
             if (stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS)) {
                 bonuses.put(Attributes.MINING_EFFICIENCY, research.value(ResearchUpgrade.EXCAVATION, 0, tier));
+                bonuses.put(Attributes.BLOCK_INTERACTION_RANGE, research.value(ResearchUpgrade.EXCAVATION, 1, tier));
             }
         } else if (isArmorIn(stack, slot)) {
             bonuses.put(Attributes.ARMOR_TOUGHNESS, research.value(ResearchUpgrade.TOUGHNESS, 0, tier));

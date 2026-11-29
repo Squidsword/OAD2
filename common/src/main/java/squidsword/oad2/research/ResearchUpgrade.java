@@ -21,9 +21,9 @@ import java.util.Optional;
 
 public enum ResearchUpgrade implements StringRepresentable {
     COMBAT(Gear.WEAPONS, ResearchSection.TOOLMAKING, "combat", 2, 12,
-            new Effect("combat_damage", 0.5F, false), new Effect("combat_xp", 8, true)),
+            new Effect("combat_damage", 0.5F, false), new Effect("combat_reach", 0.1F, false)),
     EXCAVATION(Gear.DIGGING, ResearchSection.TOOLMAKING, "excavation", 2, 12,
-            new Effect("excavation_efficiency", 1, false), new Effect("excavation_durability", 4, true)),
+            new Effect("excavation_efficiency", 1, false), new Effect("excavation_reach", 0.1F, false)),
     RAVENOUS(Oad2Tier.MYTHRIL, Gear.BOOTS, "ravenous", 1, 24),
     TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, "torchbearer", 1, 24),
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, "deepdelve", 1, 24),
