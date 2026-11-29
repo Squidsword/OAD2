@@ -44,6 +44,7 @@ public class Oad2NeoForge {
             event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, helper -> {
                 helper.register(Constants.id("research"), NeoForgePlatformHelper.RESEARCH);
                 helper.register(Constants.id("placed_ores"), NeoForgePlatformHelper.PLACED_ORES);
+                helper.register(Constants.id("everlit_torches"), NeoForgePlatformHelper.EVERLIT_TORCHES);
                 helper.register(Constants.id("soil"), NeoForgePlatformHelper.SOIL);
                 helper.register(Constants.id("air_discarded"), NeoForgePlatformHelper.AIR_DISCARDED);
             });

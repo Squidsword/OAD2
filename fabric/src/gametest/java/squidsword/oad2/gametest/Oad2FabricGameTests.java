@@ -51,6 +51,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void everlit(GameTestHelper helper) {
+        ResearchGameTests.everlitTorchesGainInfinity(helper);
+    }
+
+    @GameTest
     public void quickfire(GameTestHelper helper) {
         ResearchGameTests.quickfireSpeedsSmelting(helper);
     }

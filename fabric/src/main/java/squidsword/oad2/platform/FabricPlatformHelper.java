@@ -28,6 +28,8 @@ public class FabricPlatformHelper implements IPlatformHelper {
             builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT)).initializer(Map::of));
     private static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentRegistry.create(Constants.id("placed_ores"),
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
+    private static final AttachmentType<Set<Long>> EVERLIT_TORCHES = AttachmentRegistry.create(Constants.id("everlit_torches"),
+            builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
     private static final AttachmentType<Set<Long>> AIR_DISCARDED = AttachmentRegistry.create(Constants.id("air_discarded"),
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)));
     private static final AttachmentType<ResearchData> RESEARCH = AttachmentRegistry.create(Constants.id("research"),
@@ -68,21 +70,35 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public boolean isPlayerPlaced(Level level, BlockPos pos) {
-        return placed(level.getChunkAt(pos)).contains(pos.asLong());
+        return isMarked(level, pos, PLACED_ORES);
     }
 
     @Override
     public void setPlayerPlaced(Level level, BlockPos pos, boolean placed) {
-        LevelChunk chunk = level.getChunkAt(pos);
-        Set<Long> positions = new HashSet<>(placed(chunk));
-        if (placed ? positions.add(pos.asLong()) : positions.remove(pos.asLong())) {
-            chunk.setAttached(PLACED_ORES, Set.copyOf(positions));
-            chunk.markUnsaved();
-        }
+        mark(level, pos, PLACED_ORES, placed);
     }
 
-    private static Set<Long> placed(LevelChunk chunk) {
-        return chunk.getAttachedOrCreate(PLACED_ORES);
+    @Override
+    public boolean isEverlit(Level level, BlockPos pos) {
+        return isMarked(level, pos, EVERLIT_TORCHES);
+    }
+
+    @Override
+    public void setEverlit(Level level, BlockPos pos, boolean everlit) {
+        mark(level, pos, EVERLIT_TORCHES, everlit);
+    }
+
+    private static boolean isMarked(Level level, BlockPos pos, AttachmentType<Set<Long>> type) {
+        return level.getChunkAt(pos).getAttachedOrCreate(type).contains(pos.asLong());
+    }
+
+    private static void mark(Level level, BlockPos pos, AttachmentType<Set<Long>> type, boolean marked) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        Set<Long> positions = new HashSet<>(chunk.getAttachedOrCreate(type));
+        if (marked ? positions.add(pos.asLong()) : positions.remove(pos.asLong())) {
+            chunk.setAttached(type, Set.copyOf(positions));
+            chunk.markUnsaved();
+        }
     }
 
     @Override

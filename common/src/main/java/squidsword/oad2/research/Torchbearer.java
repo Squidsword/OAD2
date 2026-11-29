@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -29,8 +30,7 @@ public final class Torchbearer {
         if (torch.isEmpty() || !(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) {
             return false;
         }
-        ItemStack placed = ResearchUpgrade.EVERLIT.isActive(player) ? torch.copy() : torch;
-        BlockPlaceContext context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, placed, hit);
+        BlockPlaceContext context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, torch, hit);
         if (((BlockItem) torch.getItem()).place(context).consumesAction()) {
             player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             playPlaceSound(player, context.getClickedPos());
@@ -50,10 +50,15 @@ public final class Torchbearer {
     private static ItemStack torch(Inventory inventory) {
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (stack.is(Items.TORCH) || stack.is(Items.SOUL_TORCH) || stack.is(Items.COPPER_TORCH)) {
+            if (isTorch(stack.getItem())) {
                 return stack;
             }
         }
         return ItemStack.EMPTY;
+    }
+
+    /** Plain, soul and copper torches. A wall torch's block gives its standing item. */
+    public static boolean isTorch(Item item) {
+        return item == Items.TORCH || item == Items.SOUL_TORCH || item == Items.COPPER_TORCH;
     }
 }

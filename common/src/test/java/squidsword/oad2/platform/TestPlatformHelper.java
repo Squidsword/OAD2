@@ -56,6 +56,15 @@ public class TestPlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public boolean isEverlit(Level level, BlockPos pos) {
+        return false;
+    }
+
+    @Override
+    public void setEverlit(Level level, BlockPos pos, boolean everlit) {
+    }
+
+    @Override
     public float getSoilBonus(Level level, BlockPos pos) {
         return 0;
     }

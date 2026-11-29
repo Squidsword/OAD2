@@ -1,6 +1,7 @@
 package squidsword.oad2.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -261,6 +262,30 @@ public final class ResearchGameTests {
         helper.assertValueEqual(torchesLeft(helper, everlit, empyrium), 5, "Everlit with an Empyrium pickaxe");
         helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
         helper.succeed();
+    }
+
+    /** With Everlit and an Empyrium pickaxe carried, a torch placed by hand isn't used up and drops nothing when broken. A normal torch still drops. */
+    public static void everlitTorchesGainInfinity(GameTestHelper helper) {
+        ResearchData everlit = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.EVERLIT);
+        helper.setBlock(BLOCK, Blocks.STONE);
+        helper.assertValueEqual(placeAndBreakTorch(helper, everlit), 5, "Everlit torches after placing");
+        helper.assertItemEntityNotPresent(Items.TORCH);
+        helper.assertValueEqual(placeAndBreakTorch(helper, ResearchData.EMPTY), 4, "Plain torches after placing");
+        helper.assertItemEntityPresent(Items.TORCH);
+        helper.succeed();
+    }
+
+    private static int placeAndBreakTorch(GameTestHelper helper, ResearchData research) {
+        helper.killAllEntitiesOfClass(ItemEntity.class);
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.TORCH);
+        ItemStack torches = player.getMainHandItem();
+        torches.setCount(5);
+        player.getInventory().setItem(20, new ItemStack(tool(Oad2Tier.EMPYRIUM, Oad2ToolType.PICKAXE)));
+        player.setXRot(90);
+        helper.placeAt(player, torches, BLOCK, Direction.UP);
+        helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
+        helper.getLevel().destroyBlock(helper.absolutePos(BLOCK.above()), true);
+        return torches.getCount();
     }
 
     private static int torchesLeft(GameTestHelper helper, ResearchData research, Item pickaxe) {

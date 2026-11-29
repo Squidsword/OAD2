@@ -76,6 +76,24 @@ public interface IPlatformHelper {
     void setPlayerPlaced(Level level, BlockPos pos, boolean placed);
 
     /**
+     * Checks whether the torch at this position was placed for free by Everlit.
+     *
+     * @param level The level.
+     * @param pos   The position.
+     * @return True if Everlit placed it.
+     */
+    boolean isEverlit(Level level, BlockPos pos);
+
+    /**
+     * Marks or clears a position as an Everlit torch, saved with the chunk.
+     *
+     * @param level   The level.
+     * @param pos     The position.
+     * @param everlit Whether Everlit placed it.
+     */
+    void setEverlit(Level level, BlockPos pos, boolean everlit);
+
+    /**
      * Gets the growth bonus, in percent, that a farmland block got from the hoe that tilled it.
      *
      * @param level The level.
