@@ -86,11 +86,6 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void scavenger(GameTestHelper helper) {
-        ResearchGameTests.scavengerWidensPickup(helper);
-    }
-
-    @GameTest
     public void gourmand(GameTestHelper helper) {
         ResearchGameTests.gourmandSpeedsEating(helper);
     }

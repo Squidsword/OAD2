@@ -452,26 +452,6 @@ public final class ResearchGameTests {
         }
     }
 
-    /** An item 1.8 blocks away is out of vanilla's pickup reach, but a player in researched Black Opal leggings picks it up. */
-    public static void scavengerWidensPickup(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
-        helper.assertFalse(picksUp(helper, ResearchData.EMPTY, leggings), "Pickup without research");
-        helper.assertTrue(picksUp(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.SCAVENGER), leggings), "Pickup with Scavenger");
-        helper.succeed();
-    }
-
-    private static boolean picksUp(GameTestHelper helper, ResearchData research, Item leggings) {
-        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
-        Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
-        player.snapTo(feet.x, feet.y, feet.z, 0, 0);
-        ItemEntity item = new ItemEntity(helper.getLevel(), feet.x + 1.8, feet.y, feet.z, new ItemStack(Items.DIAMOND));
-        helper.getLevel().addFreshEntity(item);
-        player.aiStep();
-        boolean picked = item.isRemoved();
-        item.discard();
-        return picked;
-    }
-
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
     public static void gourmandSpeedsEating(GameTestHelper helper) {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
@@ -484,22 +464,22 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** An orb 10 blocks away sits still for a plain player, and drifts toward one in researched Eternium boots. */
+    /** An orb 10 blocks away sits still for a plain player, and drifts toward one in researched Black Opal leggings. */
     @SuppressWarnings("removal")
     public static void siphonPullsOrbsFromFurther(GameTestHelper helper) {
-        Item boots = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.BOOTS);
-        double base = orbPull(helper, ResearchData.EMPTY, boots);
-        double pull = orbPull(helper, research(Oad2Tier.ETERNIUM, ResearchUpgrade.SIPHON), boots);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
+        double base = orbPull(helper, ResearchData.EMPTY, leggings);
+        double pull = orbPull(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.SIPHON), leggings);
         helper.assertTrue(base == 0, "An orb was pulled " + base + " toward a plain player");
         helper.assertTrue(pull > 0, "An orb was pulled " + pull + " toward a Siphon player");
         helper.succeed();
     }
 
     @SuppressWarnings("removal")
-    private static double orbPull(GameTestHelper helper, ResearchData research, Item boots) {
+    private static double orbPull(GameTestHelper helper, ResearchData research, Item leggings) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(leggings));
         Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
         player.snapTo(feet);
         ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), feet.x + 10, feet.y, feet.z, 1);

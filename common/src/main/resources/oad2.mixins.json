@@ -38,6 +38,7 @@
     "AnvilScreenMixin",
     "EnchantmentScreenMixin",
     "GameRendererMixin",
+    "LocalPlayerMixin",
     "UseDurationMixin"
   ],
   "server": [],

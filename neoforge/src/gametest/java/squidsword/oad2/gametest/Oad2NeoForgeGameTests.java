@@ -36,7 +36,6 @@ public class Oad2NeoForgeGameTests {
             Map.entry("soft_landing", ResearchGameTests::softLandingSparesFarmland),
             Map.entry("fletcher", ResearchGameTests::fletcherExtendsInfinity),
             Map.entry("molten_core", ResearchGameTests::moltenCoreSprintsWhileHungry),
-            Map.entry("scavenger", ResearchGameTests::scavengerWidensPickup),
             Map.entry("gourmand", ResearchGameTests::gourmandSpeedsEating),
             Map.entry("siphon", ResearchGameTests::siphonPullsOrbsFromFurther));
 
