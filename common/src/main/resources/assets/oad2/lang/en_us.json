@@ -170,7 +170,7 @@
   "research.oad2.guide.open": "Click for info",
   "research.oad2.guide.close": "Close",
   "research.oad2.guide.spawn_chance.title": "How does ore generation work?",
-  "research.oad2.guide.spawn_chance.body": "There are invisible ores around the map. Each one rolls a value between \u00a7b0\u00a7r and \u00a7b1\u00a7r. If your \u00a7achance\u00a7r is higher than the roll, the ores spawn!\n\nAs your \u00a7achance\u00a7r increases, you can return to \u00a7eold mines\u00a7r and find ores that you wouldn't have seen before.\n\nIn multiplayer, ores use the best \u00a7achance\u00a7r of any player nearby, and everyone can mine them. You'll still need a pickaxe from the previous tier to mine them though.",
+  "research.oad2.guide.spawn_chance.body": "There are invisible ores around the map. Each one rolls a value between \u00a7b0\u00a7r and \u00a7b1\u00a7r. If your \u00a7achance\u00a7r is higher than the roll, the ores spawn!\n\nAs your \u00a7achance\u00a7r increases, you can return to \u00a7eold mines\u00a7r and find ores that you wouldn't have seen before.\n\nIn multiplayer, ores use the best \u00a7achance\u00a7r of any player nearby. Anyone can mine them, though you'll still need a pickaxe from the previous tier.",
   "research.oad2.details.crop_harvest": "Farmland you till remembers this value\nCrops on it grow faster permanently",
   "research.oad2.section.discovery": "Discovery",
   "research.oad2.section.signature": "Signature",
