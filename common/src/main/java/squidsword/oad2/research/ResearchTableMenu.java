@@ -25,6 +25,8 @@ import java.util.function.UnaryOperator;
 public class ResearchTableMenu extends AbstractContainerMenu {
 
     public static final int DISCOVER_COST = 32;
+    /** Every upgrade also takes one of the tier's own gem, so a tier can't be maxed without finding its ore. */
+    public static final int GEM_COST = 1;
     /** Holding the consume button can fire several clicks a tick, so the chime is spaced out. */
     private static final int CONSUME_SOUND_TICKS = 4;
     /** A consume this long after the last one counts as a fresh click rather than part of a hold. */
@@ -154,14 +156,15 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     public boolean canUpgrade(Oad2Tier tier, ResearchUpgrade upgrade, Player player) {
         int level = level(tier, upgrade);
-        return isDiscovered(tier) && upgrade.appliesTo(tier) && level < upgrade.maxLevel() && canAfford(tier, upgrade.cost(level + 1), player);
+        return isDiscovered(tier) && upgrade.appliesTo(tier) && level < upgrade.maxLevel() && canAfford(tier, upgrade.cost(level + 1), player)
+                && hasGemCost(tier, player);
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id >= 0 && id < TIERS.length) {
             Oad2Tier tier = TIERS[id];
-            return canDiscover(tier, player) && purchase(player, tier, DISCOVER_COST, SoundEvents.ENCHANTMENT_TABLE_USE,
+            return canDiscover(tier, player) && purchase(player, tier, DISCOVER_COST, 0, SoundEvents.ENCHANTMENT_TABLE_USE,
                     research -> research.discover(tier));
         }
         int slot = id - TIERS.length;
@@ -169,7 +172,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
             Oad2Tier tier = TIERS[slot / UPGRADES.length];
             ResearchUpgrade upgrade = UPGRADES[slot % UPGRADES.length];
             return canUpgrade(tier, upgrade, player) && purchase(player, tier, upgrade.cost(level(tier, upgrade) + 1),
-                    SoundEvents.SMITHING_TABLE_USE, research -> research.upgrade(tier, upgrade));
+                    GEM_COST, SoundEvents.SMITHING_TABLE_USE, research -> research.upgrade(tier, upgrade));
         }
         int index = slot - levels.length;
         if (index >= 0 && index <= TIERS.length) {
@@ -209,10 +212,10 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), true, Integer.MAX_VALUE, player.inventoryMenu.getCraftSlots());
     }
 
-    private boolean purchase(Player player, Oad2Tier tier, int cost, SoundEvent sound, UnaryOperator<ResearchData> change) {
+    private boolean purchase(Player player, Oad2Tier tier, int cost, int gemCost, SoundEvent sound, UnaryOperator<ResearchData> change) {
         access.execute((level, pos) -> {
-            Item material = Oad2Items.previousMaterial(tier);
-            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(material), false, cost, player.inventoryMenu.getCraftSlots());
+            take(player, Oad2Items.previousMaterial(tier), cost);
+            take(player, gem(tier), gemCost);
             player.inventoryMenu.broadcastChanges();
             ResearchData research = change.apply(Services.PLATFORM.getResearch(player));
             Services.PLATFORM.setResearch(player, research);
@@ -223,9 +226,20 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         return true;
     }
 
-    private static boolean canAfford(Oad2Tier tier, int cost, Player player) {
-        Item material = Oad2Items.previousMaterial(tier);
-        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(material), true, cost, player.inventoryMenu.getCraftSlots()) >= cost;
+    public static boolean canAfford(Oad2Tier tier, int cost, Player player) {
+        return has(player, Oad2Items.previousMaterial(tier), cost);
+    }
+
+    public static boolean hasGemCost(Oad2Tier tier, Player player) {
+        return has(player, gem(tier), GEM_COST);
+    }
+
+    private static boolean has(Player player, Item item, int count) {
+        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), true, count, player.inventoryMenu.getCraftSlots()) >= count;
+    }
+
+    private static void take(Player player, Item item, int count) {
+        player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), false, count, player.inventoryMenu.getCraftSlots());
     }
 
     private void sync(ResearchData research) {

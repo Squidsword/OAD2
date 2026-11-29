@@ -58,6 +58,7 @@ import squidsword.oad2.research.Bountiful;
 import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
+import squidsword.oad2.research.ResearchTableMenu;
 import squidsword.oad2.research.Everburn;
 import squidsword.oad2.research.Foresight;
 import squidsword.oad2.research.Horsemanship;
@@ -603,6 +604,26 @@ public final class ResearchGameTests {
                 base.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) + reach, "Entity interaction range");
         AttackRange range = new ItemStack(spear).get(DataComponents.ATTACK_RANGE);
         helper.assertValueEqual(range.effectiveMaxRange(researched), range.effectiveMaxRange(base) + (float) reach, "Spear max reach");
+        helper.succeed();
+    }
+
+    /** An upgrade costs its previous material plus one of the tier's own gem: without the gem nothing is taken, with it both are. */
+    public static void upgradesCostTheTiersOwnGem(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
+        ResearchTableMenu menu = new ResearchTableMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        Item pinkSapphire = Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE);
+        int button = ResearchTableMenu.upgradeButton(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT);
+        player.getInventory().add(new ItemStack(Items.DIAMOND, ResearchUpgrade.COMBAT.cost(1)));
+
+        helper.assertFalse(menu.clickMenuButton(player, button), "Upgrade without Pink Sapphire");
+        helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), ResearchUpgrade.COMBAT.cost(1), "Diamonds kept");
+
+        player.getInventory().add(new ItemStack(pinkSapphire));
+        helper.assertTrue(menu.clickMenuButton(player, button), "Upgrade with Pink Sapphire");
+        helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 0, "Diamonds taken");
+        helper.assertValueEqual(player.getInventory().countItem(pinkSapphire), 0, "Pink Sapphire taken");
+        helper.assertValueEqual(menu.level(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT), 1, "Combat level");
         helper.succeed();
     }
 

@@ -124,4 +124,9 @@ public class Oad2FabricGameTests {
     public void combatSpear(GameTestHelper helper) {
         ResearchGameTests.combatResearchCoversSpears(helper);
     }
+
+    @GameTest
+    public void upgradeGemCost(GameTestHelper helper) {
+        ResearchGameTests.upgradesCostTheTiersOwnGem(helper);
+    }
 }

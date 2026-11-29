@@ -46,7 +46,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int HEADER_HEIGHT = 30;
     private static final int ROW_HEIGHT = 24;
     private static final int SCROLLBAR = 3;
-    private static final int UPGRADE_BUTTON_WIDTH = 50;
+    private static final int UPGRADE_BUTTON_WIDTH = 58;
     private static final int SECTION_HEIGHT = 16;
     private static final int DISCOVERY_HEIGHT = 38;
     private static final DecimalFormat RARITY_FORMAT = new DecimalFormat("0.#");
@@ -62,6 +62,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     static final int TEXT_DIM = 0xFF8C8496;
     private static final int MASTERED = 0xFF7FE08A;
     private static final int DIAMOND = 0xFF55FFFF;
+    private static final int MISSING = 0xFFE0707A;
 
     private static final int REVIEW_BUTTON_WIDTH = 100;
     /** Mastered tiers the player switched to their upgrades. They stay there until the player goes back to the lore. */
@@ -491,8 +492,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.centeredText(font, Component.translatable("research.oad2.max"), buttonX + UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, MASTERED);
             return;
         }
-        extractCostButton(graphics, Oad2Items.previousMaterial(tier), String.valueOf(upgrade.cost(level + 1)),
-                menu.canUpgrade(tier, upgrade, minecraft.player), color, buttonX, buttonY, mouseX, mouseY);
+        extractCostButton(graphics, tier, upgrade.cost(level + 1), menu.canUpgrade(tier, upgrade, minecraft.player), color, buttonX, buttonY, mouseX, mouseY);
     }
 
     private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height) {
@@ -551,12 +551,21 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         graphics.fill(x + 2, y + 2, x + width - 2, y + height - 2, enabled ? dim(color, fillDivisor) : LOCKED);
     }
 
-    private void extractCostButton(GuiGraphicsExtractor graphics, Item item, String label, boolean enabled, int color, int x, int y, int mouseX, int mouseY) {
+    /** The previous material and its count, then a small own gem and its count. A missing one's count turns red. */
+    private void extractCostButton(GuiGraphicsExtractor graphics, Oad2Tier tier, int cost, boolean enabled, int color, int x, int y, int mouseX, int mouseY) {
         boolean hovered = enabled && isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)
                 && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
         extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
-        graphics.item(new ItemStack(item), x + 4, y + 3);
-        graphics.text(font, label, x + 24, y + 7, enabled ? 0xFFFFFFFF : TEXT_DIM, false);
+        graphics.item(new ItemStack(Oad2Items.previousMaterial(tier)), x + 3, y + 3);
+        graphics.text(font, String.valueOf(cost), x + 21, y + 7, costColor(enabled, ResearchTableMenu.canAfford(tier, cost, minecraft.player)), false);
+        int gemX = x + UPGRADE_BUTTON_WIDTH - 22;
+        extractSmallItem(graphics, Oad2Items.MATERIALS.get(tier), gemX, y + 5);
+        graphics.text(font, String.valueOf(ResearchTableMenu.GEM_COST), gemX + 13, y + 7,
+                costColor(enabled, ResearchTableMenu.hasGemCost(tier, minecraft.player)), false);
+    }
+
+    private static int costColor(boolean enabled, boolean has) {
+        return enabled ? 0xFFFFFFFF : has ? TEXT_DIM : MISSING;
     }
 
     private static String format(ResearchUpgrade.Effect effect, int completed) {
