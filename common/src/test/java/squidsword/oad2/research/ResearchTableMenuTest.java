@@ -88,7 +88,7 @@ class ResearchTableMenuTest {
         assertTrue(client.isDiscovered(Oad2Tier.MYTHRIL));
         assertFalse(client.isDiscovered(Oad2Tier.BLACK_OPAL));
         assertEquals(1, client.level(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP));
-        assertEquals(0, client.level(Oad2Tier.MYTHRIL, ResearchUpgrade.KINDRED));
+        assertEquals(0, client.level(Oad2Tier.MYTHRIL, ResearchUpgrade.HERDER));
         assertEquals(1, client.mined(Oad2Tier.AETHERITE));
     }
 

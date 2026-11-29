@@ -39,6 +39,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.BowItem;
@@ -1105,28 +1109,75 @@ public final class ResearchGameTests {
         return (float) player.getDeltaMovement().z;
     }
 
-    /** Cows bred by a player in a researched Mythril helmet can breed again after 3000 ticks instead of 6000. */
+    /**
+     * Vanilla tempts from 10 blocks. A cow's goal and a goat's sensor pick a player 15 blocks away holding wheat only under a researched Mythril
+     * helmet, and a plain player at 12 doesn't beat that Herder to the goat.
+     */
     @SuppressWarnings("removal")
-    public static void kindredHalvesBreedingCooldown(GameTestHelper helper) {
-        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.HELMET);
-        helper.assertValueEqual(breedingCooldown(helper, ResearchData.EMPTY, helmet), 6000, "Breeding cooldown without research");
-        helper.assertValueEqual(breedingCooldown(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINDRED), helmet), 3000, "Breeding cooldown with Kindred");
+    public static void herderTemptsFromTwiceAsFar(GameTestHelper helper) {
+        ResearchData herder = research(Oad2Tier.MYTHRIL, ResearchUpgrade.HERDER);
+        helper.assertFalse(cowTempted(helper, ResearchData.EMPTY), "A cow followed a plain player from 15 blocks");
+        helper.assertTrue(cowTempted(helper, herder), "A cow ignored a Herder player 15 blocks away");
+
+        Goat goat = helper.spawnWithNoFreeWill(EntityTypes.GOAT, BLOCK);
+        ServerPlayer far = tempter(helper, ResearchData.EMPTY, goat, 15);
+        helper.assertTrue(goatTempter(helper, goat).isEmpty(), "A goat followed a plain player from 15 blocks");
+        far.connection.disconnect(Component.empty());
+        ServerPlayer farHerder = tempter(helper, herder, goat, 15);
+        ServerPlayer near = tempter(helper, ResearchData.EMPTY, goat, 12);
+        helper.assertTrue(goatTempter(helper, goat).filter(farHerder::equals).isPresent(), "A goat didn't follow the Herder player 15 blocks away");
+        farHerder.connection.disconnect(Component.empty());
+        near.connection.disconnect(Component.empty());
+        goat.discard();
         helper.succeed();
     }
 
+    /** Spawned with free will, since that's what keeps its goals. */
     @SuppressWarnings("removal")
-    private static int breedingCooldown(GameTestHelper helper, ResearchData research, Item helmet) {
+    private static boolean cowTempted(GameTestHelper helper, ResearchData research) {
+        Cow cow = helper.spawn(EntityTypes.COW, BLOCK);
+        ServerPlayer player = tempter(helper, research, cow, 15);
+        boolean tempted = cow.getGoalSelector().getAvailableGoals().stream().filter(goal -> goal.getGoal() instanceof TemptGoal).findFirst().orElseThrow().canUse();
+        cow.discard();
+        player.connection.disconnect(Component.empty());
+        return tempted;
+    }
+
+    private static Optional<Player> goatTempter(GameTestHelper helper, Goat goat) {
+        SensorType.FOOD_TEMPTATIONS.create().tick(helper.getLevel(), goat);
+        return goat.getBrain().getMemory(MemoryModuleType.TEMPTING_PLAYER);
+    }
+
+    @SuppressWarnings("removal")
+    private static ServerPlayer tempter(GameTestHelper helper, ResearchData research, Mob animal, double distance) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
-        Cow mother = helper.spawnWithNoFreeWill(EntityTypes.COW, BLOCK.above());
-        Cow father = helper.spawnWithNoFreeWill(EntityTypes.COW, BLOCK.above());
-        mother.setInLove(player);
-        mother.spawnChildFromBreeding(helper.getLevel(), father);
-        int cooldown = father.getAge();
-        helper.killAllEntitiesOfClass(Cow.class);
-        player.connection.disconnect(Component.empty());
-        return cooldown;
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.HELMET)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
+        player.snapTo(animal.position().add(distance, 0, 0));
+        return player;
+    }
+
+    /** A researched owner's hit passes through their own wolf. Another player's hit, or an owner's without research, still lands. */
+    public static void kinshipSparesYourPets(GameTestHelper helper) {
+        ResearchData kinship = research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP);
+        helper.assertValueEqual(petDamage(helper, kinship, true), 0.0F, "Damage from a Kinship owner");
+        helper.assertValueEqual(petDamage(helper, kinship, false), 2.0F, "Damage from another Kinship player");
+        helper.assertValueEqual(petDamage(helper, ResearchData.EMPTY, true), 2.0F, "Damage from an owner without research");
+        helper.succeed();
+    }
+
+    private static float petDamage(GameTestHelper helper, ResearchData research, boolean byOwner) {
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE);
+        Player owner = player(helper, research, EquipmentSlot.CHEST, chestplate);
+        Player attacker = byOwner ? owner : player(helper, research, EquipmentSlot.CHEST, chestplate);
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, BLOCK.above());
+        wolf.tame(owner);
+        float before = wolf.getHealth();
+        wolf.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(attacker), 2.0F);
+        float dealt = before - wolf.getHealth();
+        wolf.discard();
+        return dealt;
     }
 
     /** A 10 point orb mends 20 durability, Mending's 2 a point, or 40 under a researched Eternium helmet. */

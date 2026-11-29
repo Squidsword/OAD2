@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
-    "AnimalMixin",
     "AnvilMenuMixin",
     "AttributesMixin",
     "AttackRangeMixin",
@@ -41,6 +40,8 @@
     "ServerExplosionMixin",
     "ServerGamePacketListenerImplMixin",
     "SmithingTransformRecipeMixin",
+    "TemptGoalMixin",
+    "TemptingSensorMixin",
     "ThrownEnderpearlMixin",
     "TryToTameMixin"
   ],

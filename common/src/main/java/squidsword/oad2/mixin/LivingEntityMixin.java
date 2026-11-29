@@ -1,5 +1,6 @@
 package squidsword.oad2.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -7,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import squidsword.oad2.research.Barbed;
+import squidsword.oad2.research.Kinship;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -36,6 +38,12 @@ public abstract class LivingEntityMixin {
     @ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
     private float oad2$barbed(float damage, ServerLevel level, DamageSource source) {
         return Barbed.damage(source, damage);
+    }
+
+    /** Kinship: a researched owner's attacks pass through their pets, before any loader damage event or side effect like a wolf standing up. */
+    @ModifyReturnValue(method = "isInvulnerableTo", at = @At("RETURN"))
+    private boolean oad2$kinship(boolean invulnerable, ServerLevel level, DamageSource source) {
+        return invulnerable || Kinship.sparesPet((LivingEntity) (Object) this, source);
     }
 
     /** Undying: a Totem of Undying sometimes isn't used up. */

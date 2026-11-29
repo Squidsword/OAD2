@@ -231,6 +231,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void kinshipPets(GameTestHelper helper) {
+        ResearchGameTests.kinshipSparesYourPets(helper);
+    }
+
+    @GameTest
     public void marksman(GameTestHelper helper) {
         ResearchGameTests.marksmanDrawsFaster(helper);
     }
@@ -241,8 +246,8 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void kindred(GameTestHelper helper) {
-        ResearchGameTests.kindredHalvesBreedingCooldown(helper);
+    public void herder(GameTestHelper helper) {
+        ResearchGameTests.herderTemptsFromTwiceAsFar(helper);
     }
 
     @GameTest
