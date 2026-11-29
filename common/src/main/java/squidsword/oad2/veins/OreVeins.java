@@ -42,9 +42,9 @@ import java.util.Set;
  */
 public final class OreVeins {
 
-    public static final int SHOW_RADIUS = 128;
-    public static final int HIDE_RADIUS = 144;
-    public static final int RESEARCH_RADIUS = 160;
+    public static final int SHOW_RADIUS = 96;
+    public static final int HIDE_RADIUS = 112;
+    public static final int RESEARCH_RADIUS = 128;
     private static final int TICK_INTERVAL = 20;
     private static final int MAX_VEIN_BLOCKS = 8;
 
