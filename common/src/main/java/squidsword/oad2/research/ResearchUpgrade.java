@@ -22,9 +22,9 @@ import java.util.Optional;
 
 public enum ResearchUpgrade implements StringRepresentable {
     COMBAT(Gear.WEAPONS, ResearchSection.TOOLMAKING, "combat", 2, 12,
-            new Effect("combat_damage", 0.5F, false), new Effect("combat_reach", 0.2F, false)),
+            new Effect("combat_damage", 0.5F, false), new Effect("combat_reach", 0.2F, false, 3.0)),
     EXCAVATION(Gear.DIGGING, ResearchSection.TOOLMAKING, "excavation", 2, 12,
-            new Effect("excavation_efficiency", 1, false), new Effect("excavation_reach", 0.2F, false)),
+            new Effect("excavation_efficiency", 1, false), new Effect("excavation_reach", 0.2F, false, 4.5)),
     RAVENOUS(Oad2Tier.MYTHRIL, Gear.BOOTS, "ravenous", 1, 24),
     TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, "torchbearer", 1, 12),
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, "deepdelve", 1, 24),
@@ -87,8 +87,17 @@ public enum ResearchUpgrade implements StringRepresentable {
         }
     }
 
-    /** One stat an upgrade raises. Each completed level, across every tier so far, adds one step. */
-    public record Effect(String id, float step, boolean percent) {
+    /** One stat an upgrade raises. Each completed level, across every tier so far, adds one step. A base makes the pane show the total, not the bonus. */
+    public record Effect(String id, float step, boolean percent, double base) {
+
+        Effect(String id, float step, boolean percent) {
+            this(id, step, percent, 0);
+        }
+
+        /** The stat after this many levels, boosted by the Singularity multiplier. */
+        public double total(int levels, double multiplier) {
+            return base + step * levels * multiplier;
+        }
 
         public Component displayName() {
             return Component.translatable("research.oad2.effect." + id);
@@ -99,6 +108,11 @@ public enum ResearchUpgrade implements StringRepresentable {
             String key = "tooltip.oad2.effect." + id;
             return Language.getInstance().has(key) ? Component.translatable(key) : displayName();
         }
+    }
+
+    public Optional<Component> details() {
+        String key = "research.oad2.details." + id;
+        return Language.getInstance().has(key) ? Optional.of(Component.translatable(key)) : Optional.empty();
     }
 
     /** Set for upgrades unique to one tier. Generic upgrades appear on every tier's pane. */

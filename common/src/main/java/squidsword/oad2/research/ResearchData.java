@@ -115,7 +115,11 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
 
     /** Final Damage Reduction is exempt from the Singularity: scaled, it could reach 100%. */
     public double singularityMultiplier(ResearchUpgrade upgrade) {
-        return upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : 1 + singularityBonus() / 100;
+        return singularityMultiplier(upgrade, singularityBonus());
+    }
+
+    public static double singularityMultiplier(ResearchUpgrade upgrade, double singularityBonus) {
+        return upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : 1 + singularityBonus / 100;
     }
 
     public boolean has(ResearchUpgrade unique, Oad2Tier tier) {

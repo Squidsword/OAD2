@@ -76,6 +76,15 @@ class ResearchDataTest {
     }
 
     @Test
+    void reachTotalsAddResearchToTheSurvivalBase() {
+        ResearchUpgrade.Effect attackReach = ResearchUpgrade.COMBAT.effects().get(1);
+        ResearchUpgrade.Effect miningReach = ResearchUpgrade.EXCAVATION.effects().get(1);
+
+        assertEquals(5.4, attackReach.total(12, 1), 1e-6);
+        assertEquals(4.5 + 0.2 * 1.5, miningReach.total(1, 1.5), 1e-6);
+    }
+
+    @Test
     void costScalesWithTheNextLevel() {
         assertEquals(12, ResearchUpgrade.COMBAT.cost(1));
         assertEquals(24, ResearchUpgrade.COMBAT.cost(2));

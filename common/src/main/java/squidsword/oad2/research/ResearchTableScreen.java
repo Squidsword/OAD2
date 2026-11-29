@@ -57,6 +57,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int SECTION_HEIGHT = 16;
     private static final int DISCOVERY_HEIGHT = 38;
     private static final DecimalFormat RARITY_FORMAT = new DecimalFormat("0.#");
+    private static final DecimalFormat TOTAL_FORMAT = new DecimalFormat("0.0#");
     private static final int UPGRADE_BUTTON_HEIGHT = 22;
 
     private static final int PANEL = 0xFF231C2B;
@@ -658,6 +659,16 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int color = opaque(tier.nameColor());
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
         graphics.text(font, upgrade.displayName(), left + 6, y + 4, upgrade.onlyAt().map(onlyAt -> opaque(onlyAt.nameColor())).orElse(TEXT), false);
+        upgrade.details().ifPresent(details -> {
+            int size = font.width("?") + 4;
+            int helpX = left + 6 + font.width(upgrade.displayName()) + 2;
+            boolean hovered = isInside(mouseX, mouseY, helpX, y + 2, size, font.lineHeight + 3)
+                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+            graphics.text(font, "?", helpX + 2, y + 4, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
+            if (hovered) {
+                graphics.setTooltipForNextFrame(font, font.split(details, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
+            }
+        });
 
         // Right column: progress pips sit above the buy button (or MAX), right-aligned.
         int buttonX = left + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
@@ -688,14 +699,18 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 graphics.text(font, lines.get(i), left + 6, y + 16 + i * 10, maxed ? MASTERED : TEXT_DIM, false);
             }
         }
-        int completed = tier.ordinal() * max + level;
+        int completed = 0;
+        for (Oad2Tier step : Oad2Tier.values()) {
+            completed += step.ordinal() <= tier.ordinal() ? menu.level(step, upgrade) : 0;
+        }
+        double multiplier = ResearchData.singularityMultiplier(upgrade, menu.singularityBonus());
         for (int i = 0; i < upgrade.effects().size(); i++) {
             ResearchUpgrade.Effect effect = upgrade.effects().get(i);
             Component line = effect.displayName().copy().append(": ").withColor(TEXT_DIM)
-                    .append(Component.literal(format(effect, completed)).withColor(maxed ? MASTERED : TEXT));
+                    .append(Component.literal(format(effect, completed, multiplier)).withColor(maxed ? MASTERED : TEXT));
             if (!maxed) {
                 line = line.copy().append(Component.literal(" › ").withColor(TEXT_DIM))
-                        .append(Component.literal(format(effect, completed + 1)).withColor(color));
+                        .append(Component.literal(format(effect, completed + 1, multiplier)).withColor(color));
             }
             graphics.text(font, line, left + 6, y + 16 + i * 10, TEXT, false);
         }
@@ -783,8 +798,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return enabled ? 0xFFFFFFFF : has ? TEXT_DIM : MISSING;
     }
 
-    private static String format(ResearchUpgrade.Effect effect, int completed) {
-        String value = "+" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(effect.step() * completed);
+    /** Effects with a base show the total, so reach reads 3.0 › 3.2. The rest show their bonus. */
+    private static String format(ResearchUpgrade.Effect effect, int completed, double multiplier) {
+        double total = effect.total(completed, multiplier);
+        if (effect.base() > 0) {
+            return TOTAL_FORMAT.format(total);
+        }
+        String value = "+" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(total);
         return effect.percent() ? value + "%" : value;
     }
 
