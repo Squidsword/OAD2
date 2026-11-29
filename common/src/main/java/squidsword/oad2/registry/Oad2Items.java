@@ -67,7 +67,7 @@ public final class Oad2Items {
         }
     }
 
-    private static final List<Identifier> UPGRADE_BASE_ICONS = Stream.of("helmet", "sword", "chestplate", "pickaxe", "leggings", "axe", "boots", "hoe", "shovel")
+    private static final List<Identifier> UPGRADE_BASE_ICONS = Stream.of("helmet", "sword", "chestplate", "pickaxe", "leggings", "axe", "boots", "hoe", "shovel", "spear")
             .map(slot -> Identifier.withDefaultNamespace("container/slot/" + slot))
             .toList();
 

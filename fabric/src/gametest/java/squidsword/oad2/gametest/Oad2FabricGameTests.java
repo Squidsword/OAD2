@@ -104,4 +104,9 @@ public class Oad2FabricGameTests {
     public void afterglow(GameTestHelper helper) {
         ResearchGameTests.afterglowDropsAllExperience(helper);
     }
+
+    @GameTest
+    public void combatSpear(GameTestHelper helper) {
+        ResearchGameTests.combatResearchCoversSpears(helper);
+    }
 }

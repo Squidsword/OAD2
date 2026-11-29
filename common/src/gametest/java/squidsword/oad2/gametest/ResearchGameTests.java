@@ -20,6 +20,9 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.AttackRange;
+import squidsword.oad2.bonus.Oad2Bonuses;
 import java.util.List;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.block.EnchantingTableBlock;
@@ -517,6 +520,25 @@ public final class ResearchGameTests {
         orb.discard();
         player.connection.disconnect(Component.empty());
         return pull;
+    }
+
+    /** Combat research reaches an OAD2 spear: its attack damage, the interaction range, and the spear's own attack range. */
+    public static void combatResearchCoversSpears(GameTestHelper helper) {
+        ResearchData research = research(Oad2Tier.MYTHRIL, ResearchUpgrade.COMBAT);
+        Item spear = tool(Oad2Tier.MYTHRIL, Oad2ToolType.SPEAR);
+        Player base = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, spear);
+        Player researched = player(helper, research, EquipmentSlot.MAINHAND, spear);
+        Oad2Bonuses.refresh(base);
+        Oad2Bonuses.refresh(researched);
+
+        double damage = research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.MYTHRIL);
+        double reach = research.value(ResearchUpgrade.COMBAT, 1, Oad2Tier.MYTHRIL);
+        helper.assertValueEqual(researched.getAttributeValue(Attributes.ATTACK_DAMAGE), base.getAttributeValue(Attributes.ATTACK_DAMAGE) + damage, "Spear attack damage");
+        helper.assertValueEqual(researched.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE),
+                base.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) + reach, "Entity interaction range");
+        AttackRange range = new ItemStack(spear).get(DataComponents.ATTACK_RANGE);
+        helper.assertValueEqual(range.effectiveMaxRange(researched), range.effectiveMaxRange(base) + (float) reach, "Spear max reach");
+        helper.succeed();
     }
 
     private static Pig ignitedPig(GameTestHelper helper, Player attacker, Item sword) {

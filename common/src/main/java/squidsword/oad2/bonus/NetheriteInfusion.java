@@ -31,7 +31,7 @@ public final class NetheriteInfusion {
         if (equippable != null) {
             return equippable.slot() == slot ? ARMOR_BONUSES : Map.of();
         }
-        return slot == EquipmentSlot.MAINHAND && stack.has(DataComponents.TOOL) ? TOOL_BONUSES : Map.of();
+        return slot == EquipmentSlot.MAINHAND && (stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON)) ? TOOL_BONUSES : Map.of();
     }
 
     public static ItemStack infuse(ItemStack stack, HolderLookup.Provider registries) {

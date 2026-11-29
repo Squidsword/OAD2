@@ -67,7 +67,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             Map<ArmorType, Item> armor = Oad2Items.ARMOR.get(tier);
             return switch (this) {
                 case NONE -> List.of();
-                case WEAPONS, HOLSTER -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE));
+                case WEAPONS, HOLSTER -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SPEAR));
                 case PICKAXE -> List.of(tools.get(Oad2ToolType.PICKAXE));
                 case DIGGING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SHOVEL));
                 case GATHERING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE));
@@ -155,7 +155,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             case CHESTPLATE -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.CHEST;
             case LEGGINGS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.LEGS;
             case BOOTS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.FEET;
-            case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES);
+            case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS);
             case PICKAXE -> stack.is(ItemTags.PICKAXES);
             case HOE -> stack.is(ItemTags.HOES);
             default -> false;

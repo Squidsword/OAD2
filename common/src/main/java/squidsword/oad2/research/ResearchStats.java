@@ -38,7 +38,7 @@ final class ResearchStats {
     private static final Oad2Tier TOP = Oad2Tier.values()[Oad2Tier.values().length - 1];
 
     private enum Piece {
-        SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS), AXE(Oad2ToolType.AXE, ItemTags.AXES), PICKAXE(Oad2ToolType.PICKAXE, ItemTags.PICKAXES),
+        SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS), SPEAR(Oad2ToolType.SPEAR, ItemTags.SPEARS), AXE(Oad2ToolType.AXE, ItemTags.AXES), PICKAXE(Oad2ToolType.PICKAXE, ItemTags.PICKAXES),
         SHOVEL(Oad2ToolType.SHOVEL, ItemTags.SHOVELS), HOE(Oad2ToolType.HOE, ItemTags.HOES),
         HELMET(ArmorType.HELMET), CHESTPLATE(ArmorType.CHESTPLATE), LEGGINGS(ArmorType.LEGGINGS), BOOTS(ArmorType.BOOTS);
 

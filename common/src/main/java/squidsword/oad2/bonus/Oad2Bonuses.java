@@ -4,6 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -51,7 +52,7 @@ public final class Oad2Bonuses {
         refreshReach(player);
     }
 
-    /** Reach research comes from the best sword, or digging tool, carried anywhere in the inventory. */
+    /** Reach research comes from the best sword or spear, or digging tool, carried anywhere in the inventory. */
     public static void refreshReach(Player player) {
         ResearchData research = Services.PLATFORM.getResearch(player);
         Oad2Tier sword = null;
@@ -61,7 +62,7 @@ public final class Oad2Bonuses {
             if (tier == null) {
                 continue;
             }
-            if (stack.is(ItemTags.SWORDS) && (sword == null || tier.ordinal() > sword.ordinal())) {
+            if ((stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)) && (sword == null || tier.ordinal() > sword.ordinal())) {
                 sword = tier;
             }
             if ((stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.AXES)) && (digger == null || tier.ordinal() > digger.ordinal())) {
@@ -70,6 +71,15 @@ public final class Oad2Bonuses {
         }
         setReach(player, Attributes.ENTITY_INTERACTION_RANGE, sword == null ? 0 : research.value(ResearchUpgrade.COMBAT, 1, sword));
         setReach(player, Attributes.BLOCK_INTERACTION_RANGE, digger == null ? 0 : research.value(ResearchUpgrade.EXCAVATION, 1, digger));
+    }
+
+    /** Spears aim with their own attack range instead of the attribute, so a held OAD2 spear takes the same reach bonus. */
+    public static float spearReach(Entity entity) {
+        if (!(entity instanceof Player player) || !player.getActiveItem().is(ItemTags.SPEARS) || !Oad2Items.TIERS.containsKey(player.getActiveItem().getItem())) {
+            return 0;
+        }
+        AttributeModifier reach = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE).getModifier(REACH_ID);
+        return reach == null ? 0 : (float) reach.amount();
     }
 
     private static void setReach(Player player, Holder<Attribute> attribute, double amount) {
@@ -106,7 +116,7 @@ public final class Oad2Bonuses {
             return bonuses;
         }
         if (slot == EquipmentSlot.MAINHAND) {
-            if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) {
+            if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS)) {
                 bonuses.put(Attributes.ATTACK_DAMAGE, research.value(ResearchUpgrade.COMBAT, 0, tier));
             }
             if (stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS)) {

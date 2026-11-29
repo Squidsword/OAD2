@@ -121,7 +121,7 @@ public final class Oad2Tooltips {
         if (NetheriteInfusion.slotFor(stack).isArmor()) {
             return List.of(ResearchUpgrade.TOUGHNESS, ResearchUpgrade.DAMAGE_REDUCTION);
         }
-        if (stack.is(ItemTags.SWORDS)) {
+        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)) {
             return List.of(ResearchUpgrade.COMBAT);
         }
         if (stack.is(ItemTags.AXES)) {
