@@ -59,7 +59,7 @@
   "research.oad2.stats.resisted": "%s resisted",
   "research.oad2.undiscovered_ore": "Discover %s at a Research Table to mine it",
   "research.oad2.keep_mining": "Keep mining %s to boost %s spawn rate.",
-  "research.oad2.tutorial": "How it works",
+  "research.oad2.tutorial": "Tutorial",
   "research.oad2.tutorial.next": "Next",
   "research.oad2.tutorial.done": "Done",
   "research.oad2.tutorial.welcome": "You've unlocked %1$s! %1$s is a mining progression mod that expands past Vanilla diamonds. Many tiers of ore await you, each one stronger than the last.",

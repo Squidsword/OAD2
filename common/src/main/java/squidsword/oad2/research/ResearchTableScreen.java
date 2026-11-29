@@ -275,7 +275,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     // Tutorial
 
-    /** A plain "?" at the right of the title row, which replays the first-open tutorial. */
+    /** A plain "?" at the right of the title row, which replays the latest tutorial. */
     private void extractHelpButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         ScreenRectangle help = helpArea();
         boolean hovered = help.containsPoint(mouseX, mouseY);
@@ -288,6 +288,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private ScreenRectangle helpArea() {
         int size = font.width("?") + 4;
         return new ScreenRectangle(leftPos + VIEW_X + VIEW_WIDTH - size + 2, topPos + titleLabelY - 2, size, font.lineHeight + 3);
+    }
+
+    /** The furthest tutorial the player has reached: the first tier's mastery, then its discovery, then the first open. */
+    private List<Step> latestTutorial() {
+        Oad2Tier first = Oad2Tier.values()[0];
+        if (menu.isDiscovered(first) && menu.isMaxed(first)) {
+            return masteryTutorial(first);
+        }
+        return menu.isDiscovered(first) ? discoveryTutorial(first) : firstOpenTutorial();
     }
 
     private List<Step> firstOpenTutorial() {
@@ -967,7 +976,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         draggingView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
 
         if (helpArea().containsPoint(mouseX, mouseY)) {
-            startTutorial(firstOpenTutorial());
+            startTutorial(latestTutorial());
             return true;
         }
         List<Integer> tabs = tabs();
