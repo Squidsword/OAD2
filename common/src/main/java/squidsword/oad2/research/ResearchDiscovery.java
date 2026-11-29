@@ -1,6 +1,8 @@
 package squidsword.oad2.research;
 
 import net.minecraft.network.chat.Component;
+import java.util.Optional;
+import net.minecraft.locale.Language;
 
 /** Discovery research levels up on its own as you break natural ores of the previous tier. */
 public enum ResearchDiscovery {
@@ -23,6 +25,11 @@ public enum ResearchDiscovery {
 
     public Component displayName() {
         return Component.translatable("research.oad2.discovery." + id);
+    }
+
+    public Optional<Component> details() {
+        String key = "research.oad2.details." + id;
+        return Language.getInstance().has(key) ? Optional.of(Component.translatable(key)) : Optional.empty();
     }
 
     /**

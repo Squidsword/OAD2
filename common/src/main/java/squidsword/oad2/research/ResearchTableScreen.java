@@ -155,7 +155,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         int viewLeft = leftPos + VIEW_X;
         int viewTop = topPos + VIEW_Y;
-        extractHelpButton(graphics, mouseX, mouseY);
+        if (tab == -1) {
+            extractHelpButton(graphics, mouseX, mouseY);
+        }
         graphics.enableScissor(viewLeft, viewTop, viewLeft + VIEW_WIDTH, viewTop + VIEW_HEIGHT);
         if (tab == -1) {
             extractOverview(graphics, viewLeft, viewTop, mouseX, mouseY);
@@ -606,7 +608,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                     graphics.fill(left + 4 + font.width(entry.title()), y + 9, left + VIEW_WIDTH, y + 10, PANEL_BORDER);
                 }
                 case UPGRADE -> extractUpgradeRow(graphics, tier, entry.upgrade(), left, y, entry.height(), mouseX, mouseY);
-                case DISCOVERY -> extractDiscovery(graphics, tier, entry.discovery(), left, y, entry.height());
+                case DISCOVERY -> extractDiscovery(graphics, tier, entry.discovery(), left, y, entry.height(), mouseX, mouseY);
             }
         }
     }
@@ -652,6 +654,18 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return font.split(upgrade.description(), width);
     }
 
+    /** A dim "?" after a card's title whose tooltip holds the details lines. */
+    private void extractDetails(GuiGraphicsExtractor graphics, Oad2Tier tier, Component title, Component details, int left, int y, int mouseX, int mouseY) {
+        int size = font.width("?") + 4;
+        int helpX = left + 6 + font.width(title) + 2;
+        boolean hovered = isInside(mouseX, mouseY, helpX, y + 2, size, font.lineHeight + 3)
+                && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+        graphics.text(font, "?", helpX + 2, y + 4, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
+        if (hovered) {
+            graphics.setTooltipForNextFrame(font, font.split(details, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
+        }
+    }
+
     private void extractUpgradeRow(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchUpgrade upgrade, int left, int y, int height, int mouseX, int mouseY) {
         int level = menu.level(tier, upgrade);
         int max = upgrade.maxLevel();
@@ -659,16 +673,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int color = opaque(tier.nameColor());
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
         graphics.text(font, upgrade.displayName(), left + 6, y + 4, upgrade.onlyAt().map(onlyAt -> opaque(onlyAt.nameColor())).orElse(TEXT), false);
-        upgrade.details().ifPresent(details -> {
-            int size = font.width("?") + 4;
-            int helpX = left + 6 + font.width(upgrade.displayName()) + 2;
-            boolean hovered = isInside(mouseX, mouseY, helpX, y + 2, size, font.lineHeight + 3)
-                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
-            graphics.text(font, "?", helpX + 2, y + 4, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
-            if (hovered) {
-                graphics.setTooltipForNextFrame(font, font.split(details, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
-            }
-        });
+        upgrade.details().ifPresent(details -> extractDetails(graphics, tier, upgrade.displayName(), details, left, y, mouseX, mouseY));
 
         // Right column: progress pips sit above the buy button (or MAX), right-aligned.
         int buttonX = left + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
@@ -724,13 +729,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         extractCostButton(graphics, tier, upgrade.cost(level + 1), menu.canUpgrade(tier, upgrade, minecraft.player), color, buttonX, buttonY, mouseX, mouseY);
     }
 
-    private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height) {
+    private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height, int mouseX, int mouseY) {
         int mined = menu.mined(tier);
         int next = ResearchDiscovery.nextVeinStep(mined);
         boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
         Component max = maxed ? Component.translatable("research.oad2.discovery.maxed").withColor(MASTERED) : Component.empty();
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
         graphics.text(font, discovery.displayName(), left + 6, y + 4, TEXT, false);
+        discovery.details().ifPresent(details -> extractDetails(graphics, tier, discovery.displayName(), details, left, y, mouseX, mouseY));
         int lineY = y + 16;
         if (discovery == ResearchDiscovery.SPAWN_CHANCE) {
             Component total = Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(totalRarity(tier)), name(Items.DIAMOND))
@@ -996,7 +1002,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int mouseY = (int) event.y();
         draggingView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
 
-        if (helpArea().containsPoint(mouseX, mouseY)) {
+        if (tab == -1 && helpArea().containsPoint(mouseX, mouseY)) {
             startTutorial(latestTutorial());
             return true;
         }
