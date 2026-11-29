@@ -124,18 +124,19 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** Repairing a sword whose prior work costs 39 levels is "Too Expensive!", unless it's Eternium and the player has Limitless. */
+    /** Repairing a sword whose prior work costs 39 levels is "Too Expensive!", unless Limitless is researched under Eternium leggings. */
     public static void limitlessLiftsTheAnvilCap(GameTestHelper helper) {
         ResearchData limitless = research(Oad2Tier.ETERNIUM, ResearchUpgrade.LIMITLESS);
-        helper.assertFalse(anvilRepairs(helper, ResearchData.EMPTY, Oad2Tier.ETERNIUM), "Eternium repair without research");
-        helper.assertTrue(anvilRepairs(helper, limitless, Oad2Tier.ETERNIUM), "Eternium repair with Limitless");
-        helper.assertFalse(anvilRepairs(helper, limitless, Oad2Tier.EMPYRIUM), "Empyrium repair with Limitless");
+        Item eternium = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.LEGGINGS);
+        helper.assertFalse(anvilRepairs(helper, ResearchData.EMPTY, eternium, Oad2Tier.EMPYRIUM), "Repair without research");
+        helper.assertTrue(anvilRepairs(helper, limitless, eternium, Oad2Tier.EMPYRIUM), "Empyrium sword repair with Limitless");
+        helper.assertFalse(anvilRepairs(helper, limitless, Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS), Oad2Tier.EMPYRIUM),
+                "Limitless under Empyrium leggings");
         helper.succeed();
     }
 
-    private static boolean anvilRepairs(GameTestHelper helper, ResearchData research, Oad2Tier tier) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        Services.PLATFORM.setResearch(player, research);
+    private static boolean anvilRepairs(GameTestHelper helper, ResearchData research, Item leggings, Oad2Tier tier) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
         AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
         ItemStack worn = new ItemStack(tool(tier, Oad2ToolType.SWORD));
         worn.setDamageValue(100);

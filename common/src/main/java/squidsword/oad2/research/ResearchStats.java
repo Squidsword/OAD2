@@ -1,9 +1,11 @@
 package squidsword.oad2.research;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.objects.AtlasSprite;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -21,9 +23,10 @@ import squidsword.oad2.tooltip.Oad2Tooltips;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The Stats tab: each piece of the most advanced gear discovered, with the stats research raises and how each total adds up. */
+/** The Stats tab: each piece of the most advanced gear discovered, with the stats research raises. */
 final class ResearchStats {
 
+    private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
     private static final List<Oad2ToolType> TOOL_ORDER = List.of(Oad2ToolType.SWORD, Oad2ToolType.AXE, Oad2ToolType.PICKAXE, Oad2ToolType.SHOVEL, Oad2ToolType.HOE);
     private static final List<ArmorType> ARMOR_ORDER = List.of(ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS);
     private static final List<Item> DIAMOND_GEAR = List.of(Items.DIAMOND_SWORD, Items.DIAMOND_AXE, Items.DIAMOND_PICKAXE, Items.DIAMOND_SHOVEL,
@@ -33,8 +36,8 @@ final class ResearchStats {
     record Card(Item item, Oad2Tier tier, List<Line> lines) {
     }
 
-    /** Math lines sit indented under their stat's total. */
-    record Line(Component text, boolean indented) {
+    /** Stat lines carry the tally shown on hover. Unique lines have none. */
+    record Line(Component text, StatTally tally) {
     }
 
     private final ResearchTableMenu menu;
@@ -52,17 +55,6 @@ final class ResearchStats {
     static List<Card> cards(ResearchTableMenu menu, Player player) {
         ResearchStats stats = new ResearchStats(menu, player);
         return stats.gear().stream().map(stats::card).toList();
-    }
-
-    /** Uniques that work through any OAD2 gear, listed once rather than on every card. */
-    static List<Line> allGear(ResearchTableMenu menu) {
-        List<Line> lines = new ArrayList<>();
-        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            if (upgrade.gear() == ResearchUpgrade.Gear.ALL) {
-                upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0).ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt)));
-            }
-        }
-        return lines;
     }
 
     private static Oad2Tier highestDiscovered(ResearchTableMenu menu) {
@@ -97,35 +89,32 @@ final class ResearchStats {
             }
         }
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            if (upgrade.gear() != ResearchUpgrade.Gear.ALL) {
-                upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(stack))
-                        .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt)));
-            }
+            upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(stack))
+                    .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt)));
         }
         return new Card(item, tier, lines);
     }
 
     private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt) {
         return new Line(upgrade.displayName().copy().append(":").withColor(onlyAt.researchColor())
-                .append(Component.literal(" ").append(upgrade.description()).withColor(ResearchTableScreen.TEXT_DIM)), false);
+                .append(Component.literal(" ").append(upgrade.description()).withColor(ResearchTableScreen.TEXT_DIM)), null);
     }
 
-    /** The total in the card's tier color, then the math beneath it: the item's base, if any, and one "+ x" per tier. */
+    /** The total in the card's tier color. Hovering it shows the tally: the item's base, if any, then each tier's share. */
     private void stat(List<Line> lines, ResearchUpgrade upgrade, int effect, ItemStack stack) {
         ResearchUpgrade.Effect stat = upgrade.effects().get(effect);
-        MutableComponent math = Component.empty().withColor(ResearchTableScreen.TEXT_DIM);
+        List<StatTally.Row> rows = new ArrayList<>();
         double total = 0;
         if (!stat.percent()) {
             total = base(upgrade, stack);
-            math.append(format(total, false));
+            rows.add(new StatTally.Row(icon(stack.getItem()), Component.literal(format(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
         }
         boolean contributed = false;
         for (Oad2Tier step : Oad2Tier.values()) {
             int level = step.ordinal() <= tier.ordinal() ? menu.level(step, upgrade) : 0;
             if (level > 0) {
                 double amount = stat.step() * level * multiplier;
-                String prefix = math.getSiblings().isEmpty() ? "" : " + ";
-                math.append(Component.literal(prefix + format(amount, stat.percent())).withColor(step.researchColor()));
+                rows.add(new StatTally.Row(icon(Oad2Items.MATERIALS.get(step)), Component.literal(format(amount, stat.percent())).withColor(step.researchColor())));
                 total += amount;
                 contributed = true;
             }
@@ -134,9 +123,15 @@ final class ResearchStats {
             return;
         }
         Component name = stat.percent() ? stat.displayName() : baseName(upgrade);
-        lines.add(new Line(name.copy().withColor(ResearchTableScreen.TEXT)
-                .append(Component.literal(" " + format(total, stat.percent())).withColor(tier.nameColor())), false));
-        lines.add(new Line(math, true));
+        Component sum = Component.literal(format(total, stat.percent())).withColor(tier.nameColor());
+        Component note = multiplier > 1 ? Component.translatable("research.oad2.stats.singularity",
+                ResearchTableScreen.PERCENT_FORMAT.format(menu.singularityBonus())).withColor(ResearchTableScreen.TEXT_DIM) : null;
+        lines.add(new Line(name.copy().withColor(ResearchTableScreen.TEXT).append(" ").append(sum),
+                new StatTally(name.copy().withColor(tier.nameColor()), rows, sum, note)));
+    }
+
+    private static Component icon(Item item) {
+        return Component.object(new AtlasSprite(ITEMS_ATLAS, BuiltInRegistries.ITEM.getKey(item).withPrefix("item/")));
     }
 
     private double base(ResearchUpgrade upgrade, ItemStack stack) {

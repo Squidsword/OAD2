@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 
 public enum ResearchSection {
     DISCOVERY("discovery"),
+    SIGNATURE("signature"),
     TOOLMAKING("toolmaking"),
     RESILIENCE("resilience"),
     ECONOMY("economy");

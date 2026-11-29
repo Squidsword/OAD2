@@ -2,6 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
@@ -21,6 +22,8 @@ import squidsword.oad2.tooltip.AppliesToTooltip;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -71,11 +74,16 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** A locked tab teasing the next undiscovered tier. It never opens. */
     private static final int TEASER_TAB = SINGULARITY_TAB + 1;
     private static final int STATS_TAB = TEASER_TAB + 1;
-    private static final int STAT_CARD_HEADER = 22;
-    private static final int STAT_INDENT = 8;
+    private static final int STAT_CARD_HEADER = 25;
+    private static final int STAT_LINE_HEIGHT = 12;
+    /** Upgrades grouped by section, so a tier's Signature uniques come first. */
+    private static final List<ResearchUpgrade> PANE_ORDER = Arrays.stream(ResearchUpgrade.values())
+            .sorted(Comparator.comparing(ResearchUpgrade::section))
+            .toList();
+    private static final int STAT_CARD_GAP = 4;
     private static final int SINGULARITY_ROW_HEIGHT = 28;
     private static final int SINGULARITY_INTRO_HEIGHT = 36;
-    private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
+    static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
     private static final int SINGULARITY_TEXT = 0xFFE8D7FF;
     private static final int CONSUME_BUTTON_SIZE = 22;
 
@@ -88,6 +96,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** The consume button held, or -1. */
     private int consuming = -1;
     private int consumeTicks;
+    /** The stat line under the mouse this frame, shown as a tally tooltip. */
+    private StatTally hoveredTally;
+    private Identifier hoveredTallyStyle;
 
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
     }
@@ -99,6 +110,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        hoveredTally = null;
         extractTabs(graphics, mouseX, mouseY);
         graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, PANEL_BORDER);
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
@@ -323,7 +335,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             return;
         }
         if (tab == STATS_TAB) {
-            extractStats(graphics, left, top);
+            extractStats(graphics, left, top, mouseX, mouseY);
             return;
         }
         Item icon = tabIcon(tab);
@@ -388,7 +400,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             y += height + 2;
         }
         ResearchSection section = ResearchSection.DISCOVERY;
-        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+        for (ResearchUpgrade upgrade : PANE_ORDER) {
             if (!upgrade.appliesTo(tier)) {
                 continue;
             }
@@ -418,7 +430,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         boolean maxed = level >= max;
         int color = opaque(tier.nameColor());
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
-        graphics.text(font, upgrade.displayName(), left + 6, y + 4, TEXT, false);
+        graphics.text(font, upgrade.displayName(), left + 6, y + 4, upgrade.onlyAt().map(onlyAt -> opaque(onlyAt.nameColor())).orElse(TEXT), false);
 
         // Right column: progress pips sit above the buy button (or MAX), right-aligned.
         int buttonX = left + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
@@ -585,7 +597,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
     }
 
-    private void extractStats(GuiGraphicsExtractor graphics, int left, int top) {
+    private void extractStats(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
         graphics.item(new ItemStack(tabIcon(STATS_TAB)), left + 4, top + 4);
         graphics.text(font, tabName(STATS_TAB), left + 26, top + 8, TEXT, false);
         int y = top + HEADER_HEIGHT;
@@ -593,57 +605,52 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.text(font, Component.translatable("research.oad2.stats.singularity", PERCENT_FORMAT.format(menu.singularityBonus())), left + 4, y, SINGULARITY_TEXT, false);
             y += 14;
         }
-        List<FormattedCharSequence> allGear = statLines(ResearchStats.allGear(menu));
-        if (!allGear.isEmpty()) {
-            Component title = Component.translatable("research.oad2.stats.all_gear");
-            graphics.text(font, title, left + 2, y + 5, TEXT, false);
-            graphics.fill(left + 4 + font.width(title), y + 9, left + VIEW_WIDTH, y + 10, PANEL_BORDER);
-            y += SECTION_HEIGHT;
-            int height = allGear.size() * 10 + 6;
-            graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
-            for (int i = 0; i < allGear.size(); i++) {
-                graphics.text(font, allGear.get(i), left + 6, y + 4 + i * 10, TEXT, false);
-            }
-            y += height + 2;
-        }
+        boolean inView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
         for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
-            List<FormattedCharSequence> lines = statLines(card.lines());
-            int height = statCardHeight(lines);
+            int height = statCardHeight(card);
             graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
-            graphics.item(new ItemStack(card.item()), left + 4, y + 3);
-            graphics.text(font, name(card.item()), left + 24, y + 7, card.tier() == null ? DIAMOND : opaque(card.tier().nameColor()), false);
+            graphics.item(new ItemStack(card.item()), left + 4, y + 4);
+            graphics.text(font, name(card.item()), left + 24, y + 8, card.tier() == null ? DIAMOND : opaque(card.tier().nameColor()), false);
             int lineY = y + STAT_CARD_HEADER;
             for (ResearchStats.Line line : card.lines()) {
-                int indent = line.indented() ? STAT_INDENT : 0;
-                for (FormattedCharSequence part : font.split(line.text(), VIEW_WIDTH - 12 - indent)) {
-                    graphics.text(font, part, left + 6 + indent, lineY, TEXT, false);
-                    lineY += 10;
+                List<FormattedCharSequence> parts = font.split(line.text(), VIEW_WIDTH - 12);
+                if (line.tally() != null && inView && isInside(mouseX, mouseY, left, lineY - 2, VIEW_WIDTH, parts.size() * STAT_LINE_HEIGHT)) {
+                    hoveredTally = line.tally();
+                    hoveredTallyStyle = card.tier().tooltipStyle();
+                }
+                for (FormattedCharSequence part : parts) {
+                    graphics.text(font, part, left + 6, lineY, TEXT, false);
+                    lineY += STAT_LINE_HEIGHT;
                 }
             }
-            y += height + 2;
+            y += height + STAT_CARD_GAP;
         }
     }
 
-    private List<FormattedCharSequence> statLines(List<ResearchStats.Line> lines) {
-        List<FormattedCharSequence> split = new ArrayList<>();
-        lines.forEach(line -> split.addAll(font.split(line.text(), VIEW_WIDTH - 12 - (line.indented() ? STAT_INDENT : 0))));
-        return split;
-    }
-
-    private static int statCardHeight(List<FormattedCharSequence> lines) {
-        return STAT_CARD_HEADER + lines.size() * 10 + 2;
+    private int statCardHeight(ResearchStats.Card card) {
+        int lines = 0;
+        for (ResearchStats.Line line : card.lines()) {
+            lines += font.split(line.text(), VIEW_WIDTH - 12).size();
+        }
+        return STAT_CARD_HEADER + lines * STAT_LINE_HEIGHT + 2;
     }
 
     private int statsHeight() {
         int height = HEADER_HEIGHT + (menu.singularityBonus() > 0 ? 14 : 0);
-        List<FormattedCharSequence> allGear = statLines(ResearchStats.allGear(menu));
-        if (!allGear.isEmpty()) {
-            height += SECTION_HEIGHT + allGear.size() * 10 + 6 + 2;
-        }
         for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
-            height += statCardHeight(statLines(card.lines())) + 2;
+            height += statCardHeight(card) + STAT_CARD_GAP;
         }
-        return height + 2;
+        return height;
+    }
+
+    /** The tally is a custom tooltip component, so it's drawn here, above everything, instead of through setTooltipForNextFrame. */
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        super.extractTooltip(graphics, mouseX, mouseY);
+        if (hoveredTally != null) {
+            graphics.nextStratum();
+            graphics.tooltip(font, List.of(hoveredTally), mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, hoveredTallyStyle, false);
+        }
     }
 
     /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches back to the upgrades. */
