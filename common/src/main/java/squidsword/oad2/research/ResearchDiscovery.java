@@ -27,9 +27,10 @@ public enum ResearchDiscovery {
         return Component.translatable("research.oad2.discovery." + id);
     }
 
-    public Optional<Component> details() {
-        String key = "research.oad2.details." + id;
-        return Language.getInstance().has(key) ? Optional.of(Component.translatable(key)) : Optional.empty();
+    /** The key of a full-page explainer for this card, if it has one. */
+    public Optional<String> guide() {
+        String key = "research.oad2.guide." + id;
+        return Language.getInstance().has(key + ".title") ? Optional.of(key) : Optional.empty();
     }
 
     /**

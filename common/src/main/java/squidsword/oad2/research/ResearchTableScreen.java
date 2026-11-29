@@ -115,6 +115,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private int consumeTicks;
     /** The stat line under the mouse this frame, shown as a tally tooltip. */
     private StatTally hoveredTally;
+    /** The explainer open over the screen, as a lang key prefix, and the one under the mouse. */
+    private String guide;
+    private String hoveredGuide;
     private Identifier hoveredTallyStyle;
     /** The tutorial being shown, and its current step. Done once the step runs past the end. */
     private List<Step> steps = List.of();
@@ -142,12 +145,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        if (currentStep() != null) {
+        if (currentStep() != null || guide != null) {
             mouseX = -1;
             mouseY = -1;
         }
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         hoveredTally = null;
+        hoveredGuide = null;
         extractTabs(graphics, mouseX, mouseY);
         graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, PANEL_BORDER);
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
@@ -383,6 +387,28 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     /** Dims the whole screen around the step's spotlights, outlines them, then draws the callout beside them. */
+    /** A page over the dimmed screen with a title, wrapped paragraphs and a Close. */
+    private void extractGuide(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.fill(0, 0, width, height, SPOTLIGHT_DIM);
+        int textWidth = VIEW_WIDTH - 12;
+        Component title = Component.translatable(guide + ".title");
+        List<FormattedCharSequence> body = font.split(Component.translatable(guide + ".body"), textWidth);
+        Component close = Component.translatable("research.oad2.guide.close");
+        int boxHeight = 6 + font.lineHeight + 6 + body.size() * font.lineHeight + 6 + font.lineHeight + 6;
+        int left = leftPos + VIEW_X;
+        int top = topPos + (imageHeight - boxHeight) / 2;
+        graphics.fill(left, top, left + VIEW_WIDTH, top + boxHeight, PANEL_BORDER);
+        graphics.fill(left + 1, top + 1, left + VIEW_WIDTH - 1, top + boxHeight - 1, PANEL);
+        graphics.text(font, title, left + 6, top + 6, DIAMOND, false);
+        for (int i = 0; i < body.size(); i++) {
+            graphics.text(font, body.get(i), left + 6, top + 6 + font.lineHeight + 6 + i * font.lineHeight, TEXT, false);
+        }
+        int closeX = left + VIEW_WIDTH - 6 - font.width(close);
+        int closeY = top + boxHeight - 6 - font.lineHeight;
+        boolean hovered = isInside(mouseX, mouseY, closeX - 2, closeY - 2, font.width(close) + 4, font.lineHeight + 2);
+        graphics.text(font, close, closeX, closeY, hovered ? 0xFFFFFFFF : DIAMOND, false);
+    }
+
     private void extractTutorial(GuiGraphicsExtractor graphics, Step current, int mouseX, int mouseY) {
         List<ScreenRectangle> holes = current.holes().get();
         fillAround(graphics, new ScreenRectangle(0, 0, width, height), holes, SPOTLIGHT_DIM);
@@ -736,7 +762,16 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Component max = maxed ? Component.translatable("research.oad2.discovery.maxed").withColor(MASTERED) : Component.empty();
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
         graphics.text(font, discovery.displayName(), left + 6, y + 4, TEXT, false);
-        discovery.details().ifPresent(details -> extractDetails(graphics, tier, discovery.displayName(), details, left, y, mouseX, mouseY));
+        discovery.guide().ifPresent(key -> {
+            int helpX = left + 6 + font.width(discovery.displayName()) + 2;
+            boolean hovered = isInside(mouseX, mouseY, helpX, y + 2, font.width("?") + 4, font.lineHeight + 3)
+                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+            graphics.text(font, "?", helpX + 2, y + 4, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
+            if (hovered) {
+                hoveredGuide = key;
+                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.guide.open"), mouseX, mouseY);
+            }
+        });
         int lineY = y + 16;
         if (discovery == ResearchDiscovery.SPAWN_CHANCE) {
             Component total = Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(totalRarity(tier)), name(Items.DIAMOND))
@@ -994,6 +1029,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (guide != null) {
+            guide = null;
+            return true;
+        }
+        if (hoveredGuide != null) {
+            guide = hoveredGuide;
+            return true;
+        }
         if (currentStep() != null) {
             nextStep();
             return true;
@@ -1076,7 +1119,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (currentStep() != null) {
+        if (currentStep() != null || guide != null) {
             return true;
         }
         double amount = tab == -1 && horizontal != 0 ? horizontal : vertical;
@@ -1173,6 +1216,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** While a tutorial step shows, nothing under it reacts to the mouse, and the spotlight draws above everything. */
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        if (guide != null) {
+            super.extractRenderState(graphics, -1, -1, partialTick);
+            graphics.nextStratum();
+            extractGuide(graphics, mouseX, mouseY);
+            return;
+        }
         Step current = currentStep();
         if (current == null) {
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
