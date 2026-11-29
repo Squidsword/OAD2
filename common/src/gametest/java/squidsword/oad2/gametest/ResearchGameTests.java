@@ -571,7 +571,8 @@ public final class ResearchGameTests {
     public static void barbedSharpensThorns(GameTestHelper helper) {
         Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
         helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, leggings), 2.0F, "Thorns without research");
-        helper.assertValueEqual(thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), leggings), 2.0F * Barbed.DAMAGE, "Thorns with Barbed");
+        float barbed = thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), leggings);
+        helper.assertTrue(Math.abs(barbed - 2.0F * Barbed.DAMAGE) < 1e-4, "Thorns with Barbed dealt " + barbed);
         helper.succeed();
     }
 
