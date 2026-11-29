@@ -51,7 +51,7 @@
   "research.oad2.info.spawn_chance": "Feed %1$s to make %2$s more common. \"1 in 4\" means one %2$s vein for every four %1$s veins. Hold the button to feed faster.",
   "research.oad2.info.max_vein_size": "Feed %1$s to grow %2$s veins. Every vein has at least 2 blocks.",
   "research.oad2.info.combat": "Extra damage with swords, spears and axes, and longer attack reach while a sword or spear is in your inventory.",
-  "research.oad2.info.excavation": "Faster mining with axes, pickaxes and shovels, plus a chance to use no durability.",
+  "research.oad2.info.excavation": "Faster mining with axes, pickaxes and shovels, and longer mining reach while one is in your inventory.",
   "research.oad2.info.damage_reduction": "Take less damage for each piece of armor you wear.",
   "research.oad2.info.toughness": "Extra armor toughness for each piece of armor you wear.",
   "research.oad2.info.crop_harvest": "A chance to harvest double crops.",
