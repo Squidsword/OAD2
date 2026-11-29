@@ -23,6 +23,8 @@
     "ExperienceOrbMixin",
     "FarmlandBlockMixin",
     "FireworkRocketItemMixin",
+    "GrindstoneMenuMixin",
+    "GrindstoneResultSlotMixin",
     "IgniteMixin",
     "ItemMixin",
     "ItemStackMixin",
@@ -33,6 +35,7 @@
     "RunAroundLikeCrazyGoalMixin",
     "ServerExplosionMixin",
     "ServerGamePacketListenerImplMixin",
+    "SmithingTransformRecipeMixin",
     "ThrownEnderpearlMixin",
     "TryToTameMixin"
   ],

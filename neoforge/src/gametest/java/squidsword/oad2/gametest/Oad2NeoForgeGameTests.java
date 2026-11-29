@@ -27,6 +27,8 @@ public class Oad2NeoForgeGameTests {
             Map.entry("limitless", ResearchGameTests::limitlessLiftsTheAnvilCap),
             Map.entry("torchbearer", ResearchGameTests::torchbearerPlacesTorches),
             Map.entry("skyborne", ResearchGameTests::skyborneCombinesAnElytra),
+            Map.entry("skyborne_grindstone", ResearchGameTests::skyborneSplitsAtAGrindstone),
+            Map.entry("skyborne_tier_up", ResearchGameTests::skyborneTierUpsKeepTheirWings),
             Map.entry("quickfire", ResearchGameTests::quickfireSpeedsSmelting),
             Map.entry("damage_reduction", ResearchGameTests::damageReductionSoftensHits),
             Map.entry("unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts),

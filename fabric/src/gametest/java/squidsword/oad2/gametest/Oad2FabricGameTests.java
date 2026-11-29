@@ -31,6 +31,16 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void skyborneGrindstone(GameTestHelper helper) {
+        ResearchGameTests.skyborneSplitsAtAGrindstone(helper);
+    }
+
+    @GameTest
+    public void skyborneTierUp(GameTestHelper helper) {
+        ResearchGameTests.skyborneTierUpsKeepTheirWings(helper);
+    }
+
+    @GameTest
     public void torchbearer(GameTestHelper helper) {
         ResearchGameTests.torchbearerPlacesTorches(helper);
     }

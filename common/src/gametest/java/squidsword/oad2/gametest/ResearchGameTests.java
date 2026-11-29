@@ -33,6 +33,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import squidsword.oad2.Constants;
+import java.util.Optional;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
@@ -173,6 +179,42 @@ public final class ResearchGameTests {
         anvil.getSlot(1).set(new ItemStack(Items.ELYTRA));
         anvil.createResult();
         return anvil.getSlot(2).getItem();
+    }
+
+    /** A grindstone splits the Elytra back out of a winged chestplate, keeping its enchantments, name and damage. */
+    public static void skyborneSplitsAtAGrindstone(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack chestplate = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE));
+        chestplate.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), 4);
+        chestplate.set(DataComponents.CUSTOM_NAME, Component.literal("Wings"));
+        chestplate.setDamageValue(10);
+        GrindstoneMenu grindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        grindstone.getSlot(1).set(anvilWithElytra(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE), chestplate));
+        ItemStack split = grindstone.getSlot(2).getItem();
+        helper.assertFalse(split.has(DataComponents.GLIDER), "Split chestplate glides");
+        helper.assertValueEqual(split.get(DataComponents.EQUIPPABLE), chestplate.get(DataComponents.EQUIPPABLE), "Split chestplate equippable");
+        helper.assertTrue(split.isEnchanted(), "Split chestplate keeps its enchantments");
+        helper.assertValueEqual(split.getHoverName(), chestplate.getHoverName(), "Split chestplate name");
+        helper.assertValueEqual(split.getDamageValue(), 10, "Split chestplate damage");
+        grindstone.getSlot(2).onTake(player, split);
+        helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.ELYTRA)), "Elytra handed back");
+        helper.assertTrue(grindstone.getSlot(1).getItem().isEmpty(), "Grindstone input consumed");
+        helper.succeed();
+    }
+
+    /** Smithing a winged Aetherite chestplate up to Empyrium shows Empyrium's wings. */
+    public static void skyborneTierUpsKeepTheirWings(GameTestHelper helper) {
+        ItemStack winged = anvilWithElytra(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE),
+                new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE)));
+        SmithingMenu smithing = new SmithingMenu(0, helper.makeMockPlayer(GameType.SURVIVAL).getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        smithing.getSlot(0).set(new ItemStack(Oad2Items.UPGRADE_TEMPLATES.get(Oad2Tier.EMPYRIUM)));
+        smithing.getSlot(1).set(winged);
+        smithing.getSlot(2).set(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.EMPYRIUM)));
+        ItemStack empyrium = smithing.getSlot(3).getItem();
+        helper.assertTrue(empyrium.has(DataComponents.GLIDER), "Tiered-up chestplate glides");
+        helper.assertValueEqual(empyrium.get(DataComponents.EQUIPPABLE).assetId(), Optional.of(ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id("empyrium_winged"))),
+                "Tiered-up chestplate wings");
+        helper.succeed();
     }
 
     /** Middle-clicking with a researched Pink Sapphire pickaxe places a torch from deep in the inventory, for free with Everlit on an Empyrium one; without the research it does nothing. */
