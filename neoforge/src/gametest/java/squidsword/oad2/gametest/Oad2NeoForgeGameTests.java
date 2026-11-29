@@ -42,6 +42,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("gourmand", ResearchGameTests::gourmandSpeedsEating),
             Map.entry("siphon", ResearchGameTests::siphonPullsOrbsFromFurther),
             Map.entry("siphon_experience", ResearchGameTests::siphonBoostsExperience),
+            Map.entry("weightless", ResearchGameTests::weightlessMinesInTheAir),
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),
             Map.entry("upgrade_gem_cost", ResearchGameTests::upgradesCostTheTiersOwnGem));

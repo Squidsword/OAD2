@@ -3,6 +3,8 @@ package squidsword.oad2.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import squidsword.oad2.research.Weightless;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -50,5 +52,13 @@ public abstract class PlayerMixin {
         if (!player.level().isClientSide() && player.tickCount % 20 == 0) {
             Oad2Bonuses.refreshReach(player);
         }
+    }
+
+    /** Weightless: mining off the ground skips vanilla's 5x slowdown. NeoForge moves the body into the two-argument overload. */
+    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
+            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z"))
+    private boolean oad2$weightless(boolean onGround) {
+        return Weightless.grounded((Player) (Object) this, onGround);
     }
 }

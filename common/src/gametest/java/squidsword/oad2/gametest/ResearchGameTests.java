@@ -549,6 +549,23 @@ public final class ResearchGameTests {
         return player.getExperienceReward(helper.getLevel(), null);
     }
 
+    /** Off the ground, stone mines 5x slower, unless researched Aetherite leggings are worn. */
+    public static void weightlessMinesInTheAir(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.LEGGINGS);
+        helper.assertValueEqual(airborneSpeedRatio(helper, ResearchData.EMPTY, leggings), 5.0F, "Ground to air speed without research");
+        helper.assertValueEqual(airborneSpeedRatio(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.WEIGHTLESS), leggings), 1.0F, "Ground to air speed with Weightless");
+        helper.succeed();
+    }
+
+    private static float airborneSpeedRatio(GameTestHelper helper, ResearchData research, Item leggings) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_PICKAXE));
+        player.setOnGround(true);
+        float ground = player.getDestroySpeed(Blocks.STONE.defaultBlockState());
+        player.setOnGround(false);
+        return ground / player.getDestroySpeed(Blocks.STONE.defaultBlockState());
+    }
+
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
     public static void gourmandSpeedsEating(GameTestHelper helper) {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);

@@ -116,6 +116,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void weightless(GameTestHelper helper) {
+        ResearchGameTests.weightlessMinesInTheAir(helper);
+    }
+
+    @GameTest
     public void afterglow(GameTestHelper helper) {
         ResearchGameTests.afterglowDropsAllExperience(helper);
     }
