@@ -30,6 +30,8 @@ public class FabricPlatformHelper implements IPlatformHelper {
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
     private static final AttachmentType<Set<Long>> EVERLIT_TORCHES = AttachmentRegistry.create(Constants.id("everlit_torches"),
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
+    private static final AttachmentType<Set<Long>> HYDRATED_SOIL = AttachmentRegistry.create(Constants.id("hydrated_soil"),
+            builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)).initializer(Set::of));
     private static final AttachmentType<Set<Long>> AIR_DISCARDED = AttachmentRegistry.create(Constants.id("air_discarded"),
             builder -> builder.persistent(Codec.LONG.listOf().xmap(Set::copyOf, List::copyOf)));
     private static final AttachmentType<ResearchData> RESEARCH = AttachmentRegistry.create(Constants.id("research"),
@@ -86,6 +88,16 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public void setEverlit(Level level, BlockPos pos, boolean everlit) {
         mark(level, pos, EVERLIT_TORCHES, everlit);
+    }
+
+    @Override
+    public boolean isHydrated(Level level, BlockPos pos) {
+        return isMarked(level, pos, HYDRATED_SOIL);
+    }
+
+    @Override
+    public void setHydrated(Level level, BlockPos pos, boolean hydrated) {
+        mark(level, pos, HYDRATED_SOIL, hydrated);
     }
 
     private static boolean isMarked(Level level, BlockPos pos, AttachmentType<Set<Long>> type) {

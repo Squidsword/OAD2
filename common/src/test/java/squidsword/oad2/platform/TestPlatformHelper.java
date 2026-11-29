@@ -65,6 +65,15 @@ public class TestPlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public boolean isHydrated(Level level, BlockPos pos) {
+        return false;
+    }
+
+    @Override
+    public void setHydrated(Level level, BlockPos pos, boolean hydrated) {
+    }
+
+    @Override
     public float getSoilBonus(Level level, BlockPos pos) {
         return 0;
     }

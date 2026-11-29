@@ -30,6 +30,9 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public static final AttachmentType<Set<Long>> EVERLIT_TORCHES = AttachmentType.<Set<Long>>builder(() -> Set.of())
             .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
             .build();
+    public static final AttachmentType<Set<Long>> HYDRATED_SOIL = AttachmentType.<Set<Long>>builder(() -> Set.of())
+            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
+            .build();
     public static final AttachmentType<Set<Long>> AIR_DISCARDED = AttachmentType.<Set<Long>>builder(() -> Set.of())
             .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
             .build();
@@ -90,6 +93,16 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public void setEverlit(Level level, BlockPos pos, boolean everlit) {
         mark(level, pos, EVERLIT_TORCHES, everlit);
+    }
+
+    @Override
+    public boolean isHydrated(Level level, BlockPos pos) {
+        return isMarked(level, pos, HYDRATED_SOIL);
+    }
+
+    @Override
+    public void setHydrated(Level level, BlockPos pos, boolean hydrated) {
+        mark(level, pos, HYDRATED_SOIL, hydrated);
     }
 
     private static boolean isMarked(Level level, BlockPos pos, AttachmentType<Set<Long>> type) {

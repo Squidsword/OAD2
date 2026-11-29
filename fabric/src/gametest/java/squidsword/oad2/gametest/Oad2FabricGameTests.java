@@ -131,6 +131,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void wellspring(GameTestHelper helper) {
+        ResearchGameTests.wellspringKeepsFarmlandWet(helper);
+    }
+
+    @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
     }

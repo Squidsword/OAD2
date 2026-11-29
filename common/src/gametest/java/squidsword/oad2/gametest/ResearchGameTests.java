@@ -17,6 +17,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.Mob;
@@ -661,6 +664,26 @@ public final class ResearchGameTests {
             phantom.discard();
             player.connection.disconnect(Component.empty());
         }
+    }
+
+    /** Dirt tilled with a researched Mythril hoe starts fully wet and stays wet with no water nearby. */
+    public static void wellspringKeepsFarmlandWet(GameTestHelper helper) {
+        Item hoe = tool(Oad2Tier.MYTHRIL, Oad2ToolType.HOE);
+        helper.assertValueEqual(tilledMoisture(helper, ResearchData.EMPTY, hoe), 0, "Moisture without research");
+        helper.assertValueEqual(tilledMoisture(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.WELLSPRING), hoe), FarmlandBlock.MAX_MOISTURE, "Moisture with Wellspring");
+        helper.succeed();
+    }
+
+    private static int tilledMoisture(GameTestHelper helper, ResearchData research, Item hoe) {
+        helper.setBlock(BLOCK, Blocks.DIRT);
+        helper.setBlock(BLOCK.above(), Blocks.AIR);
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, hoe);
+        BlockPos pos = helper.absolutePos(BLOCK);
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        for (int tick = 0; tick < 10; tick++) {
+            helper.getLevel().getBlockState(pos).randomTick(helper.getLevel(), pos, helper.getLevel().getRandom());
+        }
+        return helper.getLevel().getBlockState(pos).getValue(FarmlandBlock.MOISTURE);
     }
 
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */

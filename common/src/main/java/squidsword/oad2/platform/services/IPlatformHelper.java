@@ -94,6 +94,24 @@ public interface IPlatformHelper {
     void setEverlit(Level level, BlockPos pos, boolean everlit);
 
     /**
+     * Checks whether the farmland at this position was tilled with Wellspring and stays hydrated.
+     *
+     * @param level The level.
+     * @param pos   The position.
+     * @return True if it stays hydrated.
+     */
+    boolean isHydrated(Level level, BlockPos pos);
+
+    /**
+     * Marks or clears a position as Wellspring farmland, saved with the chunk.
+     *
+     * @param level    The level.
+     * @param pos      The position.
+     * @param hydrated Whether it stays hydrated.
+     */
+    void setHydrated(Level level, BlockPos pos, boolean hydrated);
+
+    /**
      * Gets the growth bonus, in percent, that a farmland block got from the hoe that tilled it.
      *
      * @param level The level.
