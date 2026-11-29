@@ -162,7 +162,7 @@ final class ResearchStats {
             stat(lines, stat, stack);
         }
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            upgrade.onlyAt().filter(onlyAt -> menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
+            upgrade.onlyAt().filter(onlyAt -> !stack.isEmpty() && menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
                     .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt, upgrade.meetsGear(stack))));
         }
         return new Card(stack, piece.emptySprite(), Component.translatable(stack.getItem().getDescriptionId()), lines);
