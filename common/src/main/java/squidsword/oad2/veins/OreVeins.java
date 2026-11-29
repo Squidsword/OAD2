@@ -2,12 +2,10 @@ package squidsword.oad2.veins;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -172,10 +170,12 @@ public final class OreVeins {
             if (!anyPlayerWithin(level, shown.origin(), SHOW_RADIUS)) {
                 continue;
             }
-            // A vein shows all at once: once any block of it is exposed, every block of it appears, buried ones included.
-            boolean exposed = !shown.blocks().isEmpty() || shown.shape().stream().anyMatch(pos -> level.isLoaded(pos)
+            // A vein shows all at once: once any block of it is exposed, or one dig away from it, every block appears, buried ones included.
+            boolean exposed = shown.shape().stream().anyMatch(pos -> level.isLoaded(pos)
                     && isBase(level.getBlockState(pos)) && isExposed(level, pos) && !isAirDiscarded(level, pos));
-            if (!exposed) {
+            boolean nearlyExposed = !exposed && shown.shape().stream().anyMatch(pos -> level.isLoaded(pos)
+                    && isBase(level.getBlockState(pos)) && isNearlyExposed(level, pos));
+            if (shown.blocks().isEmpty() && !exposed && !nearlyExposed) {
                 continue;
             }
             boolean revealed = false;
@@ -190,8 +190,8 @@ public final class OreVeins {
                     revealed = true;
                 }
             }
-            if (revealed) {
-                celebrate(level, shown);
+            if (revealed && exposed) {
+                dust(level, shown);
             }
         }
     }
@@ -254,11 +254,11 @@ public final class OreVeins {
         return Services.PLATFORM.getAirDiscarded(level.getChunkAt(pos)).map(discarded -> discarded.contains(pos.asLong())).orElse(false);
     }
 
-    private static void celebrate(ServerLevel level, Shown shown) {
-        BlockPos pos = shown.blocks().keySet().iterator().next();
-        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 1.4F);
+    /** A faint puff of dust in the tier's color where an exposed vein appears. Veins found by digging toward them appear quietly. */
+    private static void dust(ServerLevel level, Shown shown) {
+        DustParticleOptions dust = new DustParticleOptions(shown.tier().nameColor(), 1.0F);
         for (BlockPos block : shown.blocks().keySet()) {
-            level.sendParticles(ParticleTypes.END_ROD, block.getX() + 0.5, block.getY() + 0.5, block.getZ() + 0.5, 3, 0.4, 0.4, 0.4, 0.01);
+            level.sendParticles(dust, block.getX() + 0.5, block.getY() + 0.5, block.getZ() + 0.5, 2, 0.35, 0.35, 0.35, 0);
         }
     }
 
@@ -316,6 +316,17 @@ public final class OreVeins {
         for (Direction direction : Direction.values()) {
             BlockPos next = pos.relative(direction);
             if (level.isLoaded(next) && level.getBlockState(next).isAir()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Buried, but a neighbor touches air or fluid, so breaking that neighbor would expose this block. */
+    private static boolean isNearlyExposed(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos next = pos.relative(direction);
+            if (level.isLoaded(next) && !level.getBlockState(next).isAir() && isExposed(level, next)) {
                 return true;
             }
         }
