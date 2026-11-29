@@ -6,7 +6,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +14,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.NetheriteInfusion;
+import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2Items;
@@ -29,7 +29,6 @@ public final class Oad2Tooltips {
     private static final int NETHERITE_COLOR = 0x9E8F99;
     private static final int WINGED_COLOR = 0xB4A7D6;
     private static final int LABEL_GRAY = 0xAAAAAA;
-    private static final int DIM_GRAY = 0x8C8C8C;
     private static final int DIAMOND_AQUA = 0x55FFFF;
     private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
     private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
@@ -53,11 +52,6 @@ public final class Oad2Tooltips {
 
         if (stack.has(Oad2Components.NETHERITE_INFUSED)) {
             lines.add(next, Component.translatable("tooltip.oad2.netherite_infused").withColor(NETHERITE_COLOR));
-            NetheriteInfusion.bonuses(stack, NetheriteInfusion.slotFor(stack)).forEach((attribute, amount) -> lines.add(Component.literal(" ")
-                    .append(Component.translatable("attribute.modifier.plus.0",
-                            ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(attribute.is(Attributes.KNOCKBACK_RESISTANCE) ? amount * 10 : amount),
-                            Component.translatable(attribute.value().getDescriptionId())))
-                    .withColor(NETHERITE_COLOR)));
         }
 
         if (player != null) {
@@ -68,6 +62,9 @@ public final class Oad2Tooltips {
                 }
             }
             for (ResearchUpgrade upgrade : researchFor(stack)) {
+                if (Oad2Bonuses.ATTRIBUTE_RESEARCH.contains(upgrade)) {
+                    continue;
+                }
                 for (int i = 0; i < upgrade.effects().size(); i++) {
                     double value = research.value(upgrade, i, tier);
                     if (value > 0) {
@@ -90,8 +87,7 @@ public final class Oad2Tooltips {
     private static Component uniqueLine(ResearchUpgrade upgrade, Oad2Tier tier) {
         return Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
                 .append(" ")
-                .append(upgrade.displayName().copy().withColor(tier.researchColor()))
-                .append(Component.translatable("tooltip.oad2.research").withColor(DIM_GRAY));
+                .append(upgrade.displayName().copy().withColor(tier.researchColor()));
     }
 
     private static String kind(ItemStack stack) {
@@ -147,7 +143,6 @@ public final class Oad2Tooltips {
         String amount = "+" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(value) + (effect.percent() ? "%" : "");
         MutableComponent line = Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
                 .append(" ");
-        return line.append(Component.literal(amount + " ").append(effect.displayName()).withColor(tier.researchColor()))
-                .append(Component.translatable("tooltip.oad2.research").withColor(DIM_GRAY));
+        return line.append(Component.literal(amount + " ").append(effect.displayName()).withColor(tier.researchColor()));
     }
 }

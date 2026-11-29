@@ -1,0 +1,58 @@
+package squidsword.oad2.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import org.apache.commons.lang3.function.TriConsumer;
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import squidsword.oad2.Constants;
+import squidsword.oad2.bonus.NetheriteInfusion;
+import squidsword.oad2.bonus.Oad2Bonuses;
+import squidsword.oad2.registry.Oad2Items;
+
+import java.util.List;
+import java.util.Map;
+
+@Mixin(ItemStack.class)
+public abstract class ItemStackMixin {
+
+    private static final ThreadLocal<Player> OAD2$VIEWER = new ThreadLocal<>();
+
+    @WrapMethod(method = "getTooltipLines")
+    private List<Component> oad2$rememberViewer(Item.TooltipContext context, @Nullable Player player, TooltipFlag flag, Operation<List<Component>> original) {
+        OAD2$VIEWER.set(player);
+        try {
+            return original.call(context, player, flag);
+        } finally {
+            OAD2$VIEWER.remove();
+        }
+    }
+
+    /** Only tooltips read modifiers by slot group, so Netherite and research bonuses fold into the vanilla attribute lines here. */
+    @WrapMethod(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V")
+    private void oad2$foldBonuses(EquipmentSlotGroup group, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer,
+                                  Operation<Void> original) {
+        ItemStack stack = (ItemStack) (Object) this;
+        if (!Oad2Items.TIERS.containsKey(stack.getItem()) || group != EquipmentSlotGroup.bySlot(NetheriteInfusion.slotFor(stack))) {
+            original.call(group, consumer);
+            return;
+        }
+        Map<Holder<Attribute>, Double> remaining = Oad2Bonuses.itemBonuses(OAD2$VIEWER.get(), stack);
+        original.call(group, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, display) -> {
+            Double extra = modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? remaining.remove(attribute) : null;
+            consumer.accept(attribute, extra == null ? modifier : new AttributeModifier(modifier.id(), modifier.amount() + extra, modifier.operation()), display);
+        });
+        remaining.forEach((attribute, amount) -> consumer.accept(attribute,
+                new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE), ItemAttributeModifiers.Display.attributeModifiers()));
+    }
+}

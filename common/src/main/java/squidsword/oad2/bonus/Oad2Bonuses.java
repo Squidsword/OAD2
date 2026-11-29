@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
+import org.jspecify.annotations.Nullable;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
@@ -23,12 +24,16 @@ import squidsword.oad2.research.ResearchUpgrade;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Applies item bonuses (Netherite infusion) and player bonuses (research) as transient attribute modifiers on equip. */
 public final class Oad2Bonuses {
 
     private static final List<Holder<Attribute>> ATTRIBUTES = List.of(
             Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY);
+
+    /** Research upgrades that grant an attribute, shown inside the item's vanilla attribute lines. */
+    public static final Set<ResearchUpgrade> ATTRIBUTE_RESEARCH = Set.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.TOUGHNESS);
 
     public static void onEquipmentChange(LivingEntity entity, EquipmentSlot slot, ItemStack current) {
         apply(entity, slot, "netherite_infused", NetheriteInfusion.bonuses(current, slot));
@@ -42,6 +47,16 @@ public final class Oad2Bonuses {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             onEquipmentChange(player, slot, player.getItemBySlot(slot));
         }
+    }
+
+    /** Every bonus the stack grants in its own slot, for folding into its attribute tooltip. */
+    public static Map<Holder<Attribute>, Double> itemBonuses(@Nullable Player player, ItemStack stack) {
+        EquipmentSlot slot = NetheriteInfusion.slotFor(stack);
+        Map<Holder<Attribute>, Double> bonuses = new HashMap<>(NetheriteInfusion.bonuses(stack, slot));
+        if (player != null) {
+            researchBonuses(Services.PLATFORM.getResearch(player), stack, slot).forEach((attribute, amount) -> bonuses.merge(attribute, amount, Double::sum));
+        }
+        return bonuses;
     }
 
     public static boolean isArmorIn(ItemStack stack, EquipmentSlot slot) {

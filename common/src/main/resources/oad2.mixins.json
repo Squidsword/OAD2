@@ -23,6 +23,7 @@
     "FireworkRocketItemMixin",
     "IgniteMixin",
     "ItemMixin",
+    "ItemStackMixin",
     "LivingEntityMixin",
     "MountMixin",
     "PlayerMixin",
