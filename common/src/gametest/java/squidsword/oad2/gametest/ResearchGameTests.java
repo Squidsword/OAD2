@@ -14,9 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.core.Direction;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -54,6 +51,7 @@ import squidsword.oad2.research.Everburn;
 import squidsword.oad2.research.Foresight;
 import squidsword.oad2.research.Quickfire;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.Torchbearer;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Voidstep;
 
@@ -168,7 +166,7 @@ public final class ResearchGameTests {
         return anvil.getSlot(2).getItem();
     }
 
-    /** A researched Pink Sapphire pickaxe places a torch from deep in the inventory; without the research it does nothing. */
+    /** Middle-clicking with a researched Pink Sapphire pickaxe places a torch from deep in the inventory; without the research it does nothing. */
     public static void torchbearerPlacesTorches(GameTestHelper helper) {
         helper.assertValueEqual(torchesLeft(helper, ResearchData.EMPTY), 5, "Unresearched torches");
         helper.assertBlockPresent(Blocks.AIR, BLOCK.above());
@@ -183,8 +181,9 @@ public final class ResearchGameTests {
         Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE));
         ItemStack torches = new ItemStack(Items.TORCH, 5);
         player.getInventory().setItem(20, torches);
-        BlockPos pos = helper.absolutePos(BLOCK);
-        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        Vec3 feet = Vec3.atBottomCenterOf(helper.absolutePos(BLOCK.above()));
+        player.snapTo(feet.x, feet.y, feet.z, 0, 90);
+        Torchbearer.pick(player);
         return torches.getCount();
     }
 

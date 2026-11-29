@@ -30,6 +30,7 @@
     "ProjectileWeaponItemMixin",
     "RunAroundLikeCrazyGoalMixin",
     "ServerExplosionMixin",
+    "ServerGamePacketListenerImplMixin",
     "ThrownEnderpearlMixin",
     "TryToTameMixin"
   ],

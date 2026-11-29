@@ -1,30 +1,32 @@
 package squidsword.oad2.research;
 
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
-/** Pink Sapphire's signature, with a Pink Sapphire pickaxe or better in hand: right-clicking with an empty off hand places a torch from the inventory. */
+/** Pink Sapphire's signature, with a Pink Sapphire pickaxe or better in hand: middle-clicking places a torch from the inventory. */
 public final class Torchbearer {
 
-    public static InteractionResult place(UseOnContext context) {
-        Player player = context.getPlayer();
-        if (player == null || context.getHand() != InteractionHand.MAIN_HAND || !player.getOffhandItem().isEmpty() || !ResearchUpgrade.TORCHBEARER.isActive(player)) {
-            return InteractionResult.PASS;
+    /** Places a torch where the player is looking. Returns whether it took over the pick-block click. */
+    public static boolean pick(Player player) {
+        if (!ResearchUpgrade.TORCHBEARER.isActive(player)) {
+            return false;
         }
         ItemStack torch = torch(player.getInventory());
-        if (torch.isEmpty()) {
-            return InteractionResult.PASS;
+        if (torch.isEmpty() || !(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) {
+            return false;
         }
-        BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside());
-        return ((BlockItem) torch.getItem()).place(new BlockPlaceContext(player, context.getHand(), torch, hit));
+        if (((BlockItem) torch.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, torch, hit)).consumesAction()) {
+            player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        }
+        return true;
     }
 
     private static ItemStack torch(Inventory inventory) {
