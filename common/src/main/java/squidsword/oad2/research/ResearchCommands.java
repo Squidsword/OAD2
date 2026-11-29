@@ -43,6 +43,7 @@ public final class ResearchCommands {
                                 .then(Commands.argument("tier", StringArgumentType.word()).suggests(ResearchCommands::suggestTiers)
                                         .executes(context -> change(context, research -> research.discover(tier(context))))))
                         .then(Commands.literal("master")
+                                .then(Commands.literal("all").executes(context -> change(context, ResearchCommands::masterAll)))
                                 .then(Commands.argument("tier", StringArgumentType.word()).suggests(ResearchCommands::suggestTiers)
                                         .executes(context -> change(context, research -> research.discover(tier(context)).withMaxedUpgrades(tier(context))))))
                         .then(Commands.literal("mined")
@@ -95,6 +96,13 @@ public final class ResearchCommands {
         Oad2Bonuses.refresh(player);
         context.getSource().sendSuccess(() -> Oad2Chat.message(Component.literal("Updated research for " + player.getScoreboardName())), true);
         return 1;
+    }
+
+    private static ResearchData masterAll(ResearchData research) {
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            research = research.discover(tier).withMaxedUpgrades(tier).withMined(tier, ResearchDiscovery.MAX_MINED);
+        }
+        return research;
     }
 
     private static int reset(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> players) throws CommandSyntaxException {
