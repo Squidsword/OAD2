@@ -858,10 +858,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         graphics.item(new ItemStack(tabIcon(STATS_TAB)), left + 4, top + 4);
         graphics.text(font, tabName(STATS_TAB), left + 26, top + 8, TEXT, false);
         int y = top + HEADER_HEIGHT;
-        if (menu.singularityBonus() > 0) {
-            graphics.text(font, Component.translatable("research.oad2.stats.singularity", PERCENT_FORMAT.format(menu.singularityBonus())), left + 4, y, SINGULARITY_TEXT, false);
-            y += 14;
-        }
         boolean inView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
         for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
             int height = statCardHeight(card);
@@ -902,7 +898,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private int statsHeight() {
-        int height = HEADER_HEIGHT + (menu.singularityBonus() > 0 ? 14 : 0);
+        int height = HEADER_HEIGHT;
         for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
             height += statCardHeight(card) + STAT_CARD_GAP;
         }

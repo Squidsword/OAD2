@@ -44,7 +44,6 @@
   "research.oad2.singularity.row": "Consumed: %s \u00b7 +%s%%",
   "research.oad2.singularity.hold": "Hold to consume",
   "research.oad2.stats": "Stats",
-  "research.oad2.stats.singularity": "Research bonuses include +%s%% from the Singularity",
   "research.oad2.stats.none": "None",
   "research.oad2.stats.defense": "Total Defense",
   "research.oad2.stats.blocks_up_to": "blocks up to %s",
