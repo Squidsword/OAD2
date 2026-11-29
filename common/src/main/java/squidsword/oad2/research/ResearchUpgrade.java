@@ -8,6 +8,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -154,7 +156,11 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     /** Whether the item carries the enchantment this upgrade builds on. Most need none. */
     public boolean hasRequiredEnchantment(ItemStack stack) {
-        return this != MOLTEN_EDGE || stack.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.FIRE_ASPECT));
+        return requiredEnchantment().map(required -> stack.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(required))).orElse(true);
+    }
+
+    public Optional<ResourceKey<Enchantment>> requiredEnchantment() {
+        return this == MOLTEN_EDGE ? Optional.of(Enchantments.FIRE_ASPECT) : Optional.empty();
     }
 
     /** For unique upgrades: whether this item is gear the upgrade works through, at its tier or higher. */

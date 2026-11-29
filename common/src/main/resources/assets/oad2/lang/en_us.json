@@ -11,6 +11,7 @@
   "tooltip.oad2.tier.upgrade": "Tier %s",
   "tooltip.oad2.netherite_infused": "Netherite Infused",
   "tooltip.oad2.winged": "Winged",
+  "tooltip.oad2.needs": " (needs %s)",
   "block.oad2.research_table": "Research Table",
   "container.oad2.research_table": "Research Table",
   "commands.oad2.research.locked": "You'll need a full set of diamond or netherite gear first.",

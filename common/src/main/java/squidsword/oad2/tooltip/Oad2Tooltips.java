@@ -29,6 +29,7 @@ public final class Oad2Tooltips {
     private static final int NETHERITE_COLOR = 0x9E8F99;
     private static final int WINGED_COLOR = 0xB4A7D6;
     private static final int LABEL_GRAY = 0xAAAAAA;
+    private static final int DIM_GRAY = 0x8C8C8C;
     private static final int DIAMOND_AQUA = 0x55FFFF;
     private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
     private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
@@ -57,8 +58,8 @@ public final class Oad2Tooltips {
         if (player != null) {
             ResearchData research = Services.PLATFORM.getResearch(player);
             for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-                if (upgrade.meetsGear(stack) && upgrade.hasRequiredEnchantment(stack) && hasUnique(research, upgrade)) {
-                    lines.add(uniqueLine(upgrade, tier));
+                if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
+                    lines.add(uniqueLine(upgrade, tier, stack));
                 }
             }
             for (ResearchUpgrade upgrade : researchFor(stack)) {
@@ -84,10 +85,15 @@ public final class Oad2Tooltips {
         return false;
     }
 
-    private static Component uniqueLine(ResearchUpgrade upgrade, Oad2Tier tier) {
-        return Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
-                .append(" ")
-                .append(upgrade.displayName().copy().withColor(tier.researchColor()));
+    /** Greyed with what it needs when the item lacks the enchantment it builds on, so the upgrade doesn't look broken. */
+    private static Component uniqueLine(ResearchUpgrade upgrade, Oad2Tier tier, ItemStack stack) {
+        MutableComponent line = Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
+                .append(" ");
+        if (upgrade.hasRequiredEnchantment(stack)) {
+            return line.append(upgrade.displayName().copy().withColor(tier.researchColor()));
+        }
+        Component enchantment = Component.translatable(upgrade.requiredEnchantment().orElseThrow().identifier().toLanguageKey("enchantment"));
+        return line.append(upgrade.displayName().copy().append(Component.translatable("tooltip.oad2.needs", enchantment)).withColor(DIM_GRAY));
     }
 
     private static String kind(ItemStack stack) {
