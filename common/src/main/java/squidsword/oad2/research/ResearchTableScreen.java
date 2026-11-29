@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Constants;
+import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
@@ -293,7 +294,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
         return List.of(
                 new Step(-1, () -> List.of(spotlight(leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)),
-                        Component.translatable("research.oad2.tutorial.welcome")),
+                        Component.translatable("research.oad2.tutorial.welcome", Oad2Chat.name())),
                 new Step(-1, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover")),
                 new Step(-1, List::of, Component.translatable("research.oad2.tutorial.hotkey", key)));
     }
