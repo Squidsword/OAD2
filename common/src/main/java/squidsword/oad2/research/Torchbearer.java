@@ -1,5 +1,10 @@
 package squidsword.oad2.research;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -8,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -24,10 +30,21 @@ public final class Torchbearer {
             return false;
         }
         ItemStack placed = ResearchUpgrade.EVERLIT.isActive(player) ? torch.copy() : torch;
-        if (((BlockItem) torch.getItem()).place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, placed, hit)).consumesAction()) {
+        BlockPlaceContext context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, placed, hit);
+        if (((BlockItem) torch.getItem()).place(context).consumesAction()) {
             player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+            playPlaceSound(player, context.getClickedPos());
         }
         return true;
+    }
+
+    /** Vanilla leaves the placer's sound to their client, which never predicted this placement. */
+    private static void playPlaceSound(Player player, BlockPos pos) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            SoundType sound = player.level().getBlockState(pos).getSoundType();
+            serverPlayer.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound.getPlaceSound()), SoundSource.BLOCKS,
+                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F, player.getRandom().nextLong()));
+        }
     }
 
     private static ItemStack torch(Inventory inventory) {
