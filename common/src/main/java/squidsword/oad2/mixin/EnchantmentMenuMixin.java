@@ -85,7 +85,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
             for (int option = 0; option < 3; option++) {
                 oad2$secondClue[option] = -1;
                 oad2$secondLevel[option] = -1;
-                if (costs[option] <= 0 || item.isEmpty() || !Foresight.reveals(oad2$player, item)) {
+                if (costs[option] <= 0 || item.isEmpty() || !Foresight.reveals(oad2$player)) {
                     continue;
                 }
                 for (EnchantmentInstance instance : getEnchantmentList(level.registryAccess(), item, option, costs[option])) {

@@ -187,14 +187,13 @@ public final class ResearchGameTests {
         }
     }
 
-    /** At a fully booked enchanting table, Foresight names a second enchantment for a Pink Sapphire sword; without it, none. */
+    /** At a fully booked enchanting table, Foresight under a Pink Sapphire helmet names a second enchantment, even for a vanilla sword. */
     public static void foresightRevealsASecondEnchantment(GameTestHelper helper) {
         BlockPos table = new BlockPos(3, 1, 3);
         helper.setBlock(table, Blocks.ENCHANTING_TABLE);
         EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset -> helper.setBlock(table.offset(offset), Blocks.BOOKSHELF));
-        Item sword = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SWORD);
-        Foresight.Clues plain = enchant(helper, table, ResearchData.EMPTY, sword);
-        Foresight.Clues foresight = enchant(helper, table, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.FORESIGHT), sword);
+        Foresight.Clues plain = enchant(helper, table, ResearchData.EMPTY, Items.IRON_SWORD);
+        Foresight.Clues foresight = enchant(helper, table, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.FORESIGHT), Items.IRON_SWORD);
         EnchantmentMenu menu = (EnchantmentMenu) foresight;
         for (int option = 0; option < 3; option++) {
             helper.assertValueEqual(plain.oad2$secondClue(option), -1, "Unresearched second clue " + option);
@@ -205,8 +204,7 @@ public final class ResearchGameTests {
     }
 
     private static Foresight.Clues enchant(GameTestHelper helper, BlockPos table, ResearchData research, Item item) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        Services.PLATFORM.setResearch(player, research);
+        Player player = player(helper, research, EquipmentSlot.HEAD, Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.HELMET));
         EnchantmentMenu menu = new EnchantmentMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(table)));
         menu.getSlot(0).set(new ItemStack(item));
         return (Foresight.Clues) menu;

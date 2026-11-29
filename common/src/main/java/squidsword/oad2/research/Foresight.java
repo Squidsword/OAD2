@@ -1,13 +1,12 @@
 package squidsword.oad2.research;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
-/** Pink Sapphire's Toolmaking upgrade: the enchanting table reveals one more enchantment for Pink Sapphire gear or better. */
+/** Pink Sapphire's Toolmaking upgrade, worn with a Pink Sapphire helmet or better: the enchanting table reveals one more enchantment for anything. */
 public final class Foresight {
 
-    public static boolean reveals(Player player, ItemStack item) {
-        return ResearchUpgrade.FORESIGHT.isActive(player) && ResearchUpgrade.FORESIGHT.meetsGear(item);
+    public static boolean reveals(Player player) {
+        return ResearchUpgrade.FORESIGHT.isActive(player);
     }
 
     /** Implemented on the enchanting menu by a mixin: the second enchantment each option would give, synced like vanilla's clue. */
