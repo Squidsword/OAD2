@@ -8,7 +8,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
 import squidsword.oad2.Oad2Tier;
@@ -150,11 +149,6 @@ public enum ResearchUpgrade implements StringRepresentable {
             case WEAPONS, PICKAXE, HOE -> meetsGear(player.getMainHandItem());
             default -> true;
         };
-    }
-
-    /** Whether the item carries the enchantment this upgrade builds on. Most need none. */
-    public boolean hasRequiredEnchantment(ItemStack stack) {
-        return this != MOLTEN_EDGE || stack.getEnchantments().keySet().stream().anyMatch(enchantment -> enchantment.is(Enchantments.FIRE_ASPECT));
     }
 
     /** For unique upgrades: whether this item is gear the upgrade works through, at its tier or higher. */

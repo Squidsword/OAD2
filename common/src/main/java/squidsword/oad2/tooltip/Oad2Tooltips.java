@@ -57,7 +57,7 @@ public final class Oad2Tooltips {
         if (player != null) {
             ResearchData research = Services.PLATFORM.getResearch(player);
             for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-                if (upgrade.meetsGear(stack) && upgrade.hasRequiredEnchantment(stack) && hasUnique(research, upgrade)) {
+                if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
                     lines.add(uniqueLine(upgrade, tier));
                 }
             }
