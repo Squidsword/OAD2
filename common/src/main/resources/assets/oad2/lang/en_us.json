@@ -103,7 +103,7 @@
   "research.oad2.upgrade.fletcher": "Fletcher",
   "research.oad2.description.fletcher": "While holstered, Infinity also works on tipped and spectral arrows",
   "research.oad2.upgrade.marksman": "Marksman",
-  "research.oad2.description.marksman": "While holstered, bows begin drawing partly charged",
+  "research.oad2.description.marksman": "While holstered, bows draw 40% faster",
   "research.oad2.description.unshaken": "Fire no longer impairs movement",
   "research.oad2.upgrade.crop_harvest": "Harvest",
   "research.oad2.upgrade.bonus_ore": "Yield",

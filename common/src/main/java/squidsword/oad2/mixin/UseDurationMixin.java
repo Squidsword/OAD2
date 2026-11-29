@@ -20,7 +20,7 @@ public abstract class UseDurationMixin {
     @Final
     private boolean remaining;
 
-    /** Marksman: the bow model shows the head start, so it's already partly drawn. */
+    /** Marksman: the bow model keeps pace with the faster draw. */
     @ModifyReturnValue(method = "get", at = @At("RETURN"))
     private float oad2$marksmanPull(float duration, ItemStack itemStack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
         LivingEntity entity = owner == null ? null : owner.asLivingEntity();

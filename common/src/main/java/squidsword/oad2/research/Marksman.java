@@ -5,13 +5,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 
-/** Aetherite's Toolmaking upgrade, with an Aetherite sword or axe or better holstered: bows begin drawing partly charged. */
+/** Aetherite's Toolmaking upgrade, with an Aetherite sword or axe or better holstered: bows draw 40% faster. */
 public final class Marksman {
 
-    /** Ticks of draw the bow starts with: 0.2 seconds of a full 1 second draw. */
-    public static final int HEAD_START = 4;
+    public static final float DRAW_SPEED = 1.4F;
 
     public static int timeHeld(LivingEntity entity, ItemStack bow, int timeHeld) {
-        return bow.getItem() instanceof BowItem && entity instanceof Player player && ResearchUpgrade.MARKSMAN.isActive(player) ? timeHeld + HEAD_START : timeHeld;
+        return bow.getItem() instanceof BowItem && entity instanceof Player player && ResearchUpgrade.MARKSMAN.isActive(player) ? (int) (timeHeld * DRAW_SPEED) : timeHeld;
     }
 }
