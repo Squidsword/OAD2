@@ -136,6 +136,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void everstride(GameTestHelper helper) {
+        ResearchGameTests.everstrideStepsUpBlocks(helper);
+    }
+
+    @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
     }

@@ -687,6 +687,20 @@ public final class ResearchGameTests {
         return soil.is(Blocks.FARMLAND) ? soil.getValue(FarmlandBlock.MOISTURE) : -1;
     }
 
+    /** Researched Eternium boots raise a player's step height from 0.6 to a full block. */
+    public static void everstrideStepsUpBlocks(GameTestHelper helper) {
+        Item boots = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.BOOTS);
+        helper.assertValueEqual(stepHeight(helper, ResearchData.EMPTY, boots), 0.6, "Step height without research");
+        helper.assertValueEqual(stepHeight(helper, research(Oad2Tier.ETERNIUM, ResearchUpgrade.EVERSTRIDE), boots), 1.0, "Step height with Everstride");
+        helper.succeed();
+    }
+
+    private static double stepHeight(GameTestHelper helper, ResearchData research, Item boots) {
+        Player player = player(helper, research, EquipmentSlot.FEET, boots);
+        Oad2Bonuses.refresh(player);
+        return Math.round(player.getAttributeValue(Attributes.STEP_HEIGHT) * 100) / 100.0;
+    }
+
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
     public static void gourmandSpeedsEating(GameTestHelper helper) {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);

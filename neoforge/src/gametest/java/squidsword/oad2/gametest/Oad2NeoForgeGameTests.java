@@ -46,6 +46,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("weightless", ResearchGameTests::weightlessMinesInTheAir),
             Map.entry("sleepless", ResearchGameTests::sleeplessHidesFromPhantoms),
             Map.entry("wellspring", ResearchGameTests::wellspringKeepsFarmlandWet),
+            Map.entry("everstride", ResearchGameTests::everstrideStepsUpBlocks),
             Map.entry("barbed", ResearchGameTests::barbedSharpensThorns),
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),

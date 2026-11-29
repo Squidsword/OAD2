@@ -19,6 +19,7 @@ import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.platform.Services;
+import squidsword.oad2.research.Everstride;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
 
@@ -31,7 +32,7 @@ import java.util.Set;
 public final class Oad2Bonuses {
 
     private static final List<Holder<Attribute>> ATTRIBUTES = List.of(
-            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY);
+            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY, Attributes.STEP_HEIGHT);
     private static final Identifier REACH_ID = Constants.id("research/reach");
 
     /** Research upgrades that grant an attribute, shown inside the item's vanilla attribute lines. */
@@ -124,6 +125,9 @@ public final class Oad2Bonuses {
             }
         } else if (isArmorIn(stack, slot)) {
             bonuses.put(Attributes.ARMOR_TOUGHNESS, research.value(ResearchUpgrade.TOUGHNESS, 0, tier));
+            if (ResearchUpgrade.EVERSTRIDE.meetsGear(stack) && research.has(ResearchUpgrade.EVERSTRIDE, Oad2Tier.ETERNIUM)) {
+                bonuses.put(Attributes.STEP_HEIGHT, Everstride.STEP_BONUS);
+            }
         }
         bonuses.values().removeIf(amount -> amount == 0);
         return bonuses;
