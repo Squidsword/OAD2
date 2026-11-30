@@ -26,7 +26,6 @@ import squidsword.oad2.tooltip.AppliesToTooltip;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -90,11 +89,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int STAT_CARD_HEADER = 25;
     private static final int STAT_LINE_HEIGHT = 12;
     private static final int STAT_SECTION_GAP = 5;
-    /** Upgrades grouped by section, so a tier's Signature uniques come first. */
-    private static final List<ResearchUpgrade> PANE_ORDER = Arrays.stream(ResearchUpgrade.values())
-            .sorted(Comparator.comparing(ResearchUpgrade::section)
-                    .thenComparing(upgrade -> upgrade.section() == ResearchSection.SIGNATURE ? upgrade.gear().ordinal() : 0))
-            .toList();
     private static final int STAT_CARD_GAP = 4;
     private static final int SINGULARITY_ROW_HEIGHT = 28;
     private static final int SINGULARITY_INTRO_HEIGHT = 36;
@@ -661,7 +655,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             y += height + 2;
         }
         ResearchSection section = ResearchSection.DISCOVERY;
-        for (ResearchUpgrade upgrade : PANE_ORDER) {
+        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
             if (!upgrade.appliesTo(tier)) {
                 continue;
             }

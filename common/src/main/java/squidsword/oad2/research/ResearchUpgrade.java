@@ -17,50 +17,52 @@ import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+/** Declared in the order the research pane lists them: Signature uniques by gear, then the generic sections. Saved by lowercase name. */
 public enum ResearchUpgrade implements StringRepresentable {
-    COMBAT(Gear.WEAPONS, ResearchSection.TOOLMAKING, "combat", 2, 12,
+    MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.WEAPONS, 16),
+    FLETCHER(Oad2Tier.AETHERITE, Gear.HOLSTER, 24),
+    MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, 24),
+    TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 12),
+    DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, 24),
+    EVERLIT(Oad2Tier.EMPYRIUM, Gear.PICKAXE_CARRIED, 24),
+    BOUNTIFUL(Oad2Tier.PINK_SAPPHIRE, Gear.HOE, 12),
+    WELLSPRING(Oad2Tier.MYTHRIL, Gear.HOE, 24),
+    FORESIGHT(Oad2Tier.PINK_SAPPHIRE, Gear.HELMET, 24),
+    SLEEPLESS(Oad2Tier.BLACK_OPAL, Gear.HELMET, 24),
+    SKYWARD(Oad2Tier.AETHERITE, Gear.HELMET, 16),
+    EVERBURN(Oad2Tier.EMPYRIUM, Gear.HELMET, 12),
+    HERDER(Oad2Tier.MYTHRIL, Gear.HELMET, 16),
+    PRISMATIC_MENDING(Oad2Tier.ETERNIUM, Gear.HELMET, 24),
+    BARBED(Oad2Tier.BLACK_OPAL, Gear.CHESTPLATE, 16),
+    KINSHIP(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, 16),
+    UNDYING(Oad2Tier.ETERNIUM, Gear.CHESTPLATE, 32),
+    SKYBORNE(Oad2Tier.AETHERITE, Gear.CHESTPLATE, 48),
+    MOLTEN_CORE(Oad2Tier.EMPYRIUM, Gear.CHESTPLATE, 24),
+    GOURMAND(Oad2Tier.PINK_SAPPHIRE, Gear.CHESTPLATE, 12),
+    LIMITLESS(Oad2Tier.ETERNIUM, Gear.LEGGINGS, 48),
+    UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.LEGGINGS, 16),
+    QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.LEGGINGS, 12),
+    WEIGHTLESS(Oad2Tier.AETHERITE, Gear.LEGGINGS, 32),
+    HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, 12),
+    SIPHON(Oad2Tier.PINK_SAPPHIRE, Gear.LEGGINGS, 16),
+    RAVENOUS(Oad2Tier.MYTHRIL, Gear.BOOTS, 24),
+    VOIDSTEP(Oad2Tier.BLACK_OPAL, Gear.BOOTS, 12),
+    MOLTEN_STRIDE(Oad2Tier.EMPYRIUM, Gear.BOOTS, 32),
+    SOFT_LANDING(Oad2Tier.AETHERITE, Gear.BOOTS, 12),
+    EVERSTRIDE(Oad2Tier.ETERNIUM, Gear.BOOTS, 48),
+    AFTERGLOW(Oad2Tier.PINK_SAPPHIRE, Gear.BOOTS, 16),
+    COMBAT(Gear.WEAPONS, ResearchSection.TOOLMAKING, 2, 12,
             new Effect("combat_damage", 0.5F, false), new Effect("combat_reach", 0.2F, false, 3.0)),
-    EXCAVATION(Gear.DIGGING, ResearchSection.TOOLMAKING, "excavation", 2, 12,
+    EXCAVATION(Gear.DIGGING, ResearchSection.TOOLMAKING, 2, 12,
             new Effect("excavation_efficiency", 1, false), new Effect("excavation_reach", 0.2F, false, 4.5)),
-    RAVENOUS(Oad2Tier.MYTHRIL, Gear.BOOTS, "ravenous", 1, 24),
-    TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, "torchbearer", 1, 12),
-    DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, "deepdelve", 1, 24),
-    MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.WEAPONS, "molten_edge", 1, 16),
-    EVERLIT(Oad2Tier.EMPYRIUM, Gear.PICKAXE_CARRIED, "everlit", 1, 24),
-    FORESIGHT(Oad2Tier.PINK_SAPPHIRE, Gear.HELMET, "foresight", 1, 24),
-    LIMITLESS(Oad2Tier.ETERNIUM, Gear.LEGGINGS, "limitless", 1, 48),
-    FLETCHER(Oad2Tier.AETHERITE, Gear.HOLSTER, "fletcher", 1, 24),
-    MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, "marksman", 1, 24),
-    DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, "damage_reduction", 2, 12, new Effect("damage_reduction", 1, true)),
-    TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, "toughness", 1, 24, new Effect("toughness", 1, false)),
-    VOIDSTEP(Oad2Tier.BLACK_OPAL, Gear.BOOTS, "voidstep", 1, 12),
-    SLEEPLESS(Oad2Tier.BLACK_OPAL, Gear.HELMET, "sleepless", 1, 24),
-    BARBED(Oad2Tier.BLACK_OPAL, Gear.CHESTPLATE, "barbed", 1, 16),
-    KINSHIP(Oad2Tier.MYTHRIL, Gear.CHESTPLATE, "kinship", 1, 16),
-    SKYWARD(Oad2Tier.AETHERITE, Gear.HELMET, "skyward", 1, 16),
-    UNDYING(Oad2Tier.ETERNIUM, Gear.CHESTPLATE, "undying", 1, 32),
-    MOLTEN_STRIDE(Oad2Tier.EMPYRIUM, Gear.BOOTS, "molten_stride", 1, 32),
-    UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.LEGGINGS, "unshaken", 1, 16),
-    QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.LEGGINGS, "quickfire", 1, 12),
-    BOUNTIFUL(Oad2Tier.PINK_SAPPHIRE, Gear.HOE, "bountiful", 1, 12),
-    WELLSPRING(Oad2Tier.MYTHRIL, Gear.HOE, "wellspring", 1, 24),
-    EVERBURN(Oad2Tier.EMPYRIUM, Gear.HELMET, "everburn", 1, 12),
-    SOFT_LANDING(Oad2Tier.AETHERITE, Gear.BOOTS, "soft_landing", 1, 12),
-    SKYBORNE(Oad2Tier.AETHERITE, Gear.CHESTPLATE, "skyborne", 1, 48),
-    WEIGHTLESS(Oad2Tier.AETHERITE, Gear.LEGGINGS, "weightless", 1, 32),
-    HERDER(Oad2Tier.MYTHRIL, Gear.HELMET, "herder", 1, 16),
-    PRISMATIC_MENDING(Oad2Tier.ETERNIUM, Gear.HELMET, "prismatic_mending", 1, 24),
-    EVERSTRIDE(Oad2Tier.ETERNIUM, Gear.BOOTS, "everstride", 1, 48),
-    HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, "horsemanship", 1, 12),
-    MOLTEN_CORE(Oad2Tier.EMPYRIUM, Gear.CHESTPLATE, "molten_core", 1, 24),
-    GOURMAND(Oad2Tier.PINK_SAPPHIRE, Gear.CHESTPLATE, "gourmand", 1, 12),
-    SIPHON(Oad2Tier.PINK_SAPPHIRE, Gear.LEGGINGS, "siphon", 1, 16),
-    AFTERGLOW(Oad2Tier.PINK_SAPPHIRE, Gear.BOOTS, "afterglow", 1, 16),
-    CROP_HARVEST(Gear.HOE, ResearchSection.ECONOMY, "crop_harvest", 2, 6, new Effect("crop_growth", 8, true)),
-    BONUS_ORE(Gear.GATHERING, ResearchSection.ECONOMY, "bonus_ore", 2, 12, new Effect("bonus_ore", 6, true));
+    DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, 2, 12, new Effect("damage_reduction", 1, true)),
+    TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, 1, 24, new Effect("toughness", 1, false)),
+    CROP_HARVEST(Gear.HOE, ResearchSection.ECONOMY, 2, 6, new Effect("crop_growth", 8, true)),
+    BONUS_ORE(Gear.GATHERING, ResearchSection.ECONOMY, 2, 12, new Effect("bonus_ore", 6, true));
 
     public static final Codec<ResearchUpgrade> CODEC = StringRepresentable.fromEnum(ResearchUpgrade::values);
 
@@ -124,19 +126,20 @@ public enum ResearchUpgrade implements StringRepresentable {
     private final int baseCost;
     private final List<Effect> effects;
 
-    ResearchUpgrade(Gear gear, ResearchSection section, String id, int maxLevel, int baseCost, Effect... effects) {
-        this(null, gear, section, id, maxLevel, baseCost, effects);
+    ResearchUpgrade(Gear gear, ResearchSection section, int maxLevel, int baseCost, Effect... effects) {
+        this(null, gear, section, maxLevel, baseCost, effects);
     }
 
-    ResearchUpgrade(Oad2Tier onlyAt, Gear gear, String id, int maxLevel, int baseCost) {
-        this(onlyAt, gear, ResearchSection.SIGNATURE, id, maxLevel, baseCost);
+    /** Signature uniques have a single level. */
+    ResearchUpgrade(Oad2Tier onlyAt, Gear gear, int baseCost) {
+        this(onlyAt, gear, ResearchSection.SIGNATURE, 1, baseCost);
     }
 
-    ResearchUpgrade(Oad2Tier onlyAt, Gear gear, ResearchSection section, String id, int maxLevel, int baseCost, Effect... effects) {
+    ResearchUpgrade(Oad2Tier onlyAt, Gear gear, ResearchSection section, int maxLevel, int baseCost, Effect... effects) {
         this.onlyAt = onlyAt;
         this.gear = gear;
         this.section = section;
-        this.id = id;
+        this.id = name().toLowerCase(Locale.ROOT);
         this.maxLevel = maxLevel;
         this.baseCost = baseCost;
         this.effects = List.of(effects);

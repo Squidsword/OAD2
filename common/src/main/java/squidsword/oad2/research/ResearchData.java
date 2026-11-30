@@ -87,21 +87,10 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return new ResearchData(discovered, levels, Map.copyOf(updated), consumed, consumedDiamond, seen);
     }
 
-    /** Levels of this upgrade completed across every tier. Each tier continues where the last left off. */
-    public int completed(ResearchUpgrade upgrade) {
-        int total = 0;
-        for (Oad2Tier tier : Oad2Tier.values()) {
-            total += level(tier, upgrade);
-        }
-        return total;
-    }
-
-    /** The current value of one of an upgrade's effects, in its own units (damage, percent, and so on), boosted by the Singularity. */
-    public double value(ResearchUpgrade upgrade, int effect) {
-        return upgrade.effects().get(effect).step() * completed(upgrade) * singularityMultiplier(upgrade);
-    }
-
-    /** Like {@link #value}, but only counting research up to an item's own tier. Research from higher tiers doesn't reach lower gear. */
+    /**
+     * The value of one of an upgrade's effects, in its own units (damage, percent, and so on), boosted by the Singularity. Only research up
+     * to an item's own tier counts: research from higher tiers doesn't reach lower gear.
+     */
     public double value(ResearchUpgrade upgrade, int effect, Oad2Tier upTo) {
         int levels = 0;
         for (Oad2Tier tier : Oad2Tier.values()) {

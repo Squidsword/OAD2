@@ -29,7 +29,7 @@ class ResearchDataTest {
 
         assertEquals(1.0, research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.BLACK_OPAL), EPSILON);
         assertEquals(1.5, research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.MYTHRIL), EPSILON);
-        assertEquals(1.5, research.value(ResearchUpgrade.COMBAT, 0), EPSILON);
+        assertEquals(1.5, research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.ETERNIUM), EPSILON);
     }
 
     /** Each pick lands on a weighted count of 32, where 0.5 * 32^0.4 is exactly 2%. Weights are root 2 per material: 1, 2, 8. */
@@ -49,7 +49,7 @@ class ResearchDataTest {
                 .consume(Oad2Tier.ETERNIUM, 4);
 
         assertEquals(6.0, research.singularityBonus(), EPSILON);
-        assertEquals(0.5 * 1.06, research.value(ResearchUpgrade.COMBAT, 0), EPSILON);
+        assertEquals(0.5 * 1.06, research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.ETERNIUM), EPSILON);
     }
 
     /** 12500 Eternium is a 50% Singularity: Toughness grows by half, Final Damage Reduction stays put. */
@@ -63,7 +63,7 @@ class ResearchDataTest {
         assertEquals(50.0, research.singularityBonus(), EPSILON);
         assertEquals(1.5, research.value(ResearchUpgrade.TOUGHNESS, 0, Oad2Tier.PINK_SAPPHIRE), EPSILON);
         assertEquals(1.0, research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0, Oad2Tier.PINK_SAPPHIRE), EPSILON);
-        assertEquals(1.0, research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0), EPSILON);
+        assertEquals(1.0, research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0, Oad2Tier.ETERNIUM), EPSILON);
     }
 
     /** The curve is concave, so consuming in batches must count the running total rather than add up each batch's bonus. */
