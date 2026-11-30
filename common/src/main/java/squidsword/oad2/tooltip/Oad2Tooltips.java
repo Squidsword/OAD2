@@ -60,7 +60,7 @@ public final class Oad2Tooltips {
             ResearchData research = Services.PLATFORM.getResearch(player);
             for (ResearchUpgrade upgrade : ResearchUpgrade.byTier()) {
                 if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
-                    lines.add(uniqueLine(upgrade, tier));
+                    lines.add(uniqueLine(upgrade));
                 }
             }
             for (ResearchUpgrade upgrade : researchFor(stack)) {
@@ -86,10 +86,11 @@ public final class Oad2Tooltips {
         return false;
     }
 
-    private static Component uniqueLine(ResearchUpgrade upgrade, Oad2Tier tier) {
+    /** In the color of the tier the Signature comes from, not the item's. */
+    private static Component uniqueLine(ResearchUpgrade upgrade) {
         return Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
                 .append(" ")
-                .append(upgrade.displayName().copy().withColor(tier.researchColor()));
+                .append(upgrade.displayName().copy().withColor(upgrade.onlyAt().orElseThrow().researchColor()));
     }
 
     private static String kind(ItemStack stack) {
