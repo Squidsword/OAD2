@@ -57,7 +57,7 @@
   "research.oad2.keep_mining": "Keep mining %s to boost %s spawn rate.",
   "research.oad2.quickstart": "Quickstart Guide",
   "research.oad2.quickstart.getting_started": "Getting Started",
-  "research.oad2.quickstart.getting_started.1": "Nice job! By forging a %1$s Pickaxe, you've unlocked %2$s. You've been given a Research Table. Right click it to open the %2$s screen.",
+  "research.oad2.quickstart.getting_started.1": "By forging a %1$s Pickaxe, you've unlocked %2$s! You've been given a Research Table. Right click it to open the %2$s screen.",
   "research.oad2.quickstart.getting_started.2": "In case you lose it, here's how to craft one:",
   "research.oad2.quickstart.getting_started.3": "You can also type /research or press %s if you'd rather not craft one.",
   "research.oad2.quickstart.discovering_ores": "Discovering Ores",
