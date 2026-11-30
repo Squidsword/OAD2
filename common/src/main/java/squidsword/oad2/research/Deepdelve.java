@@ -5,7 +5,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Black Opal's Toolmaking upgrade, with a Black Opal pickaxe or better in hand: deepslate and obsidian mine twice as fast. */
+/** Black Opal's Signature upgrade, with a Black Opal pickaxe or better in hand: deepslate and obsidian mine twice as fast. */
 public final class Deepdelve {
 
     public static final float SPEED = 2.0F;

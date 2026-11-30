@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
-/** Pink Sapphire's Economy upgrade, with a Pink Sapphire hoe or better in hand: mature crops sometimes drop one more of their harvest. */
+/** Pink Sapphire's Signature upgrade, with a Pink Sapphire hoe or better in hand: mature crops sometimes drop one more of their harvest. */
 public final class Bountiful {
 
     public static final double CHANCE = 0.3;

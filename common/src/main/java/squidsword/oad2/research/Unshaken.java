@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.Fireball;
 import net.minecraft.world.entity.player.Player;
 
-/** Empyrium's Resilience upgrade: while wearing Empyrium leggings or better, damage over time (fire, wither, poison) and fireball blasts neither knock you back nor reset your momentum. */
+/** Empyrium's Signature upgrade: while wearing Empyrium leggings or better, damage over time (fire, wither, poison) and fireball blasts neither knock you back nor reset your momentum. */
 public final class Unshaken {
 
     /** How much of vanilla's damage camera tilt a burn tick keeps. */

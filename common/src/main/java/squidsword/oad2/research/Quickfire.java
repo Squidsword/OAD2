@@ -5,7 +5,7 @@ import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Black Opal's Economy upgrade, worn with Black Opal leggings or better: items you place in a furnace smelt 40% faster.
+ * Black Opal's Signature upgrade, worn with Black Opal leggings or better: items you place in a furnace smelt 40% faster.
  * The furnace remembers whether its input was last placed by a researched player, so the boost keeps running after they leave.
  */
 public final class Quickfire {

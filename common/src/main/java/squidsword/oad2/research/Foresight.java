@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.world.entity.player.Player;
 
-/** Pink Sapphire's Toolmaking upgrade, worn with a Pink Sapphire helmet or better: the enchanting table reveals one more enchantment for anything. */
+/** Pink Sapphire's Signature upgrade, worn with a Pink Sapphire helmet or better: the enchanting table reveals one more enchantment for anything. */
 public final class Foresight {
 
     public static boolean reveals(Player player) {

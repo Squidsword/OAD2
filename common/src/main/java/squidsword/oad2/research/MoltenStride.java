@@ -4,7 +4,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
-/** Empyrium's Resilience upgrade, worn with Empyrium boots or better: Depth Strider works in lava the same way it does in water. */
+/** Empyrium's Signature upgrade, worn with Empyrium boots or better: Depth Strider works in lava the same way it does in water. */
 public final class MoltenStride {
 
     private static final double LAVA_DRAG = 0.5;
