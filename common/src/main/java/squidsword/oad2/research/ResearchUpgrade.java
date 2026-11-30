@@ -19,6 +19,8 @@ import squidsword.oad2.registry.Oad2Items;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Optional;
 
 /** Declared in the order the research pane lists them: Signature uniques by gear, then the generic sections. Saved by lowercase name. */
@@ -147,6 +149,11 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     public boolean appliesTo(Oad2Tier tier) {
         return onlyAt == null || onlyAt == tier;
+    }
+
+    /** Every upgrade, Signatures ordered from the earliest tier to the latest. */
+    public static List<ResearchUpgrade> byTier() {
+        return Arrays.stream(values()).sorted(Comparator.comparingInt(upgrade -> upgrade.onlyAt().map(Oad2Tier::ordinal).orElse(-1))).toList();
     }
 
     public Optional<Oad2Tier> onlyAt() {

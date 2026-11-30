@@ -58,7 +58,7 @@ public final class Oad2Tooltips {
 
         if (player != null) {
             ResearchData research = Services.PLATFORM.getResearch(player);
-            for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            for (ResearchUpgrade upgrade : ResearchUpgrade.byTier()) {
                 if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
                     lines.add(uniqueLine(upgrade, tier));
                 }

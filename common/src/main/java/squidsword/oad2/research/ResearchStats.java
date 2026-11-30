@@ -164,7 +164,7 @@ final class ResearchStats {
         for (Stat stat : piece.stats) {
             stat(lines, stat, stack);
         }
-        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+        for (ResearchUpgrade upgrade : ResearchUpgrade.byTier()) {
             upgrade.onlyAt().filter(onlyAt -> !stack.isEmpty() && research.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
                     .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt, upgrade.meetsGear(stack))));
         }
