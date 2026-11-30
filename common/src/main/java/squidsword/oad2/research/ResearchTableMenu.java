@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 
 public class ResearchTableMenu extends AbstractContainerMenu {
 
-    public static final int DISCOVER_COST = 32;
+    public static final int DISCOVER_COST = 24;
     /** Every upgrade also takes one of the tier's own gem, so a tier can't be maxed without finding its ore. */
     public static final int GEM_COST = 1;
     /** Holding the consume button can fire several clicks a tick, so the chime is spaced out. */
