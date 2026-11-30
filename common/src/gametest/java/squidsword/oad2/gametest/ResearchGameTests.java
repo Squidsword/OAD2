@@ -977,7 +977,7 @@ public final class ResearchGameTests {
         Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS);
         ResearchData unshaken = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.UNSHAKEN);
         var sources = helper.getLevel().damageSources();
-        for (DamageSource source : List.of(sources.onFire(), sources.wither(), sources.magic(), sources.drown(), sources.starve())) {
+        for (DamageSource source : List.of(sources.onFire(), sources.wither(), sources.magic(), sources.starve())) {
             helper.assertTrue(resendsVelocity(helper, ResearchData.EMPTY, leggings, source), source.getMsgId() + " kept a plain player's momentum");
             helper.assertFalse(resendsVelocity(helper, unshaken, leggings, source), source.getMsgId() + " cut an Unshaken player's momentum");
         }

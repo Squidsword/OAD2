@@ -14,7 +14,7 @@ public final class Unshaken {
     public static final double CAMERA_TILT = 0.1;
 
     public static boolean protects(LivingEntity entity, DamageSource source) {
-        return (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.WITHER) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.STARVE)
+        return (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.WITHER) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.STARVE)
                 || source.is(DamageTypeTags.IS_EXPLOSION) && source.getDirectEntity() instanceof Fireball)
                 && entity instanceof Player player && ResearchUpgrade.UNSHAKEN.isActive(player);
     }
