@@ -35,7 +35,6 @@ public class Oad2NeoForgeGameTests {
             Map.entry("damage_reduction", ResearchGameTests::damageReductionSoftensHits),
             Map.entry("unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts),
             Map.entry("foresight", ResearchGameTests::foresightRevealsASecondEnchantment),
-            Map.entry("bountiful", ResearchGameTests::bountifulSometimesDropsMore),
             Map.entry("everburn", ResearchGameTests::everburnLengthensFuel),
             Map.entry("soft_landing", ResearchGameTests::softLandingSparesFarmland),
             Map.entry("fletcher", ResearchGameTests::fletcherExtendsInfinity),

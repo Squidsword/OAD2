@@ -66,11 +66,6 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void bountiful(GameTestHelper helper) {
-        ResearchGameTests.bountifulSometimesDropsMore(helper);
-    }
-
-    @GameTest
     public void everburn(GameTestHelper helper) {
         ResearchGameTests.everburnLengthensFuel(helper);
     }

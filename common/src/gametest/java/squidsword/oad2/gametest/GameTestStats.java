@@ -6,8 +6,8 @@ import java.util.Arrays;
 import java.util.SplittableRandom;
 
 /**
- * Hypothesis tests for chance-based GameTests. A full run makes 16 of these assertions: Undying, Bountiful, Bonus Ore, Harvest and vein
- * sizes on each loader, and six in the JUnit suite. They split a 0.1% false alarm budget. Seeds are fixed unless the GameTest server gets
+ * Hypothesis tests for chance-based GameTests. A full run makes 14 of these assertions: Undying, Bonus Ore, Harvest and vein sizes on each
+ * loader, and six in the JUnit suite. The budget is still split 16 ways, which keeps it conservative. They split a 0.1% false alarm budget. Seeds are fixed unless the GameTest server gets
  * -Doad2.seed=random, which draws a fresh one, printed on failure. -Doad2.seed=<seed> replays one. Vein sizes follow the world's salt.
  */
 final class GameTestStats {

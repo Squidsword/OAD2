@@ -84,7 +84,6 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
-import squidsword.oad2.research.Bountiful;
 import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.Defense;
 import squidsword.oad2.research.MoltenEdge;
@@ -104,7 +103,6 @@ public final class ResearchGameTests {
 
     private static final BlockPos BLOCK = BlockPos.ZERO;
     private static final int UNDYING_TRIALS = 2000;
-    private static final int BOUNTIFUL_TRIALS = 2000;
     /** Enough to catch Bonus Ore a level off, 18% or 30%, nearly every run. */
     private static final int BONUS_ORE_TRIALS = 3000;
     /** Enough to catch Harvest at half strength nearly every run. */
@@ -498,33 +496,6 @@ public final class ResearchGameTests {
         float before = player.getHealth();
         player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 10);
         return before - player.getHealth();
-    }
-
-    /** A Pink Sapphire hoe with Bountiful drops an extra wheat from 30% of mature harvests; nothing without the research or from young wheat. */
-    public static void bountifulSometimesDropsMore(GameTestHelper helper) {
-        GameTestStats stats = new GameTestStats(helper);
-        Item hoe = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.HOE);
-        BlockState mature = ((CropBlock) Blocks.WHEAT).getStateForAge(7);
-        ResearchData bountiful = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.BOUNTIFUL);
-        helper.assertValueEqual(extraHarvests(helper, stats, ResearchData.EMPTY, hoe, mature, 50), 0, "extra wheat without research");
-        helper.assertValueEqual(extraHarvests(helper, stats, bountiful, hoe, Blocks.WHEAT.defaultBlockState(), 50), 0, "extra wheat from young wheat");
-        int extra = extraHarvests(helper, stats, bountiful, hoe, mature, BOUNTIFUL_TRIALS);
-        stats.assertBinomial("Bountiful extra wheat", extra, BOUNTIFUL_TRIALS, Bountiful.CHANCE);
-        helper.succeed();
-    }
-
-    private static int extraHarvests(GameTestHelper helper, GameTestStats stats, ResearchData research, Item hoe, BlockState crop, int trials) {
-        BlockPos pos = helper.absolutePos(BLOCK);
-        AABB area = new AABB(pos).inflate(2);
-        for (int i = 0; i < trials; i++) {
-            Player player = player(helper, research, EquipmentSlot.MAINHAND, hoe);
-            player.getRandom().setSeed(stats.nextSeed());
-            Bountiful.harvest(helper.getLevel(), player, pos, crop);
-        }
-        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, area);
-        int wheat = drops.stream().filter(drop -> drop.getItem().is(Items.WHEAT)).mapToInt(drop -> drop.getItem().getCount()).sum();
-        drops.forEach(ItemEntity::discard);
-        return wheat;
     }
 
     /** A totem always saves the player. The upgrade only decides whether it's used up, which happens with probability 1 - SAVE_CHANCE. */
@@ -1006,7 +977,7 @@ public final class ResearchGameTests {
         Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS);
         ResearchData unshaken = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.UNSHAKEN);
         var sources = helper.getLevel().damageSources();
-        for (DamageSource source : List.of(sources.onFire(), sources.wither(), sources.magic())) {
+        for (DamageSource source : List.of(sources.onFire(), sources.wither(), sources.magic(), sources.drown(), sources.starve())) {
             helper.assertTrue(resendsVelocity(helper, ResearchData.EMPTY, leggings, source), source.getMsgId() + " kept a plain player's momentum");
             helper.assertFalse(resendsVelocity(helper, unshaken, leggings, source), source.getMsgId() + " cut an Unshaken player's momentum");
         }
