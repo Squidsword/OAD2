@@ -53,7 +53,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     VOIDSTEP(Oad2Tier.BLACK_OPAL, Gear.BOOTS, 12),
     MOLTEN_STRIDE(Oad2Tier.EMPYRIUM, Gear.BOOTS, 40),
     SOFT_LANDING(Oad2Tier.AETHERITE, Gear.BOOTS, 12),
-    EVERSTRIDE(Oad2Tier.ETERNIUM, Gear.BOOTS, 60),
+    EVERSTRIDE(Oad2Tier.ETERNIUM, Gear.BOOTS, 40),
     AFTERGLOW(Oad2Tier.PINK_SAPPHIRE, Gear.BOOTS, 16),
     COMBAT(Gear.WEAPONS, ResearchSection.TOOLMAKING, 2, 12,
             new Effect("combat_damage", 0.5F, false), new Effect("combat_reach", 0.2F, false, 3.0)),
