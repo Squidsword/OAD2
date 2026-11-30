@@ -41,6 +41,9 @@ public final class Oad2Bonuses {
     public static void onEquipmentChange(LivingEntity entity, EquipmentSlot slot, ItemStack current) {
         if (entity instanceof Player player) {
             apply(player, slot, researchBonuses(Services.PLATFORM.getResearch(player), current, slot));
+            if (slot == EquipmentSlot.MAINHAND) {
+                refreshReach(player);
+            }
         }
     }
 
@@ -52,18 +55,16 @@ public final class Oad2Bonuses {
         refreshReach(player);
     }
 
-    /** Reach research comes from the best sword or spear, or digging tool, carried anywhere in the inventory. */
+    /** Attack reach comes from the held sword or spear. Mining reach comes from the best digging tool carried anywhere in the inventory. */
     public static void refreshReach(Player player) {
         ResearchData research = Services.PLATFORM.getResearch(player);
-        Oad2Tier sword = null;
+        ItemStack held = player.getMainHandItem();
+        Oad2Tier sword = held.is(ItemTags.SWORDS) || held.is(ItemTags.SPEARS) ? Oad2Items.TIERS.get(held.getItem()) : null;
         Oad2Tier digger = null;
         for (ItemStack stack : player.getInventory()) {
             Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
             if (tier == null) {
                 continue;
-            }
-            if ((stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)) && (sword == null || tier.ordinal() > sword.ordinal())) {
-                sword = tier;
             }
             if ((stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.AXES)) && (digger == null || tier.ordinal() > digger.ordinal())) {
                 digger = tier;

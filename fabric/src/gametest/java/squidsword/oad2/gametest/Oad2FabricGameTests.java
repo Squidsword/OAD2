@@ -212,7 +212,7 @@ public class Oad2FabricGameTests {
 
     @GameTest
     public void carriedReach(GameTestHelper helper) {
-        ResearchGameTests.reachFollowsTheBestCarriedGear(helper);
+        ResearchGameTests.reachFollowsHeldWeaponAndCarriedTools(helper);
     }
 
     @GameTest

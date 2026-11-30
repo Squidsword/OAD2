@@ -61,7 +61,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("armor_cap", ResearchGameTests::armorCapRisesToTwentyThree),
             Map.entry("toughness", ResearchGameTests::toughnessResearchHardensArmor),
             Map.entry("final_damage_reduction", ResearchGameTests::finalDamageReductionAddsUpAndSkipsTheSingularity),
-            Map.entry("carried_reach", ResearchGameTests::reachFollowsTheBestCarriedGear),
+            Map.entry("carried_reach", ResearchGameTests::reachFollowsHeldWeaponAndCarriedTools),
             Map.entry("unshaken_momentum", ResearchGameTests::unshakenKeepsMomentumThroughFire),
             Map.entry("bonus_ore", ResearchGameTests::bonusOreSometimesDropsAnother),
             Map.entry("harvest", ResearchGameTests::harvestResearchSpeedsGrowth),

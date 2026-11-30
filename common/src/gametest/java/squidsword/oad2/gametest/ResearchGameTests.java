@@ -977,18 +977,18 @@ public final class ResearchGameTests {
     }
 
     /**
-     * Reach comes from the best weapon and digging tool carried, held or not, each counting research up to its own tier. A held Pink
-     * Sapphire spear takes the Mythril sword's reach, 0.2 a level over six levels, and an Aetherite pickaxe gives eight levels of block reach.
+     * Attack reach comes from the held weapon and block reach from the best digging tool carried, each counting research up to its own tier.
+     * A held Pink Sapphire spear gives two levels of attack reach, a carried Mythril sword adds nothing, and an Aetherite pickaxe gives eight levels of block reach.
      */
-    public static void reachFollowsTheBestCarriedGear(GameTestHelper helper) {
+    public static void reachFollowsHeldWeaponAndCarriedTools(GameTestHelper helper) {
         Player base = carrying(helper, ResearchData.EMPTY);
         Player researched = carrying(helper, maxed());
         assertNear(helper, (float) (researched.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) - base.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE)),
-                0.2F * 6, "Entity reach");
+                0.2F * 2, "Entity reach");
         assertNear(helper, (float) (researched.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) - base.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE)),
                 0.2F * 8, "Block reach");
         AttackRange range = base.getMainHandItem().get(DataComponents.ATTACK_RANGE);
-        assertNear(helper, range.effectiveMaxRange(researched) - range.effectiveMaxRange(base), 0.2F * 6, "Spear reach");
+        assertNear(helper, range.effectiveMaxRange(researched) - range.effectiveMaxRange(base), 0.2F * 2, "Spear reach");
         helper.succeed();
     }
 
