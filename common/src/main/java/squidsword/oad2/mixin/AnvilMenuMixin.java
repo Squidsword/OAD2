@@ -13,6 +13,10 @@ import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import squidsword.oad2.research.Prospector;
+import net.minecraft.world.item.enchantment.Enchantment;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -60,5 +64,11 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         resultSlots.setItem(0, tooExpensive ? ItemStack.EMPTY : result);
         broadcastChanges();
         ci.cancel();
+    }
+
+    /** Prospector: Fortune can combine past III on a researched pickaxe. */
+    @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
+    private int oad2$prospector(Enchantment enchantment, Operation<Integer> original) {
+        return Prospector.maxLevel(player, inputSlots.getItem(0), enchantment, original.call(enchantment));
     }
 }

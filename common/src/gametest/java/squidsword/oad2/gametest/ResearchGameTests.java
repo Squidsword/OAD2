@@ -17,6 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import squidsword.oad2.research.Prospector;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.FarmlandBlock;
@@ -190,6 +192,30 @@ public final class ResearchGameTests {
         anvil.getSlot(1).set(new ItemStack(tool(tier, Oad2ToolType.SWORD)));
         anvil.createResult();
         return anvil.getCost() >= 40 && anvil.getSlot(2).hasItem();
+    }
+
+    /** Two Fortune III pickaxes make Fortune IV with Prospector researched, and stay at III without it or on a diamond pickaxe. */
+    public static void prospectorCombinesFortuneFour(GameTestHelper helper) {
+        ResearchData prospector = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR);
+        Item pinkSapphire = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE);
+        helper.assertValueEqual(combinedFortune(helper, ResearchData.EMPTY, pinkSapphire), 3, "Fortune without research");
+        helper.assertValueEqual(combinedFortune(helper, prospector, pinkSapphire), Prospector.MAX_FORTUNE, "Fortune with Prospector");
+        helper.assertValueEqual(combinedFortune(helper, prospector, Items.DIAMOND_PICKAXE), 3, "Fortune on a diamond pickaxe");
+        helper.succeed();
+    }
+
+    private static int combinedFortune(GameTestHelper helper, ResearchData research, Item pickaxe) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        for (int slot = 0; slot < 2; slot++) {
+            ItemStack stack = new ItemStack(pickaxe);
+            stack.enchant(fortune, 3);
+            anvil.getSlot(slot).set(stack);
+        }
+        anvil.createResult();
+        return EnchantmentHelper.getItemEnchantmentLevel(fortune, anvil.getSlot(2).getItem());
     }
 
     /** An Elytra combines into a researched Aetherite chestplate or better at an anvil, adding the glider; a winged chestplate can't take another. */

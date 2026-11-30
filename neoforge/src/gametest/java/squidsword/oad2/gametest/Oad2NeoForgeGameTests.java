@@ -49,6 +49,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("toughness_past_twenty", ResearchGameTests::toughnessResearchCountsOnFullEternium),
             Map.entry("maxed_matchup", ResearchGameTests::maxedSwordAgainstMaxedArmor),
             Map.entry("total_defense", ResearchGameTests::totalDefenseMatchesTheDamagePipeline),
+            Map.entry("prospector", ResearchGameTests::prospectorCombinesFortuneFour),
             Map.entry("barbed", ResearchGameTests::barbedSharpensThorns),
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),

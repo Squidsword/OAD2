@@ -151,6 +151,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void prospector(GameTestHelper helper) {
+        ResearchGameTests.prospectorCombinesFortuneFour(helper);
+    }
+
+    @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
     }
