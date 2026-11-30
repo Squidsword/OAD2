@@ -1,0 +1,329 @@
+import json, os, sys
+root = sys.argv[1] + "/common/src/main/resources"
+manifest = os.path.join(sys.argv[1], "tools/generated_resources.txt")
+written = set()
+tiers = ["pink_sapphire", "black_opal", "mythril", "aetherite", "empyrium", "eternium"]
+tools = ["sword", "shovel", "pickaxe", "axe", "hoe", "spear"]
+armor = ["helmet", "chestplate", "leggings", "boots"]
+armor_tag = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
+def write(path, text):
+    p = os.path.join(root, path); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(text); written.add(path)
+def w(path, data): write(path, json.dumps(data, indent=2) + "\n")
+def title(s): return " ".join(x.capitalize() for x in s.split("_"))
+def item_model(name, model): w(f"assets/oad2/items/{name}.json", {"model": {"type": "minecraft:model", "model": model}})
+lang = {
+    "itemGroup.oad2": "OAD2",
+    "tooltip.oad2.requires": "Requires ",
+    "tooltip.oad2.pickaxe": "%s Pickaxe",
+    "tooltip.oad2.applies_to": "Applies to",
+    "tooltip.oad2.applies_to.future": "...and all future tiers",
+    "tooltip.oad2.tier.gem": "Tier %s",
+    "tooltip.oad2.tier.ore": "Tier %s",
+    "tooltip.oad2.tier.armor": "Tier %s",
+    "tooltip.oad2.tier.tool": "Tier %s",
+    "tooltip.oad2.tier.upgrade": "Tier %s",
+    "tooltip.oad2.netherite_infused": "Netherite Infused",
+    "tooltip.oad2.winged": "Winged",
+    "block.oad2.research_table": "Research Table",
+    "container.oad2.research_table": "Research Table",
+    "commands.oad2.research.locked": "You'll need a full set of netherite gear first.",
+    "key.category.oad2.main": "OAD2",
+    "key.oad2.research": "Open Research Table",
+    "research.oad2.mastered": "Mastered",
+    "research.oad2.discover": "Discover",
+    "research.oad2.overview": "Discover",
+    "research.oad2.undiscovered": "Undiscovered",
+    "research.oad2.discovery.spawn_chance": "Spawn Chance",
+    "research.oad2.discovery.vein_size": "Vein Size",
+    "research.oad2.discovery.rarer": "%s× rarer than %s",
+    "research.oad2.discovery.blocks": "%s–%s blocks",
+    "research.oad2.discovery.mined": "Mined: %s %s",
+    "research.oad2.discovery.next_at": " · Next at %s",
+    "research.oad2.discovery.maxed": " MAX",
+    "research.oad2.max": "MAX",
+    "research.oad2.progress": "%s / %s",
+    "research.oad2.master_first": "Master %s to unveil",
+    "research.oad2.unlock_ore": "Unlock this ore",
+    "commands.oad2.research.reset": "Reset research for %s player(s)",
+    "research.oad2.mastered_info": "You've mastered everything %s has to offer.",
+    "research.oad2.review": "Review Research",
+    "research.oad2.back_to_lore": "Back to Lore",
+    "research.oad2.singularity": "The Singularity",
+    "research.oad2.singularity.description": "All that falls in may never come back.",
+    "research.oad2.singularity.global": "All research bonuses: +%s%%",
+    "research.oad2.singularity.row": "Consumed: %s · +%s%%",
+    "research.oad2.singularity.hold": "Hold to consume",
+    "research.oad2.stats": "Stats",
+    "research.oad2.stats.none": "None",
+    "research.oad2.stats.defense": "Total Defense",
+    "research.oad2.stats.blocks_up_to": "blocks up to %s",
+    "research.oad2.stats.blocks": "blocks %s",
+    "research.oad2.stats.per_armor": "%s damage per armor lost",
+    "research.oad2.stats.base": "Base",
+    "research.oad2.stats.toughness_quarter": "Toughness ÷ 4",
+    "research.oad2.stats.hit": "Hit",
+    "research.oad2.stats.example": "%s damage →",
+    "research.oad2.stats.taken": "%s taken",
+    "research.oad2.stats.resisted": "%s resisted",
+    "research.oad2.undiscovered_ore": "Discover %s at a Research Table to mine it",
+    "research.oad2.keep_mining": "Keep mining %s to boost %s spawn rate.",
+    "research.oad2.tutorial": "Tutorial",
+    "research.oad2.tutorial.next": "Next",
+    "research.oad2.tutorial.done": "Done",
+    "research.oad2.tutorial.welcome": "You've unlocked %1$s! %1$s is a mining progression mod that extends Minecraft beyond §bdiamonds§r. Many tiers of ore await you, each one stronger than the last.",
+    "research.oad2.tutorial.discover": "With a few spare §bdiamonds§r, you can discover the next ore in the §eDiscover§r tab.",
+    "research.oad2.tutorial.hotkey": "You've unlocked the §e%1$s§r hotkey. Tap §e%1$s§r to open the Research Table from anywhere on the map.",
+    "research.oad2.tutorial.mastered": "Your mastery of %s has revealed stronger possibilities. You're ready to unlock the next ore. Navigate back to the §eDiscover§r tab.",
+    "research.oad2.tutorial.singularity": "You've unlocked the §dSingularity§r! You can feed it the rest of your %s to build a §apermanent multiplier§r to your research bonuses. The Singularity has diminishing returns per ore. To get the best effect, balance your offerings across all your unlocked ores.",
+    "research.oad2.tutorial.singularity.note": "Final Damage Reduction does not benefit from the Singularity.",
+    "research.oad2.tutorial.discovered": "You've unlocked %1$s! Let's take a look at the %1$s tab.",
+    "research.oad2.tutorial.discovered.pickaxe": "To mine %s, you'll need a %s Pickaxe or better.",
+    "research.oad2.tutorial.upgrade": "To upgrade your Netherite gear, craft a %1$s from a Netherite Upgrade and 7 %2$s. Combine it with your gear and a %3$s at a §eSmithing Table§r.",
+    "research.oad2.tutorial.upgrade.note": "You can copy an upgrade with 7 more gems.",
+    "research.oad2.tutorial.discovered.veins": "Right now, they're much rarer than %s. As you mine more and more natural %s, your expertise in mining will allow you to find §alarger and more plentiful veins§r.",
+    "research.oad2.lore.pink_sapphire": "You scour your notes. None of your textbooks mention it. What is this pink crystal? By now, you've found dozens of them. Deeper down, your torchlight illuminates a stone. Some of the light doesn't come back.",
+    "research.oad2.lore.black_opal": "Black Opal swallows your torchlight. Tilt it, and strange colors flicker inside. You've stopped trusting your eyes. Then your pickaxe rings off something, and a pale steel green glints back at you.",
+    "research.oad2.lore.mythril": "Mythril is lighter than iron and harder than anything you've smelted. It rings like a bell when you strike it. The air in your tunnels feels thin. A sky-blue shard drifts up from the rubble.",
+    "research.oad2.lore.aetherite": "With Aetherite, you've conquered the sky. What could be next? Your notes are full of crossed-out guesses. Near the lava, the stone grows warm under your palm. A seam of molten gold keeps glowing.",
+    "research.oad2.lore.empyrium": "Empyrium never cools. Each gem holds a patient fire. Far beneath the flames, something pale and pink shimmers. It seems as old as the universe.",
+    "research.oad2.lore.eternium": "Eternium does not age. Your oldest tools crumble beside it. Every color you've chased lives inside this one stone. Your notes end here. You've reached eternity.",
+    "research.oad2.lore.diamond": "Do you recall your delight when you found your first diamond? Today, you have more than you can count. You've finally completed your mining journey. Still, you yearn for the mines. You notice a pink shimmer.",
+    "research.oad2.upgrade.combat": "Combat",
+    "research.oad2.upgrade.excavation": "Excavation",
+    "research.oad2.upgrade.damage_reduction": "Final Damage Reduction",
+    "research.oad2.upgrade.toughness": "Toughness",
+    "research.oad2.upgrade.unshaken": "Unshaken",
+    "research.oad2.upgrade.kinship": "Kinship",
+    "research.oad2.description.kinship": "You befriend animals on your first try\nYou can no longer accidentally hurt your pets",
+    "research.oad2.upgrade.deepdelve": "Deepdelve",
+    "research.oad2.description.deepdelve": "You mine deepslate and obsidian twice as fast",
+    "research.oad2.upgrade.molten_edge": "Molten Edge",
+    "research.oad2.description.molten_edge": "Fire Aspect's flames tick 40% faster",
+    "research.oad2.upgrade.everlit": "Everlit",
+    "research.oad2.description.everlit": "Torches gain Infinity",
+    "research.oad2.upgrade.molten_stride": "Molten Stride",
+    "research.oad2.description.molten_stride": "Depth Strider also works in lava",
+    "research.oad2.upgrade.voidstep": "Voidstep",
+    "research.oad2.description.voidstep": "Ender pearls no longer hurt you when you land",
+    "research.oad2.upgrade.foresight": "Foresight",
+    "research.oad2.description.foresight": "Enchanting tables reveal one more enchantment",
+    "research.oad2.upgrade.limitless": "Limitless",
+    "research.oad2.description.limitless": "Anvil work is no longer limited to 40 levels",
+    "research.oad2.upgrade.undying": "Undying",
+    "research.oad2.description.undying": "Totems of Undying have a 40% chance not to be consumed",
+    "research.oad2.upgrade.prismatic_mending": "Prismatic Mending",
+    "research.oad2.description.prismatic_mending": "Mending repairs twice as much per experience orb",
+    "research.oad2.upgrade.torchbearer": "Torchbearer",
+    "research.oad2.description.torchbearer": "Middle-click with a pickaxe to place a torch from your inventory",
+    "research.oad2.upgrade.bountiful": "Bountiful",
+    "research.oad2.description.bountiful": "Mature crops have a 30% chance to drop one extra harvest",
+    "research.oad2.upgrade.quickfire": "Quickfire",
+    "research.oad2.description.quickfire": "Items you put in furnaces smelt 40% faster",
+    "research.oad2.upgrade.everburn": "Everburn",
+    "research.oad2.description.everburn": "Fuel you put in furnaces lasts 50% longer",
+    "research.oad2.upgrade.soft_landing": "Soft Landing",
+    "research.oad2.description.soft_landing": "You no longer trample farmland",
+    "research.oad2.upgrade.skyborne": "Skyborne",
+    "research.oad2.description.skyborne": "Combine an Elytra into your chestplate at an anvil",
+    "research.oad2.upgrade.horsemanship": "Wayfarer",
+    "research.oad2.description.horsemanship": "Your mounts ride 20% faster",
+    "research.oad2.upgrade.herder": "Herder",
+    "research.oad2.description.herder": "Animals follow your held food from twice as far",
+    "research.oad2.upgrade.molten_core": "Molten Core",
+    "research.oad2.description.molten_core": "You can keep sprinting until you're down to one drumstick",
+    "research.oad2.upgrade.gourmand": "Gourmand",
+    "research.oad2.description.gourmand": "You eat and drink 40% faster",
+    "research.oad2.upgrade.ravenous": "Ravenous",
+    "research.oad2.description.ravenous": "You keep most of your speed while eating and drinking",
+    "research.oad2.upgrade.afterglow": "Afterglow",
+    "research.oad2.description.afterglow": "Death orbs now hold your full experience",
+    "research.oad2.upgrade.weightless": "Weightless",
+    "research.oad2.description.weightless": "Remove airborne mining penalty",
+    "research.oad2.upgrade.sleepless": "Sleepless",
+    "research.oad2.description.sleepless": "Phantoms no longer target you",
+    "research.oad2.upgrade.barbed": "Barbed",
+    "research.oad2.description.barbed": "Thorns no longer consumes durability\nThorns deals double damage",
+    "research.oad2.upgrade.wellspring": "Wellspring",
+    "research.oad2.description.wellspring": "Farmland you till stays hydrated",
+    "research.oad2.upgrade.everstride": "Everstride",
+    "research.oad2.description.everstride": "You step up full blocks without jumping",
+    "research.oad2.upgrade.siphon": "Siphon",
+    "research.oad2.description.siphon": "Double your experience pickup range\nGain 20% more experience",
+    "research.oad2.upgrade.skyward": "Skyward",
+    "research.oad2.description.skyward": "Fireworks have a 40% chance not to be consumed",
+    "research.oad2.upgrade.fletcher": "Fletcher",
+    "research.oad2.description.fletcher": "When in inventory, Infinity works on any arrow type",
+    "research.oad2.upgrade.marksman": "Marksman",
+    "research.oad2.description.marksman": "When in inventory, bows and crossbows draw 40% faster",
+    "research.oad2.description.unshaken": "All damage over time effects no longer impair movement",
+    "research.oad2.upgrade.crop_harvest": "Harvest",
+    "research.oad2.upgrade.bonus_ore": "Yield",
+    "research.oad2.effect.combat_damage": "Weapon Damage",
+    "research.oad2.effect.combat_reach": "Attack Reach",
+    "research.oad2.effect.excavation_efficiency": "Efficiency",
+    "research.oad2.effect.excavation_reach": "Mining Reach",
+    "research.oad2.effect.damage_reduction": "Per Piece",
+    "tooltip.oad2.effect.damage_reduction": "Final Damage Reduction",
+    "research.oad2.effect.toughness": "Per Piece",
+    "research.oad2.effect.crop_growth": "Growth Speed",
+    "research.oad2.effect.bonus_ore": "Extra Drop",
+    "research.oad2.details.combat": "Reach comes from the best sword or spear in your inventory",
+    "research.oad2.details.excavation": "Reach comes from the best digging tool in your inventory",
+    "research.oad2.details.damage_reduction": "Stacks additively\nNot affected by the Singularity",
+    "research.oad2.guide.open": "Click for info",
+    "research.oad2.guide.close": "Close",
+    "research.oad2.guide.spawn_chance.title": "How does ore generation work?",
+    "research.oad2.guide.spawn_chance.body": "There are invisible ores around the map. Each one rolls a value between §b0§r and §b1§r. If your §achance§r is higher than the roll, the ores spawn!\n\nAs your §achance§r increases, you can return to §eold mines§r and find ores that you wouldn't have seen before.\n\nIn multiplayer, ores use the best §achance§r of any player nearby. Anyone can mine them, though you'll still need a pickaxe from the previous tier.",
+    "research.oad2.details.crop_harvest": "Farmland you till remembers this value\nCrops on it grow faster permanently",
+    "research.oad2.section.discovery": "Discovery",
+    "research.oad2.section.signature": "Signature",
+    "research.oad2.section.toolmaking": "Toolmaking",
+    "research.oad2.section.resilience": "Resilience",
+    "research.oad2.section.economy": "Economy",
+    "advancements.oad2.research_table.title": "Could There Be More?",
+    "advancements.oad2.research_table.description": "Complete your mining journey with netherite gear",
+    "advancements.oad2.pink_sapphire.title": "Shimmer",
+    "advancements.oad2.pink_sapphire.description": "Find Pink Sapphire",
+    "advancements.oad2.black_opal.title": "Voidborne",
+    "advancements.oad2.black_opal.description": "Find Black Opal",
+    "advancements.oad2.mythril.title": "Mythical",
+    "advancements.oad2.mythril.description": "Find Mythril",
+    "advancements.oad2.aetherite.title": "Skyward",
+    "advancements.oad2.aetherite.description": "Find Aetherite",
+    "advancements.oad2.empyrium.title": "Empyrean",
+    "advancements.oad2.empyrium.description": "Find Empyrium",
+    "advancements.oad2.eternium.title": "Eternity",
+    "advancements.oad2.eternium.description": "Find Eternium",
+    "advancements.oad2.retired.title": "Retired",
+    "advancements.oad2.retired.description": "You no longer yearn for the mines",
+    "smithing_template.oad2.upgrade.applies_to": "%s Equipment",
+    "smithing_template.oad2.upgrade.base_slot_description": "Add %s armor or tool",
+    "smithing_template.oad2.upgrade.additions_slot_description": "Add %s",
+    "smithing_template.oad2.upgrade.netherite": "Netherite",
+}
+ores_all = []
+for i, t in enumerate(tiers):
+    ores = [f"{t}_ore", f"deepslate_{t}_ore"]
+    ores_all += ores
+    for o in ores:
+        w(f"assets/oad2/blockstates/{o}.json", {"variants": {"": {"model": f"oad2:block/{o}"}}})
+        w(f"assets/oad2/models/block/{o}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"oad2:block/{o}"}})
+        item_model(o, f"oad2:block/{o}")
+        lang[f"block.oad2.{o}"] = title(o)
+        w(f"data/oad2/loot_table/blocks/{o}.json", {"type": "minecraft:block", "pools": [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": f"oad2:{o}"},
+            {"type": "minecraft:item", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}], "name": f"oad2:{t}"}]}], "rolls": 1}],
+            "random_sequence": f"oad2:blocks/{o}"})
+    for n in [t] + [f"{t}_{a}" for a in armor]:
+        w(f"assets/oad2/models/item/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oad2:item/{n}"}})
+        item_model(n, f"oad2:item/{n}")
+        lang[f"item.oad2.{n}"] = title(n)
+    prev = tiers[i - 1] if i else None
+    template = f"oad2:{t}_upgrade_smithing_template"
+    for n, parent in [(f"{t}_upgrade_smithing_template", "minecraft:item/generated")] + [(f"{t}_{tool}", "minecraft:item/handheld") for tool in tools if tool != "spear"]:
+        w(f"assets/oad2/models/item/{n}.json", {"parent": parent, "textures": {"layer0": f"oad2:item/{n}"}})
+        item_model(n, f"oad2:item/{n}")
+        lang[f"item.oad2.{n}"] = title(n)
+    spear = f"{t}_spear"
+    w(f"assets/oad2/models/item/{spear}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oad2:item/{spear}"}})
+    w(f"assets/oad2/models/item/{spear}_in_hand.json", {"parent": "minecraft:item/spear_in_hand", "textures": {"layer0": f"oad2:item/{spear}_in_hand"}})
+    w(f"assets/oad2/items/{spear}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": f"oad2:item/{spear}"}}],
+        "fallback": {"type": "minecraft:model", "model": f"oad2:item/{spear}_in_hand"}}, "swap_animation_scale": 1.95})
+    lang[f"item.oad2.{spear}"] = title(spear)
+    lang[f"item.oad2.{t}_upgrade_smithing_template"] = f"{title(t)} Upgrade"
+    w(f"data/oad2/tags/item/{t}_tool_materials.json", {"values": [f"oad2:{t}"]})
+    w(f"data/oad2/tags/block/incorrect_for_{t}_tool.json", {"values": [f"#oad2:needs_{x}_tool" for x in tiers[i + 1:-1]]})
+    for name, s_item, count in [(f"{t}_upgrade_smithing_template", "minecraft:netherite_upgrade_smithing_template", 1), (f"{t}_upgrade_smithing_template_copy", template, 2)]:
+        w(f"data/oad2/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc",
+            "key": {"#": f"#oad2:{t}_tool_materials", "C": "minecraft:cobbled_deepslate", "S": s_item},
+            "pattern": ["#S#", "#C#", "###"], "result": {"count": count, "id": template}})
+    for piece in tools + armor:
+        w(f"data/oad2/recipe/{t}_{piece}_smithing.json", {"type": "minecraft:smithing_transform", "template": template,
+            "base": f"oad2:{prev}_{piece}" if prev else f"minecraft:netherite_{piece}", "addition": f"#oad2:{t}_tool_materials", "result": {"id": f"oad2:{t}_{piece}"}})
+    w(f"assets/oad2/equipment/{t}.json", {"layers": {"humanoid": [{"texture": f"oad2:{t}"}], "humanoid_leggings": [{"texture": f"oad2:{t}"}]}})
+    if i >= tiers.index("aetherite"):
+        w(f"assets/oad2/equipment/{t}_winged.json", {"layers": {"humanoid": [{"texture": f"oad2:{t}"}],
+            "wings": [{"texture": "minecraft:elytra", "use_player_texture": True}]}})
+    w(f"data/oad2/tags/item/repairs_{t}_armor.json", {"values": [f"oad2:{t}"]})
+    if i + 1 < len(tiers):
+        n = tiers[i + 1]
+        w(f"data/oad2/tags/block/needs_{t}_tool.json", {"values": [f"oad2:{n}_ore", f"oad2:deepslate_{n}_ore"]})
+w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"oad2:{o}" for o in ores_all]})
+w("data/c/tags/block/ores.json", {"values": [f"oad2:{o}" for o in ores_all]})
+w("data/c/tags/item/ores.json", {"values": [f"oad2:{o}" for o in ores_all]})
+w("data/minecraft/tags/block/needs_diamond_tool.json", {"values": [f"oad2:{tiers[0]}_ore", f"oad2:deepslate_{tiers[0]}_ore"]})
+needs = [f"#oad2:needs_{t}_tool" for t in tiers[:-1]]
+for v in ["wooden", "stone", "copper", "gold", "iron", "diamond", "netherite"]:
+    w(f"data/minecraft/tags/block/incorrect_for_{v}_tool.json", {"values": needs})
+for a, tag in armor_tag.items():
+    w(f"data/minecraft/tags/item/{tag}.json", {"values": [f"oad2:{t}_{a}" for t in tiers]})
+for tool in tools:
+    w(f"data/minecraft/tags/item/{tool}s.json", {"values": [f"oad2:{t}_{tool}" for t in tiers]})
+# Research table
+w("assets/oad2/blockstates/research_table.json", {"variants": {"": {"model": "oad2:block/research_table"}}})
+w("assets/oad2/models/block/research_table.json", {"parent": "minecraft:block/block", "textures": {
+    "particle": "oad2:block/research_table_bottom", "bottom": "oad2:block/research_table_bottom",
+    "top": "oad2:block/research_table_top", "side": "oad2:block/research_table_side"},
+    "elements": [{"from": [0, 0, 0], "to": [16, 12, 16], "faces": {
+        "down": {"uv": [0, 0, 16, 16], "texture": "#bottom", "cullface": "down"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+        **{d: {"uv": [0, 4, 16, 16], "texture": "#side", "cullface": d} for d in ["north", "south", "west", "east"]}}}]})
+w("assets/minecraft/atlases/blocks.json", {"sources": [{"type": "minecraft:single", "resource": "oad2:entity/research_table_book"}]})
+item_model("research_table", "oad2:block/research_table")
+w("data/oad2/loot_table/blocks/research_table.json", {"type": "minecraft:block", "pools": [{"condition": {"type": "minecraft:survives_explosion"},
+    "entries": [{"type": "minecraft:item", "name": "oad2:research_table"}], "rolls": 1}], "random_sequence": "oad2:blocks/research_table"})
+w("data/minecraft/tags/block/mineable/axe.json", {"values": ["oad2:research_table"]})
+w("data/oad2/recipe/research_table.json", {"type": "minecraft:crafting_shaped", "category": "misc",
+    "key": {"B": "minecraft:book", "D": "minecraft:diamond", "T": "minecraft:crafting_table", "S": "minecraft:cobbled_deepslate"},
+    "pattern": ["BBB", "DTD", "SSS"], "result": {"id": "oad2:research_table"}})
+gear = {"helmet": "helmet", "chestplate": "chestplate", "leggings": "leggings", "boots": "boots", "pickaxe": "pickaxe"}
+w("data/oad2/advancement/research_table.json", {
+    "parent": "minecraft:story/shiny_gear",
+    "criteria": {"mastered_gear": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"minecraft:netherite_{g}"} for g in gear]}}},
+    "requirements": [["mastered_gear"]],
+    "display": {"icon": {"id": "oad2:research_table"}, "frame": "goal",
+        "title": {"translate": "advancements.oad2.research_table.title"},
+        "description": {"translate": "advancements.oad2.research_table.description"}},
+    "rewards": {"loot": ["oad2:advancement_reward/research_table"], "recipes": ["oad2:research_table"], "function": "oad2:research_table_unlocked"}})
+for i, tier in enumerate(tiers):
+    w(f"data/oad2/advancement/{tier}.json", {
+        "parent": "oad2:research_table" if i == 0 else f"oad2:{tiers[i - 1]}",
+        "criteria": {"found": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"oad2:{tier}"}]}}},
+        "requirements": [["found"]],
+        "display": {"icon": {"id": f"oad2:{tier}"}, "frame": "goal" if tier in ("empyrium", "eternium") else "task", "hidden": True,
+            "title": {"translate": f"advancements.oad2.{tier}.title"},
+            "description": {"translate": f"advancements.oad2.{tier}.description"}}})
+w("data/oad2/advancement/retired.json", {
+    "parent": "oad2:eternium",
+    "criteria": {"maxed": {"trigger": "minecraft:impossible"}},
+    "requirements": [["maxed"]],
+    "display": {"icon": {"id": "oad2:research_table"}, "frame": "challenge", "hidden": True,
+        "title": {"translate": "advancements.oad2.retired.title"},
+        "description": {"translate": "advancements.oad2.retired.description"}}})
+w("data/oad2/loot_table/advancement_reward/research_table.json", {"type": "minecraft:advancement_reward",
+    "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "oad2:research_table"}]}]})
+write("data/oad2/function/research_table_unlocked.mcfunction", 'tellraw @s ["",{"text":"[OAD2] ","color":"#FEAEF9"},{"translate":"chat.oad2.research_table_unlocked","color":"#C9B6E0","italic":true}]\n')
+lang["chat.oad2.research_table_unlocked"] = "Your mining journey seems complete. Or is it? You've built a Research Table."
+# Lore must fit 4 lines in the research pane (292px wide, Minecraft font widths).
+NARROW = {"i": 2, "!": 2, ".": 2, ",": 2, "'": 2, ":": 2, ";": 2, "|": 2, "l": 3, "`": 3, "I": 4, "t": 4, " ": 4, "[": 4, "]": 4, "(": 5, ")": 5, "k": 5, "f": 5, "<": 5, ">": 5, '"': 5, "*": 5}
+def wrapped_lines(text, limit=292):
+    count, current = 1, 0
+    for word in text.split(" "):
+        word_width = sum(NARROW.get(c, 6) for c in word)
+        if current and current + 4 + word_width > limit:
+            count, current = count + 1, word_width
+        else:
+            current = word_width if not current else current + 4 + word_width
+    return count
+for key, text in lang.items():
+    if key.startswith("research.oad2.lore.") and wrapped_lines(text) > 4:
+        sys.exit(f"{key} wraps to {wrapped_lines(text)} lines; lore must fit in 4")
+w("assets/oad2/lang/en_us.json", lang)
+# Delete files an earlier run wrote that this one didn't, so retired features leave no orphans.
+if os.path.exists(manifest):
+    for path in set(open(manifest).read().split()) - written:
+        if os.path.exists(os.path.join(root, path)):
+            os.remove(os.path.join(root, path))
+open(manifest, "w").write("".join(p + "\n" for p in sorted(written)))

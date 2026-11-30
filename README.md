@@ -17,6 +17,7 @@ Requires Java 25.
 ./gradlew :fabric:runClient
 ./gradlew :neoforge:runClient
 ./gradlew build    # jars land in fabric/build/libs and neoforge/build/libs
+python3 tools/generate_resources.py .    # regenerates models, recipes, tags and lang
 ```
 
 Iterate on one loader. Smoke test the other before releasing.
