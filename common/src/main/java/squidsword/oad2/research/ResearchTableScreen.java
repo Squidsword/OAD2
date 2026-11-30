@@ -121,6 +121,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private final Set<Oad2Tier> announcedThisSession = EnumSet.noneOf(Oad2Tier.class);
     private boolean masteryTutorialShown;
 
+    /** What a click does inside an area drawn this frame. */
+    private record Hotspot(ScreenRectangle area, Runnable action) {
+    }
+
+    private final List<Hotspot> hotspots = new ArrayList<>();
+
     private record Element(Oad2Tier tier, boolean discoverButton, int x, int width) {
     }
 
@@ -148,6 +154,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         hoveredTally = null;
         hoveredGuide = null;
+        hotspots.clear();
         extractTabs(graphics, mouseX, mouseY);
         graphics.fill(leftPos - 1, topPos - 1, leftPos + imageWidth + 1, topPos + imageHeight + 1, PANEL_BORDER);
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, PANEL);
@@ -220,6 +227,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             if (hovered) {
                 graphics.setTooltipForNextFrame(font, tabName(tabs.get(i)), mouseX, mouseY);
             }
+            int target = tabs.get(i);
+            if (target != TEASER_TAB) {
+                hotspot(new ScreenRectangle(x, topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT), () -> openTab(target));
+            }
         }
     }
 
@@ -287,6 +298,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (hovered) {
             graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.tutorial"), mouseX, mouseY);
         }
+        hotspot(help, () -> startTutorial(latestTutorial()));
     }
 
     private ScreenRectangle helpArea() {
@@ -511,9 +523,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 graphics.centeredText(font, Component.literal("›"), x - CHEVRON_WIDTH / 2, top + VIEW_HEIGHT / 2 - 4, TEXT_DIM);
             }
             if (element.discoverButton()) {
-                extractDiscoverButton(graphics, element.tier(), x, top + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2, mouseX, mouseY);
+                int buttonY = top + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2;
+                extractDiscoverButton(graphics, element.tier(), x, buttonY, mouseX, mouseY);
+                viewHotspot(new ScreenRectangle(x, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT), () -> click(ResearchTableMenu.discoverButton(element.tier())));
             } else {
                 extractCard(graphics, element.tier(), x, top, isInside(mouseX, mouseY, x, top, CARD_WIDTH, VIEW_HEIGHT));
+                viewHotspot(new ScreenRectangle(x, top, CARD_WIDTH, VIEW_HEIGHT), () -> openTab(element.tier() == null ? 0 : element.tier().ordinal() + 1));
             }
         }
     }
@@ -602,10 +617,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             if (isTierTab()) {
                 rowY += wrappedHeight(masteredInfo()) + 8;
                 boolean hovered = isInside(mouseX, mouseY, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)
-                        && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+                        && inView(mouseX, mouseY);
                 extractButtonFrame(graphics, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
                 graphics.centeredText(font, Component.translatable("research.oad2.review"), left + 4 + REVIEW_BUTTON_WIDTH / 2, rowY + 7, 0xFFFFFFFF);
                 Oad2Tier mastered = Oad2Tier.values()[tab - 1];
+                viewHotspot(new ScreenRectangle(left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT), () -> {
+                    REVIEWING.add(mastered);
+                    scroll = 0;
+                });
                 if (mastered.next().isPresent() && research().mined(mastered.next().get()) < ResearchDiscovery.MAX_MINED) {
                     Oad2Tier next = mastered.next().get();
                     Component hint = Component.translatable("research.oad2.keep_mining",
@@ -622,9 +641,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (showsLoreButton()) {
             int buttonX = loreButtonX(left);
             boolean hovered = isInside(mouseX, mouseY, buttonX, top + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT)
-                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+                    && inView(mouseX, mouseY);
             extractButtonFrame(graphics, buttonX, top + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
             graphics.centeredText(font, Component.translatable("research.oad2.back_to_lore"), buttonX + loreButtonWidth() / 2, top + 11, 0xFFFFFFFF);
+            viewHotspot(new ScreenRectangle(buttonX, top + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT), () -> {
+                REVIEWING.remove(tier);
+                scroll = 0;
+            });
         }
         for (PaneEntry entry : paneLayout()) {
             int y = top + entry.y();
@@ -685,7 +708,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int size = font.width("?") + 4;
         int helpX = left + 6 + font.width(title) + 2;
         boolean hovered = isInside(mouseX, mouseY, helpX, y + 2, size, font.lineHeight + 3)
-                && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+                && inView(mouseX, mouseY);
         graphics.text(font, "?", helpX + 2, y + 4, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
         if (hovered) {
             graphics.setTooltipForNextFrame(font, font.split(details, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
@@ -720,7 +743,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.fill(iconX, gearY, iconX + GEAR_ICON_SIZE, gearY + GEAR_ICON_SIZE, GEAR_DIM);
         }
         if (!gear.isEmpty() && isInside(mouseX, mouseY, gearX, gearY, gear.size() * GEAR_ICON_STEP, GEAR_ICON_SIZE)
-                && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
+                && inView(mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(font, AppliesToTooltip.lines(tier, gear), Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
         }
 
@@ -744,6 +767,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
 
         int buttonY = upgradeButtonY(y, height);
+        viewHotspot(new ScreenRectangle(buttonX, buttonY, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT), () -> click(ResearchTableMenu.upgradeButton(tier, upgrade)));
         if (maxed) {
             extractButtonFrame(graphics, buttonX, buttonY, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, MASTERED, true, 4);
             graphics.centeredText(font, Component.translatable("research.oad2.max"), buttonX + UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, MASTERED);
@@ -762,7 +786,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         discovery.guide().ifPresent(key -> {
             int helpX = left + 6 + font.width(discovery.displayName()) + 2;
             boolean hovered = isInside(mouseX, mouseY, helpX, y + 2, font.width("?") + 4, font.lineHeight + 3)
-                    && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+                    && inView(mouseX, mouseY);
             graphics.text(font, "?", helpX + 2, y + 4, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
             if (hovered) {
                 hoveredGuide = key;
@@ -810,7 +834,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** The previous material and its count, then a small own gem and its count. A missing one's count turns red. */
     private void extractCostButton(GuiGraphicsExtractor graphics, Oad2Tier tier, int cost, boolean enabled, int color, int x, int y, int mouseX, int mouseY) {
         boolean hovered = enabled && isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)
-                && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+                && inView(mouseX, mouseY);
         extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
         graphics.item(new ItemStack(Oad2Items.previousMaterial(tier)), x + 3, y + 3);
         graphics.text(font, String.valueOf(cost), x + 21, y + 7, costColor(enabled, ResearchTableMenu.canAfford(tier, cost, minecraft.player)), false);
@@ -867,7 +891,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int height = SINGULARITY_ROW_HEIGHT - 2;
         int buttonX = left + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
         int buttonY = y + (height - CONSUME_BUTTON_SIZE) / 2;
-        boolean inView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+        boolean inView = inView(mouseX, mouseY);
         if (!research().isUnveiled(tier)) {
             graphics.fill(left, y, left + VIEW_WIDTH, y + height, LOCKED);
             graphics.text(font, Component.literal("???"), left + 24, y + (height - 7) / 2, TEXT_DIM, false);
@@ -888,6 +912,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         graphics.text(font, Component.translatable("research.oad2.singularity.row", count, PERCENT_FORMAT.format(ResearchData.singularityBonus(tier, count))),
                 left + 24, y + 14, TEXT_DIM, false);
         int button = ResearchTableMenu.consumeButton(tier);
+        viewHotspot(new ScreenRectangle(buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE), () -> {
+            if (click(button)) {
+                consuming = button;
+                consumeTicks = 0;
+            }
+        });
         boolean hovered = inView && isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE);
         boolean enabled = ResearchTableMenu.canConsume(tier, minecraft.player);
         extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, dim(color, 2), enabled,
@@ -903,7 +933,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         graphics.item(new ItemStack(tabIcon(STATS_TAB)), left + 4, top + 4);
         graphics.text(font, tabName(STATS_TAB), left + 26, top + 8, TEXT, false);
         int y = top + HEADER_HEIGHT;
-        boolean inView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+        boolean inView = inView(mouseX, mouseY);
         for (ResearchStats.Card card : ResearchStats.cards(minecraft.player)) {
             int height = statCardHeight(card);
             graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
@@ -1027,75 +1057,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         int mouseX = (int) event.x();
         int mouseY = (int) event.y();
-        draggingView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
-
-        if (tab == -1 && helpArea().containsPoint(mouseX, mouseY)) {
-            startTutorial(latestTutorial());
-            return true;
-        }
-        List<Integer> tabs = tabs();
-        for (int i = 0; i < tabs.size(); i++) {
-            if (tabs.get(i) != TEASER_TAB && isInside(mouseX, mouseY, tabX(i), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT)) {
-                openTab(tabs.get(i));
+        draggingView = inView(mouseX, mouseY);
+        for (Hotspot hotspot : hotspots) {
+            if (hotspot.area().containsPoint(mouseX, mouseY)) {
+                hotspot.action().run();
                 return true;
-            }
-        }
-
-        if (tab == -1 && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
-            int top = topPos + VIEW_Y;
-            for (Element element : overview()) {
-                int x = leftPos + VIEW_X + element.x() - scroll;
-                if (element.discoverButton()) {
-                    int id = ResearchTableMenu.discoverButton(element.tier());
-                    if (isInside(mouseX, mouseY, x, top + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2, BUTTON_WIDTH, BUTTON_HEIGHT)
-                            && menu.clickMenuButton(minecraft.player, id)) {
-                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
-                        return true;
-                    }
-                } else if (isInside(mouseX, mouseY, x, top, CARD_WIDTH, VIEW_HEIGHT)) {
-                    openTab(element.tier() == null ? 0 : element.tier().ordinal() + 1);
-                    return true;
-                }
-            }
-        }
-        if (tab == SINGULARITY_TAB && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
-            int y = topPos + VIEW_Y - scroll + HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT;
-            int buttonX = leftPos + VIEW_X + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
-            for (Oad2Tier tier : singularityRows()) {
-                int button = ResearchTableMenu.consumeButton(tier);
-                int buttonY = y + (SINGULARITY_ROW_HEIGHT - 2 - CONSUME_BUTTON_SIZE) / 2;
-                if (isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE) && click(button)) {
-                    consuming = button;
-                    consumeTicks = 0;
-                    return true;
-                }
-                y += SINGULARITY_ROW_HEIGHT;
-            }
-        }
-        if (isTierTab() && showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
-                && isInside(mouseX, mouseY, leftPos + VIEW_X + 4, topPos + VIEW_Y - scroll + loreButtonY(), REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT)) {
-            REVIEWING.add(Oad2Tier.values()[tab - 1]);
-            scroll = 0;
-            return true;
-        }
-        if (showsLoreButton() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)
-                && isInside(mouseX, mouseY, loreButtonX(leftPos + VIEW_X), topPos + VIEW_Y - scroll + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT)) {
-            REVIEWING.remove(Oad2Tier.values()[tab - 1]);
-            scroll = 0;
-            return true;
-        }
-        if (isTierTab() && !showingLore() && isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)) {
-            Oad2Tier tier = Oad2Tier.values()[tab - 1];
-            int buttonX = leftPos + VIEW_X + VIEW_WIDTH - UPGRADE_BUTTON_WIDTH - 4;
-            int top = topPos + VIEW_Y - scroll;
-            for (PaneEntry entry : paneLayout()) {
-                int y = top + entry.y();
-                if (entry.kind() == Kind.UPGRADE) {
-                    int buttonY = upgradeButtonY(y, entry.height());
-                    if (press(mouseX, mouseY, buttonX, buttonY, ResearchTableMenu.upgradeButton(tier, entry.upgrade()))) {
-                        return true;
-                    }
-                }
             }
         }
         return super.mouseClicked(event, doubleClick);
@@ -1172,10 +1138,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return Math.min(1 + (ticks - 16) / 4, 8);
     }
 
-    private boolean press(int mouseX, int mouseY, int x, int y, int id) {
-        return isInside(mouseX, mouseY, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT) && click(id);
-    }
-
     private boolean click(int id) {
         if (menu.clickMenuButton(minecraft.player, id)) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
@@ -1235,6 +1197,26 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         } else {
             graphics.fill(x, y, x + SCROLLBAR - 1, y + length, LOCKED);
             graphics.fill(x, y + offset, x + SCROLLBAR - 1, y + offset + thumb, PANEL_BORDER);
+        }
+    }
+
+    private ScreenRectangle view() {
+        return new ScreenRectangle(leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
+    }
+
+    private boolean inView(int mouseX, int mouseY) {
+        return view().containsPoint(mouseX, mouseY);
+    }
+
+    private void hotspot(ScreenRectangle area, Runnable action) {
+        hotspots.add(new Hotspot(area, action));
+    }
+
+    /** Only the part inside the view takes clicks, since the rest is scrolled out of sight. */
+    private void viewHotspot(ScreenRectangle area, Runnable action) {
+        ScreenRectangle shown = area.intersection(view());
+        if (shown != null) {
+            hotspot(shown, action);
         }
     }
 
