@@ -133,7 +133,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     public ResearchTableScreen(ResearchTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3, VIEW_Y + VIEW_HEIGHT + 14);
-        if (!Services.PLATFORM.getResearch(minecraft.player).hasSeen(ResearchTableMenu.WELCOME_TUTORIAL)) {
+        if (!research().hasSeen(ResearchTableMenu.WELCOME_TUTORIAL)) {
             startTutorial(firstOpenTutorial());
             click(ResearchTableMenu.seenButton(ResearchTableMenu.WELCOME_TUTORIAL));
         }
@@ -178,7 +178,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private List<Integer> tabs() {
         List<Integer> tabs = new ArrayList<>(List.of(-1, 0));
         for (Oad2Tier tier : Oad2Tier.values()) {
-            if (menu.isDiscovered(tier)) {
+            if (research().isDiscovered(tier)) {
                 tabs.add(tier.ordinal() + 1);
             }
         }
@@ -186,7 +186,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             tabs.add(TEASER_TAB);
         }
         tabs.add(STATS_TAB);
-        if (menu.isSingularityOpen()) {
+        if (research().isSingularityOpen()) {
             tabs.add(SINGULARITY_TAB);
         }
         return tabs;
@@ -197,7 +197,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Oad2Tier[] tiers = Oad2Tier.values();
         int next = 0;
         for (Oad2Tier tier : tiers) {
-            if (menu.isDiscovered(tier)) {
+            if (research().isDiscovered(tier)) {
                 next = tier.ordinal() + 1;
             }
         }
@@ -259,7 +259,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private Component tabName(int tab) {
         if (tab == TEASER_TAB) {
             Oad2Tier teaser = teaserTier();
-            return menu.isUnlockable(teaser)
+            return research().isUnlockable(teaser)
                     ? Component.translatable("research.oad2.unlock_ore")
                     : Component.translatable("research.oad2.master_first", name(Oad2Items.previousMaterial(teaser)));
         }
@@ -297,10 +297,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** The furthest tutorial the player has reached: the first tier's mastery, then its discovery, then the first open. */
     private List<Step> latestTutorial() {
         Oad2Tier first = Oad2Tier.values()[0];
-        if (menu.isDiscovered(first) && menu.isMaxed(first)) {
+        if (research().isDiscovered(first) && research().isMaxed(first)) {
             return masteryTutorial(first);
         }
-        return menu.isDiscovered(first) ? discoveryTutorial(first) : firstOpenTutorial();
+        return research().isDiscovered(first) ? discoveryTutorial(first) : firstOpenTutorial();
     }
 
     private List<Step> firstOpenTutorial() {
@@ -318,7 +318,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Element last = overview().getLast();
         if (last.discoverButton()) {
             holes.add(spotlight(leftPos + VIEW_X + last.x() - scroll, topPos + VIEW_Y + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2,
-                    BUTTON_WIDTH, BUTTON_HEIGHT + (menu.isUnlockable(last.tier()) ? 20 : 0)));
+                    BUTTON_WIDTH, BUTTON_HEIGHT + (research().isUnlockable(last.tier()) ? 20 : 0)));
         }
         return holes;
     }
@@ -492,7 +492,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         elements.add(new Element(null, false, x, CARD_WIDTH));
         x += CARD_WIDTH + CHEVRON_WIDTH;
         for (Oad2Tier tier : Oad2Tier.values()) {
-            if (!menu.isDiscovered(tier)) {
+            if (!research().isDiscovered(tier)) {
                 elements.add(new Element(tier, true, x, BUTTON_WIDTH));
                 break;
             }
@@ -525,7 +525,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int top = y + (VIEW_HEIGHT - CARD_CONTENT_HEIGHT) / 2;
         graphics.item(new ItemStack(icon), x + CARD_WIDTH / 2 - 8, top);
         graphics.centeredText(font, name(icon), x + CARD_WIDTH / 2, top + 22, color);
-        boolean mastered = tier == null || menu.isMaxed(tier);
+        boolean mastered = tier == null || research().isMaxed(tier);
         Component status = mastered
                 ? Component.translatable("research.oad2.mastered")
                 : Component.translatable("research.oad2.progress", progress(tier), totalLevels(tier));
@@ -535,7 +535,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private int progress(Oad2Tier tier) {
         int total = 0;
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            total += menu.level(tier, upgrade);
+            total += research().level(tier, upgrade);
         }
         return total;
     }
@@ -551,13 +551,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private void extractDiscoverButton(GuiGraphicsExtractor graphics, Oad2Tier tier, int x, int y, int mouseX, int mouseY) {
-        boolean enabled = menu.canDiscover(tier, minecraft.player);
+        boolean enabled = ResearchTableMenu.canDiscover(tier, minecraft.player);
         boolean hovered = enabled && isInside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
         int color = opaque(tier.nameColor());
         extractButtonFrame(graphics, x, y, BUTTON_WIDTH, BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
         int textColor = enabled ? 0xFFFFFFFF : TEXT_DIM;
         // Glyphs are 7px tall. Two lines sit 11px apart, so the pair is 18px tall.
-        if (menu.isUnlockable(tier)) {
+        if (research().isUnlockable(tier)) {
             int top = y + (BUTTON_HEIGHT - 18) / 2;
             graphics.centeredText(font, Component.translatable("research.oad2.discover"), x + BUTTON_WIDTH / 2, top, textColor);
             graphics.centeredText(font, name(Oad2Items.MATERIALS.get(tier)), x + BUTTON_WIDTH / 2, top + 11, enabled ? color : TEXT_DIM);
@@ -565,7 +565,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.centeredText(font, Component.literal("???"), x + BUTTON_WIDTH / 2, y + (BUTTON_HEIGHT - 7) / 2, TEXT_DIM);
         }
 
-        if (!menu.isUnlockable(tier)) {
+        if (!research().isUnlockable(tier)) {
             if (isInside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT)) {
                 graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", name(Oad2Items.previousMaterial(tier))), mouseX, mouseY);
             }
@@ -606,7 +606,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 extractButtonFrame(graphics, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
                 graphics.centeredText(font, Component.translatable("research.oad2.review"), left + 4 + REVIEW_BUTTON_WIDTH / 2, rowY + 7, 0xFFFFFFFF);
                 Oad2Tier mastered = Oad2Tier.values()[tab - 1];
-                if (mastered.next().isPresent() && menu.mined(mastered.next().get()) < ResearchDiscovery.MAX_MINED) {
+                if (mastered.next().isPresent() && research().mined(mastered.next().get()) < ResearchDiscovery.MAX_MINED) {
                     Oad2Tier next = mastered.next().get();
                     Component hint = Component.translatable("research.oad2.keep_mining",
                             name(Oad2Items.MATERIALS.get(mastered)), name(Oad2Items.MATERIALS.get(next)));
@@ -693,7 +693,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private void extractUpgradeRow(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchUpgrade upgrade, int left, int y, int height, int mouseX, int mouseY) {
-        int level = menu.level(tier, upgrade);
+        int level = research().level(tier, upgrade);
         int max = upgrade.maxLevel();
         boolean maxed = level >= max;
         int color = opaque(tier.nameColor());
@@ -730,11 +730,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 graphics.text(font, lines.get(i), left + 6, y + 16 + i * 10, maxed ? MASTERED : TEXT_DIM, false);
             }
         }
-        int completed = 0;
-        for (Oad2Tier step : Oad2Tier.values()) {
-            completed += step.ordinal() <= tier.ordinal() ? menu.level(step, upgrade) : 0;
-        }
-        double multiplier = ResearchData.singularityMultiplier(upgrade, menu.singularityBonus());
+        int completed = research().completed(upgrade, tier);
+        double multiplier = research().singularityMultiplier(upgrade);
         for (int i = 0; i < upgrade.effects().size(); i++) {
             ResearchUpgrade.Effect effect = upgrade.effects().get(i);
             Component line = effect.displayName().copy().append(": ").withColor(TEXT_DIM)
@@ -752,11 +749,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.centeredText(font, Component.translatable("research.oad2.max"), buttonX + UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, MASTERED);
             return;
         }
-        extractCostButton(graphics, tier, upgrade.cost(level + 1), menu.canUpgrade(tier, upgrade, minecraft.player), color, buttonX, buttonY, mouseX, mouseY);
+        extractCostButton(graphics, tier, upgrade.cost(level + 1), ResearchTableMenu.canUpgrade(tier, upgrade, minecraft.player), color, buttonX, buttonY, mouseX, mouseY);
     }
 
     private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height, int mouseX, int mouseY) {
-        int mined = menu.mined(tier);
+        int mined = research().mined(tier);
         int next = ResearchDiscovery.nextVeinStep(mined);
         boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
         Component max = maxed ? Component.translatable("research.oad2.discovery.maxed").withColor(MASTERED) : Component.empty();
@@ -774,7 +771,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         });
         int lineY = y + 16;
         if (discovery == ResearchDiscovery.SPAWN_CHANCE) {
-            Component total = Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(OreLanes.rarityAgainstDiamond(Services.PLATFORM.getResearch(minecraft.player), tier)), name(Items.DIAMOND))
+            Component total = Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(OreLanes.rarityAgainstDiamond(research(), tier)), name(Items.DIAMOND))
                     .withColor(opaque(tier.nameColor()));
             if (tier.previous().isPresent()) {
                 graphics.text(font, total, left + 6, lineY, TEXT, false);
@@ -842,7 +839,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int y = top + HEADER_HEIGHT;
         graphics.textWithWordWrap(font, Component.translatable("research.oad2.singularity.description"), left + 4, y, VIEW_WIDTH - 8, TEXT_DIM, false);
         y += SINGULARITY_INTRO_HEIGHT - 14;
-        graphics.text(font, Component.translatable("research.oad2.singularity.global", PERCENT_FORMAT.format(menu.singularityBonus())), left + 4, y, MASTERED, false);
+        graphics.text(font, Component.translatable("research.oad2.singularity.global", PERCENT_FORMAT.format(research().singularityBonus())), left + 4, y, MASTERED, false);
         y += 14;
         for (Oad2Tier tier : singularityRows()) {
             extractSingularityRow(graphics, tier, left, y, mouseX, mouseY);
@@ -855,7 +852,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         List<Oad2Tier> rows = new ArrayList<>();
         rows.add(null);
         for (Oad2Tier tier : Oad2Tier.values()) {
-            if (menu.isDiscovered(tier)) {
+            if (research().isDiscovered(tier)) {
                 rows.add(tier);
             }
         }
@@ -871,19 +868,19 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int buttonX = left + VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
         int buttonY = y + (height - CONSUME_BUTTON_SIZE) / 2;
         boolean inView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
-        if (!menu.isUnveiled(tier)) {
+        if (!research().isUnveiled(tier)) {
             graphics.fill(left, y, left + VIEW_WIDTH, y + height, LOCKED);
             graphics.text(font, Component.literal("???"), left + 24, y + (height - 7) / 2, TEXT_DIM, false);
             extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, PANEL_BORDER, false, 6);
             if (inView && isInside(mouseX, mouseY, left, y, VIEW_WIDTH, height)) {
-                Oad2Tier unveiledBy = ResearchTableMenu.unveiledBy(tier);
-                Component label = menu.isDiscovered(unveiledBy) ? name(Oad2Items.MATERIALS.get(unveiledBy)) : Component.literal("???");
+                Oad2Tier unveiledBy = ResearchData.unveiledBy(tier);
+                Component label = research().isDiscovered(unveiledBy) ? name(Oad2Items.MATERIALS.get(unveiledBy)) : Component.literal("???");
                 graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", label), mouseX, mouseY);
             }
             return;
         }
         int color = tier == null ? DIAMOND : opaque(tier.nameColor());
-        int count = menu.consumed(tier);
+        int count = research().consumed(tier);
         Item gem = ResearchTableMenu.gem(tier);
         graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
         graphics.item(new ItemStack(gem), left + 4, y + 5);
@@ -892,7 +889,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 left + 24, y + 14, TEXT_DIM, false);
         int button = ResearchTableMenu.consumeButton(tier);
         boolean hovered = inView && isInside(mouseX, mouseY, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE);
-        boolean enabled = menu.canConsume(tier, minecraft.player);
+        boolean enabled = ResearchTableMenu.canConsume(tier, minecraft.player);
         extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, dim(color, 2), enabled,
                 consuming == button ? 3 : hovered && enabled ? 4 : 6);
         graphics.item(new ItemStack(gem), buttonX + 3, buttonY + 3);
@@ -907,7 +904,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         graphics.text(font, tabName(STATS_TAB), left + 26, top + 8, TEXT, false);
         int y = top + HEADER_HEIGHT;
         boolean inView = isInside(mouseX, mouseY, leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT);
-        for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
+        for (ResearchStats.Card card : ResearchStats.cards(minecraft.player)) {
             int height = statCardHeight(card);
             graphics.fill(left, y, left + VIEW_WIDTH, y + height, CARD);
             if (card.stack().isEmpty()) {
@@ -947,7 +944,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private int statsHeight() {
         int height = HEADER_HEIGHT;
-        for (ResearchStats.Card card : ResearchStats.cards(menu, minecraft.player)) {
+        for (ResearchStats.Card card : ResearchStats.cards(minecraft.player)) {
             height += statCardHeight(card) + STAT_CARD_GAP;
         }
         return height;
@@ -965,11 +962,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches to the upgrades until Back to Lore. */
     private boolean showingLore() {
-        return tab == 0 || isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !REVIEWING.contains(Oad2Tier.values()[tab - 1]);
+        return tab == 0 || isTierTab() && research().isMaxed(Oad2Tier.values()[tab - 1]) && !REVIEWING.contains(Oad2Tier.values()[tab - 1]);
     }
 
     private boolean showsLoreButton() {
-        return isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]) && !showingLore();
+        return isTierTab() && research().isMaxed(Oad2Tier.values()[tab - 1]) && !showingLore();
     }
 
     private int loreButtonWidth() {
@@ -1136,20 +1133,20 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         super.containerTick();
         Oad2Tier first = Oad2Tier.values()[0];
         for (Oad2Tier tier : Oad2Tier.values()) {
-            if (currentStep() == null && !announcedThisSession.contains(tier) && menu.isDiscovered(tier) && !menu.isMaxed(tier)
-                    && !Services.PLATFORM.getResearch(minecraft.player).hasSeen(ResearchTableMenu.discoveredTutorial(tier))) {
+            if (currentStep() == null && !announcedThisSession.contains(tier) && research().isDiscovered(tier) && !research().isMaxed(tier)
+                    && !research().hasSeen(ResearchTableMenu.discoveredTutorial(tier))) {
                 announcedThisSession.add(tier);
                 startTutorial(tier == first ? discoveryTutorial(tier) : discoveryTutorial(tier).subList(0, 1));
                 click(ResearchTableMenu.seenButton(ResearchTableMenu.discoveredTutorial(tier)));
             }
         }
-        if (currentStep() == null && !masteryTutorialShown && menu.isDiscovered(first) && menu.isMaxed(first)
-                && !Services.PLATFORM.getResearch(minecraft.player).hasSeen(ResearchTableMenu.MASTERY_TUTORIAL)) {
+        if (currentStep() == null && !masteryTutorialShown && research().isDiscovered(first) && research().isMaxed(first)
+                && !research().hasSeen(ResearchTableMenu.MASTERY_TUTORIAL)) {
             masteryTutorialShown = true;
             startTutorial(masteryTutorial(first));
             click(ResearchTableMenu.seenButton(ResearchTableMenu.MASTERY_TUTORIAL));
         }
-        boolean maxed = isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]);
+        boolean maxed = isTierTab() && research().isMaxed(Oad2Tier.values()[tab - 1]);
         if (maxed && !wasMaxed && !REVIEWING.contains(Oad2Tier.values()[tab - 1])) {
             scroll = 0;
         }
@@ -1239,6 +1236,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.fill(x, y, x + SCROLLBAR - 1, y + length, LOCKED);
             graphics.fill(x, y + offset, x + SCROLLBAR - 1, y + offset + thumb, PANEL_BORDER);
         }
+    }
+
+    private ResearchData research() {
+        return Services.PLATFORM.getResearch(minecraft.player);
     }
 
     private static boolean isInside(int mouseX, int mouseY, int x, int y, int width, int height) {

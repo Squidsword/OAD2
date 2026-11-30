@@ -12,6 +12,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import squidsword.oad2.Oad2Tier;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -92,34 +93,55 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
      * to an item's own tier counts: research from higher tiers doesn't reach lower gear.
      */
     public double value(ResearchUpgrade upgrade, int effect, Oad2Tier upTo) {
+        return upgrade.effects().get(effect).step() * completed(upgrade, upTo) * singularityMultiplier(upgrade);
+    }
+
+    /** Levels of this upgrade completed on every tier up to this one. */
+    public int completed(ResearchUpgrade upgrade, Oad2Tier upTo) {
         int levels = 0;
         for (Oad2Tier tier : Oad2Tier.values()) {
             if (tier.ordinal() <= upTo.ordinal()) {
                 levels += level(tier, upgrade);
             }
         }
-        return upgrade.effects().get(effect).step() * levels * singularityMultiplier(upgrade);
+        return levels;
     }
 
     /** Final Damage Reduction is exempt from the Singularity: scaled, it could reach 100%. */
     public double singularityMultiplier(ResearchUpgrade upgrade) {
-        return singularityMultiplier(upgrade, singularityBonus());
+        return upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : 1 + singularityBonus() / 100;
     }
 
-    public static double singularityMultiplier(ResearchUpgrade upgrade, double singularityBonus) {
-        return upgrade == ResearchUpgrade.DAMAGE_REDUCTION ? 1 : 1 + singularityBonus / 100;
+    public boolean isMaxed(Oad2Tier tier) {
+        for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
+            if (upgrade.appliesTo(tier) && level(tier, upgrade) < upgrade.maxLevel()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Every upgrade at every tier is maxed. The Singularity doesn't count. */
     public boolean isFullyResearched() {
-        for (Oad2Tier tier : Oad2Tier.values()) {
-            for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-                if (upgrade.appliesTo(tier) && level(tier, upgrade) < upgrade.maxLevel()) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return Arrays.stream(Oad2Tier.values()).allMatch(this::isMaxed);
+    }
+
+    public boolean isUnlockable(Oad2Tier tier) {
+        return !isDiscovered(tier) && tier.previous().map(this::isMaxed).orElse(true);
+    }
+
+    /** Each Singularity material unveils once the tier above it is mastered. Eternium, the last, unveils once it's mastered itself. */
+    public static Oad2Tier unveiledBy(Oad2Tier tier) {
+        return tier == null ? Oad2Tier.values()[0] : tier.next().orElse(tier);
+    }
+
+    public boolean isUnveiled(Oad2Tier tier) {
+        return isMaxed(unveiledBy(tier));
+    }
+
+    /** The Singularity opens with its first material, Diamond. */
+    public boolean isSingularityOpen() {
+        return isUnveiled(null);
     }
 
     public boolean has(ResearchUpgrade unique, Oad2Tier tier) {
@@ -144,8 +166,8 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
     /** Percent added to every research bonus, summed across Diamond and every tier. */
     public double singularityBonus() {
         double total = singularityBonus(null, consumedDiamond);
-        for (Map.Entry<Oad2Tier, Integer> entry : consumed.entrySet()) {
-            total += singularityBonus(entry.getKey(), entry.getValue());
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            total += singularityBonus(tier, consumed(tier));
         }
         return total;
     }

@@ -136,6 +136,31 @@ class ResearchDataTest {
     }
 
     @Test
+    void aTierUnlocksOnceThePreviousOneIsMaxed() {
+        ResearchData fresh = ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE);
+        assertFalse(fresh.isUnlockable(Oad2Tier.PINK_SAPPHIRE));
+        assertFalse(fresh.isUnlockable(Oad2Tier.BLACK_OPAL));
+
+        ResearchData maxed = fresh.withMaxedUpgrades(Oad2Tier.PINK_SAPPHIRE);
+        assertTrue(maxed.isMaxed(Oad2Tier.PINK_SAPPHIRE));
+        assertTrue(maxed.isUnlockable(Oad2Tier.BLACK_OPAL));
+        assertFalse(maxed.isUnlockable(Oad2Tier.MYTHRIL));
+    }
+
+    /** Diamond unveils with the first tier, each tier with the next one, and Eternium with itself. */
+    @Test
+    void singularityMaterialsUnveilAsTiersAreMastered() {
+        ResearchData research = ResearchData.EMPTY.withMaxedUpgrades(Oad2Tier.PINK_SAPPHIRE);
+        assertTrue(research.isSingularityOpen());
+        assertFalse(research.isUnveiled(Oad2Tier.PINK_SAPPHIRE));
+
+        research = research.withMaxedUpgrades(Oad2Tier.BLACK_OPAL).withMaxedUpgrades(Oad2Tier.ETERNIUM);
+        assertTrue(research.isUnveiled(Oad2Tier.PINK_SAPPHIRE));
+        assertFalse(research.isUnveiled(Oad2Tier.BLACK_OPAL));
+        assertTrue(research.isUnveiled(Oad2Tier.ETERNIUM));
+    }
+
+    @Test
     void fullyResearchedNeedsEveryTierMaxed() {
         ResearchData research = ResearchData.EMPTY;
         for (Oad2Tier tier : Oad2Tier.values()) {

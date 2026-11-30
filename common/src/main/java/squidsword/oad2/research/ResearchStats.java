@@ -23,6 +23,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
+import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.tooltip.Oad2Tooltips;
 
@@ -106,18 +107,16 @@ final class ResearchStats {
         static final Line GAP = new Line(Component.empty(), null);
     }
 
-    private final ResearchTableMenu menu;
     private final Player player;
-    private final double multiplier;
+    private final ResearchData research;
 
-    private ResearchStats(ResearchTableMenu menu, Player player) {
-        this.menu = menu;
+    private ResearchStats(Player player) {
         this.player = player;
-        this.multiplier = 1 + menu.singularityBonus() / 100;
+        this.research = Services.PLATFORM.getResearch(player);
     }
 
-    static List<Card> cards(ResearchTableMenu menu, Player player) {
-        ResearchStats stats = new ResearchStats(menu, player);
+    static List<Card> cards(Player player) {
+        ResearchStats stats = new ResearchStats(player);
         List<Card> cards = new ArrayList<>(Arrays.stream(Piece.values()).map(stats::card).toList());
         cards.add(stats.defense());
         return cards;
@@ -161,7 +160,7 @@ final class ResearchStats {
             stat(lines, stat, stack);
         }
         for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-            upgrade.onlyAt().filter(onlyAt -> !stack.isEmpty() && menu.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
+            upgrade.onlyAt().filter(onlyAt -> !stack.isEmpty() && research.level(onlyAt, upgrade) > 0 && upgrade.meetsGear(archetype))
                     .ifPresent(onlyAt -> lines.add(unique(upgrade, onlyAt, upgrade.meetsGear(stack))));
         }
         return new Card(stack, piece.emptySprite(), Component.translatable(stack.getItem().getDescriptionId()), lines);
@@ -185,9 +184,9 @@ final class ResearchStats {
         }
         boolean contributes = false;
         for (Oad2Tier step : Oad2Tier.values()) {
-            int level = stat.upgrade == null ? 0 : menu.level(step, stat.upgrade);
+            int level = stat.upgrade == null ? 0 : research.level(step, stat.upgrade);
             if (level > 0) {
-                double amount = stat.upgrade.effects().getFirst().step() * level * (stat == Stat.DAMAGE_REDUCTION ? 1 : multiplier);
+                double amount = stat.upgrade.effects().getFirst().step() * level * research.singularityMultiplier(stat.upgrade);
                 boolean active = upTo != null && step.ordinal() <= upTo.ordinal();
                 rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
                         Component.literal(Oad2Tooltips.amount(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));

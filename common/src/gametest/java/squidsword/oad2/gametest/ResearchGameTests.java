@@ -800,7 +800,7 @@ public final class ResearchGameTests {
         helper.assertTrue(menu.clickMenuButton(player, button), "Upgrade with Pink Sapphire");
         helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 0, "Diamonds taken");
         helper.assertValueEqual(player.getInventory().countItem(pinkSapphire), 0, "Pink Sapphire taken");
-        helper.assertValueEqual(menu.level(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT), 1, "Combat level");
+        helper.assertValueEqual(Services.PLATFORM.getResearch(player).level(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT), 1, "Combat level");
         helper.succeed();
     }
 
