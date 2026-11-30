@@ -44,12 +44,20 @@ final class ResearchQuickstartPane {
     private record Pictures(List<ResearchPicture> pictures) implements Block {
     }
 
+    private final ResearchTableScreen screen;
     private final Font font;
     private final List<Section> sections;
 
     ResearchQuickstartPane(ResearchTableScreen screen) {
+        this.screen = screen;
         this.font = screen.font();
         this.sections = sections();
+    }
+
+    /** The Singularity's section joins the guide once the Singularity opens. */
+    private List<Section> visibleSections() {
+        boolean singularity = screen.research().isSingularityOpen();
+        return sections.stream().filter(section -> singularity || !section.id().equals("singularity")).toList();
     }
 
     private static List<Section> sections() {
@@ -100,7 +108,7 @@ final class ResearchQuickstartPane {
 
     void extract(GuiGraphicsExtractor graphics, int left, int top) {
         int y = top + 4;
-        for (Section section : sections) {
+        for (Section section : visibleSections()) {
             Component title = Component.translatable("research.oad2.quickstart." + section.id());
             section.icon().extract(graphics, left + 2, y);
             graphics.text(font, title, left + 22, y + 4, section.color(), false);
@@ -120,7 +128,7 @@ final class ResearchQuickstartPane {
 
     int height() {
         int height = 4;
-        for (Section section : sections) {
+        for (Section section : visibleSections()) {
             height += HEADER_HEIGHT + SECTION_GAP;
             for (Block block : section.blocks()) {
                 height += blockHeight(block) + BLOCK_GAP;
