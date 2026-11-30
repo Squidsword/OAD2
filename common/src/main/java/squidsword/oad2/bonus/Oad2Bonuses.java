@@ -28,20 +28,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Applies item bonuses (Netherite) and player bonuses (research) as transient attribute modifiers on equip. */
+/** Applies research bonuses as transient attribute modifiers on equip. */
 public final class Oad2Bonuses {
 
     private static final List<Holder<Attribute>> ATTRIBUTES = List.of(
-            Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY, Attributes.STEP_HEIGHT);
+            Attributes.ARMOR_TOUGHNESS, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY, Attributes.STEP_HEIGHT);
     private static final Identifier REACH_ID = Constants.id("research/reach");
 
     /** Research upgrades that grant an attribute, shown inside the item's vanilla attribute lines. */
     public static final Set<ResearchUpgrade> ATTRIBUTE_RESEARCH = Set.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.TOUGHNESS);
 
     public static void onEquipmentChange(LivingEntity entity, EquipmentSlot slot, ItemStack current) {
-        apply(entity, slot, "netherite", NetheriteInfusion.bonuses(current, slot));
         if (entity instanceof Player player) {
-            apply(entity, slot, "research", researchBonuses(Services.PLATFORM.getResearch(player), current, slot));
+            apply(player, slot, researchBonuses(Services.PLATFORM.getResearch(player), current, slot));
         }
     }
 
@@ -95,14 +94,14 @@ public final class Oad2Bonuses {
         }
     }
 
-    /** Every bonus the stack grants in its own slot, for folding into its attribute tooltip. */
+    /** Every research bonus the stack grants in its own slot, for folding into its attribute tooltip. */
     public static Map<Holder<Attribute>, Double> itemBonuses(@Nullable Player player, ItemStack stack) {
-        EquipmentSlot slot = NetheriteInfusion.slotFor(stack);
-        Map<Holder<Attribute>, Double> bonuses = new HashMap<>(NetheriteInfusion.bonuses(stack, slot));
-        if (player != null) {
-            researchBonuses(Services.PLATFORM.getResearch(player), stack, slot).forEach((attribute, amount) -> bonuses.merge(attribute, amount, Double::sum));
-        }
-        return bonuses;
+        return player == null ? new HashMap<>() : researchBonuses(Services.PLATFORM.getResearch(player), stack, slotFor(stack));
+    }
+
+    public static EquipmentSlot slotFor(ItemStack stack) {
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        return equippable != null ? equippable.slot() : EquipmentSlot.MAINHAND;
     }
 
     public static boolean isArmorIn(ItemStack stack, EquipmentSlot slot) {
@@ -133,13 +132,10 @@ public final class Oad2Bonuses {
         return bonuses;
     }
 
-    private static void apply(LivingEntity entity, EquipmentSlot slot, String source, Map<Holder<Attribute>, Double> bonuses) {
-        Identifier id = Constants.id(source + "/" + slot.getSerializedName());
+    private static void apply(Player player, EquipmentSlot slot, Map<Holder<Attribute>, Double> bonuses) {
+        Identifier id = Constants.id("research/" + slot.getSerializedName());
         for (Holder<Attribute> attribute : ATTRIBUTES) {
-            AttributeInstance instance = entity.getAttribute(attribute);
-            if (instance == null) {
-                continue;
-            }
+            AttributeInstance instance = player.getAttribute(attribute);
             instance.removeModifier(id);
             Double amount = bonuses.get(attribute);
             if (amount != null) {

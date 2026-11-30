@@ -21,7 +21,6 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import squidsword.oad2.Constants;
-import squidsword.oad2.bonus.NetheriteInfusion;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.Gourmand;
@@ -44,12 +43,12 @@ public abstract class ItemStackMixin {
         }
     }
 
-    /** Only tooltips read modifiers by slot group, so Netherite and research bonuses fold into the vanilla attribute lines here. */
+    /** Only tooltips read modifiers by slot group, so research bonuses fold into the vanilla attribute lines here. */
     @WrapMethod(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V")
     private void oad2$foldBonuses(EquipmentSlotGroup group, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer,
                                   Operation<Void> original) {
         ItemStack stack = (ItemStack) (Object) this;
-        if (!Oad2Items.TIERS.containsKey(stack.getItem()) || group != EquipmentSlotGroup.bySlot(NetheriteInfusion.slotFor(stack))) {
+        if (!Oad2Items.TIERS.containsKey(stack.getItem()) || group != EquipmentSlotGroup.bySlot(Oad2Bonuses.slotFor(stack))) {
             original.call(group, consumer);
             return;
         }

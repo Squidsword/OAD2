@@ -34,7 +34,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.AttackRange;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
@@ -51,10 +50,10 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
-import squidsword.oad2.bonus.NetheriteInfusion;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.Siphon;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -839,22 +838,23 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** Every OAD2 tool shrugs off lava and adds 1 attack damage past its own modifiers, and tools but not weapons add 1 mining efficiency. */
+    /**
+     * Every OAD2 tool shrugs off lava and builds on its Netherite counterpart: three tiers up, Mythril adds 3 attack damage, and tools but not
+     * weapons add 1 mining efficiency.
+     */
     public static void netheriteBonusesAreBuiltIn(GameTestHelper helper) {
-        for (Oad2ToolType type : List.of(Oad2ToolType.SWORD, Oad2ToolType.SPEAR, Oad2ToolType.PICKAXE)) {
-            Player bare = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, Items.AIR);
+        Map<Oad2ToolType, Item> netherite = Map.of(Oad2ToolType.SWORD, Items.NETHERITE_SWORD, Oad2ToolType.SPEAR, Items.NETHERITE_SPEAR, Oad2ToolType.PICKAXE, Items.NETHERITE_PICKAXE);
+        netherite.forEach((type, counterpart) -> {
+            Player base = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, counterpart);
             Player holding = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, type));
-            equip(bare);
+            equip(base);
             equip(holding);
-            ItemStack stack = holding.getMainHandItem();
-            helper.assertFalse(stack.canBeHurtBy(helper.getLevel().damageSources().lava()), type.id() + " burns in lava");
-            ItemAttributeModifiers own = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+            helper.assertFalse(holding.getMainHandItem().canBeHurtBy(helper.getLevel().damageSources().lava()), type.id() + " burns in lava");
             for (Holder<Attribute> attribute : List.of(Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY)) {
-                double bonus = holding.getAttributeValue(attribute) - own.compute(attribute, bare.getAttributeValue(attribute), EquipmentSlot.MAINHAND);
-                double expected = attribute == Attributes.ATTACK_DAMAGE || type == Oad2ToolType.PICKAXE ? 1.0 : 0.0;
-                helper.assertValueEqual(bonus, expected, type.id() + " Netherite " + attribute.getRegisteredName());
+                double expected = attribute == Attributes.ATTACK_DAMAGE ? 3.0 : type == Oad2ToolType.PICKAXE ? 1.0 : 0.0;
+                helper.assertValueEqual(holding.getAttributeValue(attribute) - base.getAttributeValue(attribute), expected, type.id() + " " + attribute.getRegisteredName());
             }
-        }
+        });
         helper.succeed();
     }
 
@@ -928,7 +928,7 @@ public final class ResearchGameTests {
         for (Item piece : Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).values()) {
             ItemStack stack = new ItemStack(piece);
             stack.enchant(enchantment(helper, Enchantments.PROTECTION), 4);
-            defender.setItemSlot(NetheriteInfusion.slotFor(stack), stack);
+            defender.setItemSlot(Oad2Bonuses.slotFor(stack), stack);
         }
         equip(defender);
 
@@ -949,7 +949,7 @@ public final class ResearchGameTests {
         for (float hit : new float[]{10, 20}) {
             Player defender = helper.makeMockPlayer(GameType.SURVIVAL);
             for (Item piece : List.of(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS)) {
-                defender.setItemSlot(NetheriteInfusion.slotFor(new ItemStack(piece)), new ItemStack(piece));
+                defender.setItemSlot(Oad2Bonuses.slotFor(new ItemStack(piece)), new ItemStack(piece));
             }
             equip(defender);
             assertNear(helper, taken(helper, defender, hit), Defense.of(defender).taken(hit), "Diamond against " + hit);
@@ -963,7 +963,7 @@ public final class ResearchGameTests {
         for (Item piece : Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).values()) {
             ItemStack stack = new ItemStack(piece);
             stack.enchant(enchantment(helper, Enchantments.PROTECTION), 4);
-            defender.setItemSlot(NetheriteInfusion.slotFor(stack), stack);
+            defender.setItemSlot(Oad2Bonuses.slotFor(stack), stack);
         }
         equip(defender);
         return defender;
@@ -1302,7 +1302,7 @@ public final class ResearchGameTests {
     private static Player armored(GameTestHelper helper, ResearchData research, Oad2Tier tier) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, research);
-        Oad2Items.ARMOR.get(tier).values().forEach(piece -> player.setItemSlot(NetheriteInfusion.slotFor(new ItemStack(piece)), new ItemStack(piece)));
+        Oad2Items.ARMOR.get(tier).values().forEach(piece -> player.setItemSlot(Oad2Bonuses.slotFor(new ItemStack(piece)), new ItemStack(piece)));
         equip(player);
         return player;
     }

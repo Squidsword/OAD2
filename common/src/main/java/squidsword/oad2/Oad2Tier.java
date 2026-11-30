@@ -59,12 +59,12 @@ public enum Oad2Tier implements StringRepresentable {
                 enchantability,
                 SoundEvents.ARMOR_EQUIP_DIAMOND,
                 toughness(ordinal()),
-                knockbackResistance,
+                ArmorMaterials.NETHERITE.knockbackResistance() + knockbackResistance,
                 TagKey.create(Registries.ITEM, Constants.id("repairs_" + id + "_armor")),
                 ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id(id)));
 
         float toolSpeed = ToolMaterial.DIAMOND.speed() + 2 * level;
-        float attackBonus = ToolMaterial.DIAMOND.attackDamageBonus() + level;
+        float attackBonus = ToolMaterial.NETHERITE.attackDamageBonus() + level;
         TagKey<Block> incorrectBlocks = TagKey.create(Registries.BLOCK, Constants.id("incorrect_for_" + id + "_tool"));
         TagKey<Item> toolMaterials = TagKey.create(Registries.ITEM, Constants.id(id + "_tool_materials"));
         this.toolMaterial = new ToolMaterial(incorrectBlocks, durability(ToolMaterial.NETHERITE.durability(), level), toolSpeed, attackBonus, enchantability, toolMaterials);
@@ -76,13 +76,13 @@ public enum Oad2Tier implements StringRepresentable {
     }
 
     /**
-     * Tiers alternate: Pink Sapphire adds +1 toughness per piece, Black Opal one armor point, and so on. Armor points land on the
+     * Tiers alternate on top of Netherite: Pink Sapphire adds +1 toughness per piece, Black Opal one armor point, and so on. Armor points land on the
      * chestplate, then leggings, then helmet. The order lives here, not in a static field, because enum constants are built before
      * the enum's static fields are set.
      */
     private static Map<ArmorType, Integer> defense(int tier) {
         List<ArmorType> order = List.of(ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.HELMET);
-        Map<ArmorType, Integer> defense = new EnumMap<>(ArmorMaterials.DIAMOND.defense());
+        Map<ArmorType, Integer> defense = new EnumMap<>(ArmorMaterials.NETHERITE.defense());
         for (ArmorType type : order.subList(0, (tier + 1) / 2)) {
             defense.merge(type, 1, Integer::sum);
         }
@@ -90,7 +90,7 @@ public enum Oad2Tier implements StringRepresentable {
     }
 
     private static float toughness(int tier) {
-        return ArmorMaterials.DIAMOND.toughness() + (tier + 2) / 2;
+        return ArmorMaterials.NETHERITE.toughness() + (tier + 2) / 2;
     }
 
     public String id() {

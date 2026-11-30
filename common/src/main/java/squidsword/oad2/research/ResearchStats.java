@@ -23,7 +23,6 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.equipment.ArmorType;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
-import squidsword.oad2.bonus.NetheriteInfusion;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Items;
 
@@ -282,7 +281,7 @@ final class ResearchStats {
     private double base(Stat stat, ItemStack stack) {
         return switch (stat) {
             case DAMAGE -> attribute(stack, Attributes.ATTACK_DAMAGE);
-            case EFFICIENCY -> miningSpeed(stack) + NetheriteInfusion.bonuses(stack, NetheriteInfusion.slotFor(stack)).getOrDefault(Attributes.MINING_EFFICIENCY, 0.0);
+            case EFFICIENCY -> miningSpeed(stack) + attribute(stack, Attributes.MINING_EFFICIENCY);
             case ARMOR -> attribute(stack, Attributes.ARMOR);
             case TOUGHNESS -> attribute(stack, Attributes.ARMOR_TOUGHNESS);
             case DAMAGE_REDUCTION, GROWTH -> 0;
@@ -313,7 +312,7 @@ final class ResearchStats {
                 }
             }
         }
-        return total + NetheriteInfusion.bonuses(stack, NetheriteInfusion.slotFor(stack)).getOrDefault(attribute, 0.0);
+        return total;
     }
 
     private static double miningSpeed(ItemStack stack) {

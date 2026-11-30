@@ -13,7 +13,6 @@ import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
-import squidsword.oad2.bonus.NetheriteInfusion;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
@@ -99,7 +98,7 @@ public final class Oad2Tooltips {
         if (Oad2Items.MATERIALS.containsValue(stack.getItem())) {
             return "gem";
         }
-        return NetheriteInfusion.slotFor(stack).isArmor() ? "armor" : "tool";
+        return Oad2Bonuses.slotFor(stack).isArmor() ? "armor" : "tool";
     }
 
     private static Component requiresPickaxe(Oad2Tier tier) {
@@ -117,7 +116,7 @@ public final class Oad2Tooltips {
 
     /** The research upgrades that act on this item while it's held or worn. */
     public static List<ResearchUpgrade> researchFor(ItemStack stack) {
-        if (NetheriteInfusion.slotFor(stack).isArmor()) {
+        if (Oad2Bonuses.slotFor(stack).isArmor()) {
             return List.of(ResearchUpgrade.TOUGHNESS, ResearchUpgrade.DAMAGE_REDUCTION);
         }
         if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)) {

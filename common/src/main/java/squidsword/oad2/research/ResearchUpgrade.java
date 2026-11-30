@@ -12,7 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
-import squidsword.oad2.bonus.NetheriteInfusion;
+import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 
@@ -177,10 +177,10 @@ public enum ResearchUpgrade implements StringRepresentable {
             return false;
         }
         return switch (gear) {
-            case HELMET -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.HEAD;
-            case CHESTPLATE -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.CHEST;
-            case LEGGINGS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.LEGS;
-            case BOOTS -> NetheriteInfusion.slotFor(stack) == EquipmentSlot.FEET;
+            case HELMET -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.HEAD;
+            case CHESTPLATE -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.CHEST;
+            case LEGGINGS -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.LEGS;
+            case BOOTS -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.FEET;
             case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS);
             case PICKAXE, PICKAXE_CARRIED -> stack.is(ItemTags.PICKAXES);
             case HOE -> stack.is(ItemTags.HOES);
