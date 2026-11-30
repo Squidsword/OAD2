@@ -168,7 +168,7 @@ final class ResearchStats {
 
     private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt, boolean active) {
         return new Line(upgrade.displayName().copy().append(":").withColor(active ? onlyAt.researchColor() : INACTIVE)
-                .append(Component.literal(" ").append(upgrade.description()).withColor(active ? ResearchTableScreen.TEXT_DIM : INACTIVE)), null);
+                .append(Component.literal(" ").append(upgrade.description()).withColor(active ? ResearchWidgets.TEXT_DIM : INACTIVE)), null);
     }
 
     /**
@@ -180,7 +180,7 @@ final class ResearchStats {
         List<StatTally.Row> rows = new ArrayList<>();
         double total = base(stat, stack);
         if (!stat.percent()) {
-            rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(stack.getItem()), Component.literal(Oad2Tooltips.amount(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
+            rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(stack.getItem()), Component.literal(Oad2Tooltips.amount(total, false)).withColor(ResearchWidgets.TEXT_DIM)));
         }
         boolean contributes = false;
         for (Oad2Tier step : Oad2Tier.values()) {
@@ -200,7 +200,7 @@ final class ResearchStats {
         int color = !contributes ? INACTIVE : upTo.nameColor();
         Component name = name(stat);
         Component sum = Component.literal(Oad2Tooltips.amount(total, stat.percent())).withColor(color);
-        lines.add(new Line(name.copy().withColor(contributes ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(sum),
+        lines.add(new Line(name.copy().withColor(contributes ? ResearchWidgets.TEXT : INACTIVE).append(" ").append(sum),
                 new StatTally(rows, sum)));
     }
 
@@ -247,16 +247,16 @@ final class ResearchStats {
     }
 
     private static Line total(Component name, Component value, Component detail, boolean active, int color, StatTally tally) {
-        MutableComponent text = name.copy().withColor(active ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(value.copy().withColor(active ? color : INACTIVE));
+        MutableComponent text = name.copy().withColor(active ? ResearchWidgets.TEXT : INACTIVE).append(" ").append(value.copy().withColor(active ? color : INACTIVE));
         if (detail != null) {
-            text.append(Component.literal(" · ").append(detail).withColor(active ? ResearchTableScreen.TEXT_DIM : INACTIVE));
+            text.append(Component.literal(" · ").append(detail).withColor(active ? ResearchWidgets.TEXT_DIM : INACTIVE));
         }
         return new Line(text, tally);
     }
 
     private static StatTally.Row row(Component label, String value, boolean active) {
-        return new StatTally.Row(label.copy().withColor(active ? ResearchTableScreen.TEXT : INACTIVE),
-                Component.literal(value).withColor(active ? ResearchTableScreen.TEXT_DIM : INACTIVE));
+        return new StatTally.Row(label.copy().withColor(active ? ResearchWidgets.TEXT : INACTIVE),
+                Component.literal(value).withColor(active ? ResearchWidgets.TEXT_DIM : INACTIVE));
     }
 
     /** The highest OAD2 tier worn, or plain text for vanilla armor. */
@@ -269,7 +269,7 @@ final class ResearchStats {
                 best = tier;
             }
         }
-        return best == null ? ResearchTableScreen.TEXT : best.nameColor();
+        return best == null ? ResearchWidgets.TEXT : best.nameColor();
     }
 
     private double base(Stat stat, ItemStack stack) {
