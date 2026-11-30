@@ -192,7 +192,7 @@ lang = {
     "research.oad2.effect.bonus_ore": "Extra Drop",
     "research.oad2.upgrade.prospector": "Prospector",
     "research.oad2.description.prospector": "Unlock Fortune IV",
-    "research.oad2.details.prospector": "Combine a Fortune III pickaxe with another Fortune III pickaxe or book at an anvil",
+    "research.oad2.details.prospector": "Combine two Fortune III Pickaxes, or one with a Fortune III Book, at an Anvil",
     "research.oad2.details.unshaken": "Covers burning, poison, wither, drowning, starvation, and more",
     "research.oad2.details.excavation": "Block Reach works as long as the tool's somewhere in your inventory",
     "research.oad2.details.damage_reduction": "Stacks additively\nNot affected by the Singularity",
