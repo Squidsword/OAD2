@@ -83,10 +83,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** Room for the pips row above a full-height buy button. */
     private static final int UPGRADE_ROW_HEIGHT = 12 + 22 + 3;
     private static final Identifier SINGULARITY_ICON = Constants.id("icon/singularity");
-    private static final int SINGULARITY_TAB = Oad2Tier.values().length + 1;
-    /** A locked tab teasing the next undiscovered tier. It never opens. */
-    private static final int TEASER_TAB = SINGULARITY_TAB + 1;
-    private static final int STATS_TAB = TEASER_TAB + 1;
     private static final int STAT_CARD_HEADER = 25;
     private static final int STAT_LINE_HEIGHT = 12;
     private static final int STAT_SECTION_GAP = 5;
@@ -100,8 +96,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int SPOTLIGHT_DIM = 0xB00B080E;
     private static final int CALLOUT_GAP = 4;
 
-    /** -1 is the overview, 0 is Diamond, and 1 onward are tiers by ordinal + 1. */
-    private int tab = -1;
+    private ResearchTab tab = ResearchTab.OVERVIEW;
     private int scroll;
     private boolean draggingView;
     private boolean wasMaxed;
@@ -131,8 +126,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     /** A tutorial step: the tab it shows, the spotlights cut out of the dim, and the callout's text, with an optional dim footnote. */
-    private record Step(int tab, Supplier<List<ScreenRectangle>> holes, Component text, Component note) {
-        Step(int tab, Supplier<List<ScreenRectangle>> holes, Component text) {
+    private record Step(ResearchTab tab, Supplier<List<ScreenRectangle>> holes, Component text, Component note) {
+        Step(ResearchTab tab, Supplier<List<ScreenRectangle>> holes, Component text) {
             this(tab, holes, text, null);
         }
     }
@@ -162,18 +157,18 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         int viewLeft = leftPos + VIEW_X;
         int viewTop = topPos + VIEW_Y;
-        if (tab == -1) {
+        if (tab == ResearchTab.OVERVIEW) {
             extractHelpButton(graphics, mouseX, mouseY);
         }
         graphics.enableScissor(viewLeft, viewTop, viewLeft + VIEW_WIDTH, viewTop + VIEW_HEIGHT);
-        if (tab == -1) {
+        if (tab == ResearchTab.OVERVIEW) {
             extractOverview(graphics, viewLeft, viewTop, mouseX, mouseY);
         } else {
             extractPane(graphics, viewLeft, viewTop - scroll, mouseX, mouseY);
         }
         graphics.disableScissor();
 
-        if (tab == -1) {
+        if (tab == ResearchTab.OVERVIEW) {
             extractScrollbar(graphics, viewLeft, viewTop + VIEW_HEIGHT + 6, VIEW_WIDTH, maxScroll(), true);
         } else {
             extractScrollbar(graphics, viewLeft + VIEW_WIDTH + 3, viewTop, VIEW_HEIGHT, maxScroll(), false);
@@ -182,19 +177,19 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     // Tabs
 
-    private List<Integer> tabs() {
-        List<Integer> tabs = new ArrayList<>(List.of(-1, 0));
+    private List<ResearchTab> tabs() {
+        List<ResearchTab> tabs = new ArrayList<>(List.of(ResearchTab.OVERVIEW, ResearchTab.DIAMOND));
         for (Oad2Tier tier : Oad2Tier.values()) {
             if (research().isDiscovered(tier)) {
-                tabs.add(tier.ordinal() + 1);
+                tabs.add(new ResearchTab.Ore(tier));
             }
         }
         if (teaserTier() != null) {
-            tabs.add(TEASER_TAB);
+            tabs.add(ResearchTab.TEASER);
         }
-        tabs.add(STATS_TAB);
+        tabs.add(ResearchTab.STATS);
         if (research().isSingularityOpen()) {
-            tabs.add(SINGULARITY_TAB);
+            tabs.add(ResearchTab.SINGULARITY);
         }
         return tabs;
     }
@@ -211,12 +206,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return next < tiers.length ? tiers[next] : null;
     }
 
+    /** The tier whose tab is open, or null on any other tab, Diamond's included. */
+    private Oad2Tier openTier() {
+        return tab instanceof ResearchTab.Ore(Oad2Tier tier) ? tier : null;
+    }
+
     private boolean isTierTab() {
-        return tab > 0 && tab < SINGULARITY_TAB;
+        return openTier() != null;
     }
 
     private void extractTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        List<Integer> tabs = tabs();
+        List<ResearchTab> tabs = tabs();
         for (int i = 0; i < tabs.size(); i++) {
             int x = tabX(i);
             int y = topPos - TAB_HEIGHT + 2;
@@ -227,8 +227,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             if (hovered) {
                 graphics.setTooltipForNextFrame(font, tabName(tabs.get(i)), mouseX, mouseY);
             }
-            int target = tabs.get(i);
-            if (target != TEASER_TAB) {
+            ResearchTab target = tabs.get(i);
+            if (target != ResearchTab.TEASER) {
                 hotspot(new ScreenRectangle(x, topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT), () -> openTab(target));
             }
         }
@@ -243,10 +243,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         extractTabIcon(graphics, tab, x + 5, y + 3);
     }
 
-    private void extractTabIcon(GuiGraphicsExtractor graphics, int tab, int x, int y) {
-        if (tab == TEASER_TAB) {
+    private void extractTabIcon(GuiGraphicsExtractor graphics, ResearchTab tab, int x, int y) {
+        if (tab == ResearchTab.TEASER) {
             graphics.centeredText(font, Component.literal("?"), x + 8, y + 4, TEXT_DIM);
-        } else if (tab == SINGULARITY_TAB) {
+        } else if (tab == ResearchTab.SINGULARITY) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, x, y, 16, 16);
         } else {
             graphics.item(new ItemStack(tabIcon(tab)), x, y);
@@ -257,33 +257,30 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return leftPos + 4 + index * (TAB_WIDTH + 2);
     }
 
-    private static Item tabIcon(int tab) {
-        if (tab == -1) {
-            return Oad2Items.RESEARCH_TABLE;
-        }
-        if (tab == STATS_TAB) {
-            return Items.WRITABLE_BOOK;
-        }
-        return tab == 0 ? Items.DIAMOND : Oad2Items.MATERIALS.get(Oad2Tier.values()[tab - 1]);
+    private static Item tabIcon(ResearchTab tab) {
+        return switch (tab) {
+            case ResearchTab.Page page -> page == ResearchTab.STATS ? Items.WRITABLE_BOOK : Oad2Items.RESEARCH_TABLE;
+            case ResearchTab.Ore(Oad2Tier tier) -> tier == null ? Items.DIAMOND : Oad2Items.MATERIALS.get(tier);
+        };
     }
 
-    private Component tabName(int tab) {
-        if (tab == TEASER_TAB) {
+    private Component tabName(ResearchTab tab) {
+        if (tab == ResearchTab.TEASER) {
             Oad2Tier teaser = teaserTier();
             return research().isUnlockable(teaser)
                     ? Component.translatable("research.oad2.unlock_ore")
                     : Component.translatable("research.oad2.master_first", name(Oad2Items.previousMaterial(teaser)));
         }
-        if (tab == SINGULARITY_TAB) {
+        if (tab == ResearchTab.SINGULARITY) {
             return Component.translatable("research.oad2.singularity");
         }
-        if (tab == STATS_TAB) {
+        if (tab == ResearchTab.STATS) {
             return Component.translatable("research.oad2.stats");
         }
-        return tab == -1 ? Component.translatable("research.oad2.overview") : name(tabIcon(tab));
+        return tab == ResearchTab.OVERVIEW ? Component.translatable("research.oad2.overview") : name(tabIcon(tab));
     }
 
-    private void openTab(int newTab) {
+    private void openTab(ResearchTab newTab) {
         tab = newTab;
         scroll = 0;
     }
@@ -318,15 +315,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private List<Step> firstOpenTutorial() {
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
         return List.of(
-                new Step(-1, () -> List.of(spotlight(leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)),
+                new Step(ResearchTab.OVERVIEW, () -> List.of(spotlight(leftPos + VIEW_X, topPos + VIEW_Y, VIEW_WIDTH, VIEW_HEIGHT)),
                         Component.translatable("research.oad2.tutorial.welcome", Oad2Chat.name())),
-                new Step(-1, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover"),
+                new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover"),
                         Component.translatable("research.oad2.tutorial.hotkey", key)));
     }
 
     /** The overview's tab and, while there's an ore left, its Discover button with the cost under it. */
     private List<ScreenRectangle> discoverSpotlights() {
-        List<ScreenRectangle> holes = new ArrayList<>(List.of(tabSpotlight(-1)));
+        List<ScreenRectangle> holes = new ArrayList<>(List.of(tabSpotlight(ResearchTab.OVERVIEW)));
         Element last = overview().getLast();
         if (last.discoverButton()) {
             holes.add(spotlight(leftPos + VIEW_X + last.x() - scroll, topPos + VIEW_Y + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2,
@@ -337,9 +334,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private List<Step> discoveryTutorial(Oad2Tier tier) {
         Component gem = name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor()));
-        int tierTab = tier.ordinal() + 1;
+        ResearchTab tierTab = new ResearchTab.Ore(tier);
         return List.of(
-                new Step(-1, () -> List.of(tabSpotlight(tierTab)), Component.translatable("research.oad2.tutorial.discovered", gem),
+                new Step(ResearchTab.OVERVIEW, () -> List.of(tabSpotlight(tierTab)), Component.translatable("research.oad2.tutorial.discovered", gem),
                         Component.translatable("research.oad2.tutorial.discovered.pickaxe", gem, name(Oad2Items.previousMaterial(tier)))),
                 new Step(tierTab, this::discoverySpotlights, Component.translatable("research.oad2.tutorial.discovered.veins",
                         plural(Oad2Items.previousMaterial(tier)), plural(previousOre(tier)))),
@@ -350,16 +347,16 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** Both steps stay on the mastered tier's lore and point at tabs. */
     private List<Step> masteryTutorial(Oad2Tier tier) {
-        int tab = tier.ordinal() + 1;
+        ResearchTab tab = new ResearchTab.Ore(tier);
         return List.of(
-                new Step(tab, () -> List.of(tabSpotlight(-1)), Component.translatable("research.oad2.tutorial.mastered",
+                new Step(tab, () -> List.of(tabSpotlight(ResearchTab.OVERVIEW)), Component.translatable("research.oad2.tutorial.mastered",
                         name(Oad2Items.MATERIALS.get(tier)).copy().withColor(opaque(tier.nameColor())))),
-                new Step(tab, () -> List.of(tabSpotlight(SINGULARITY_TAB)),
+                new Step(tab, () -> List.of(tabSpotlight(ResearchTab.SINGULARITY)),
                         Component.translatable("research.oad2.tutorial.singularity", plural(Oad2Items.previousMaterial(tier))),
                         Component.translatable("research.oad2.tutorial.singularity.note")));
     }
 
-    private ScreenRectangle tabSpotlight(int tab) {
+    private ScreenRectangle tabSpotlight(ResearchTab tab) {
         return spotlight(tabX(tabs().indexOf(tab)), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
     }
 
@@ -395,7 +392,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     /** The overview scrolls to its end, where the Discover button is. */
     private void showStep() {
         tab = currentStep().tab();
-        scroll = tab == -1 ? maxScroll() : 0;
+        scroll = tab == ResearchTab.OVERVIEW ? maxScroll() : 0;
     }
 
     /** Dims the whole screen around the step's spotlights, outlines them, then draws the callout beside them. */
@@ -528,7 +525,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 viewHotspot(new ScreenRectangle(x, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT), () -> click(ResearchTableMenu.discoverButton(element.tier())));
             } else {
                 extractCard(graphics, element.tier(), x, top, isInside(mouseX, mouseY, x, top, CARD_WIDTH, VIEW_HEIGHT));
-                viewHotspot(new ScreenRectangle(x, top, CARD_WIDTH, VIEW_HEIGHT), () -> openTab(element.tier() == null ? 0 : element.tier().ordinal() + 1));
+                viewHotspot(new ScreenRectangle(x, top, CARD_WIDTH, VIEW_HEIGHT), () -> openTab(new ResearchTab.Ore(element.tier())));
             }
         }
     }
@@ -594,16 +591,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     // Panes
 
     private void extractPane(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
-        if (tab == SINGULARITY_TAB) {
+        if (tab == ResearchTab.SINGULARITY) {
             extractSingularity(graphics, left, top, mouseX, mouseY);
             return;
         }
-        if (tab == STATS_TAB) {
+        if (tab == ResearchTab.STATS) {
             extractStats(graphics, left, top, mouseX, mouseY);
             return;
         }
+        Oad2Tier tier = openTier();
         Item icon = tabIcon(tab);
-        int color = tab == 0 ? DIAMOND : opaque(Oad2Tier.values()[tab - 1].nameColor());
+        int color = tier == null ? DIAMOND : opaque(tier.nameColor());
         graphics.item(new ItemStack(icon), left + 4, top + 4);
         graphics.text(font, name(icon), left + 26, top + 8, color, false);
 
@@ -620,15 +618,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                         && inView(mouseX, mouseY);
                 extractButtonFrame(graphics, left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
                 graphics.centeredText(font, Component.translatable("research.oad2.review"), left + 4 + REVIEW_BUTTON_WIDTH / 2, rowY + 7, 0xFFFFFFFF);
-                Oad2Tier mastered = Oad2Tier.values()[tab - 1];
                 viewHotspot(new ScreenRectangle(left + 4, rowY, REVIEW_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT), () -> {
-                    REVIEWING.add(mastered);
+                    REVIEWING.add(tier);
                     scroll = 0;
                 });
-                if (mastered.next().isPresent() && research().mined(mastered.next().get()) < ResearchDiscovery.MAX_MINED) {
-                    Oad2Tier next = mastered.next().get();
+                if (tier.next().isPresent() && research().mined(tier.next().get()) < ResearchDiscovery.MAX_MINED) {
+                    Oad2Tier next = tier.next().get();
                     Component hint = Component.translatable("research.oad2.keep_mining",
-                            name(Oad2Items.MATERIALS.get(mastered)), name(Oad2Items.MATERIALS.get(next)));
+                            name(Oad2Items.MATERIALS.get(tier)), name(Oad2Items.MATERIALS.get(next)));
                     int hintX = left + REVIEW_BUTTON_WIDTH + 12;
                     int hintWidth = VIEW_WIDTH - REVIEW_BUTTON_WIDTH - 16;
                     int hintHeight = font.split(hint, hintWidth).size() * font.lineHeight;
@@ -637,7 +634,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             }
             return;
         }
-        Oad2Tier tier = Oad2Tier.values()[tab - 1];
         if (showsLoreButton()) {
             int buttonX = loreButtonX(left);
             boolean hovered = isInside(mouseX, mouseY, buttonX, top + 4, loreButtonWidth(), UPGRADE_BUTTON_HEIGHT)
@@ -672,7 +668,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int y = HEADER_HEIGHT;
         entries.add(new PaneEntry(Kind.SECTION, ResearchSection.DISCOVERY.displayName(), null, null, y, SECTION_HEIGHT));
         y += SECTION_HEIGHT;
-        Oad2Tier tier = Oad2Tier.values()[tab - 1];
+        Oad2Tier tier = openTier();
         for (ResearchDiscovery discovery : ResearchDiscovery.values()) {
             int height = discoveryHeight(tier, discovery);
             entries.add(new PaneEntry(Kind.DISCOVERY, null, null, discovery, y, height));
@@ -930,8 +926,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private void extractStats(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
-        graphics.item(new ItemStack(tabIcon(STATS_TAB)), left + 4, top + 4);
-        graphics.text(font, tabName(STATS_TAB), left + 26, top + 8, TEXT, false);
+        graphics.item(new ItemStack(tabIcon(ResearchTab.STATS)), left + 4, top + 4);
+        graphics.text(font, tabName(ResearchTab.STATS), left + 26, top + 8, TEXT, false);
         int y = top + HEADER_HEIGHT;
         boolean inView = inView(mouseX, mouseY);
         for (ResearchStats.Card card : ResearchStats.cards(minecraft.player)) {
@@ -992,11 +988,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** Mastered panes open on their lore. Diamond is always mastered, and Review Research switches to the upgrades until Back to Lore. */
     private boolean showingLore() {
-        return tab == 0 || isTierTab() && research().isMaxed(Oad2Tier.values()[tab - 1]) && !REVIEWING.contains(Oad2Tier.values()[tab - 1]);
+        return tab.equals(ResearchTab.DIAMOND) || isTierTab() && research().isMaxed(openTier()) && !REVIEWING.contains(openTier());
     }
 
     private boolean showsLoreButton() {
-        return isTierTab() && research().isMaxed(Oad2Tier.values()[tab - 1]) && !showingLore();
+        return isTierTab() && research().isMaxed(openTier()) && !showingLore();
     }
 
     private int loreButtonWidth() {
@@ -1009,7 +1005,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** Empty until the tier's lore is written, so the page never shows a raw translation key. */
     private Component lore() {
-        String key = "research.oad2.lore." + (tab == 0 ? "diamond" : Oad2Tier.values()[tab - 1].id());
+        String key = "research.oad2.lore." + (isTierTab() ? openTier().id() : "diamond");
         return Language.getInstance().has(key) ? Component.translatable(key).withStyle(style -> style.withItalic(true)) : Component.empty();
     }
 
@@ -1022,14 +1018,14 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private int paneHeight() {
-        if (tab == SINGULARITY_TAB) {
+        if (tab == ResearchTab.SINGULARITY) {
             return HEADER_HEIGHT + SINGULARITY_INTRO_HEIGHT + singularityRows().size() * SINGULARITY_ROW_HEIGHT;
         }
-        if (tab == STATS_TAB) {
+        if (tab == ResearchTab.STATS) {
             return statsHeight();
         }
         if (showingLore()) {
-            return tab == 0 ? loreButtonY() - 8 : loreButtonY() + UPGRADE_BUTTON_HEIGHT + 4;
+            return isTierTab() ? loreButtonY() + UPGRADE_BUTTON_HEIGHT + 4 : loreButtonY() - 8;
         }
         PaneEntry last = paneLayout().getLast();
         return last.y() + last.height() + 4;
@@ -1072,7 +1068,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (currentStep() != null || guide != null) {
             return true;
         }
-        double amount = tab == -1 && horizontal != 0 ? horizontal : vertical;
+        double amount = tab == ResearchTab.OVERVIEW && horizontal != 0 ? horizontal : vertical;
         scrollBy((int) (-amount * 24));
         return true;
     }
@@ -1082,7 +1078,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (!draggingView) {
             return super.mouseDragged(event, dragX, dragY);
         }
-        scrollBy((int) -(tab == -1 ? dragX : dragY));
+        scrollBy((int) -(tab == ResearchTab.OVERVIEW ? dragX : dragY));
         return true;
     }
 
@@ -1112,8 +1108,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             startTutorial(masteryTutorial(first));
             click(ResearchTableMenu.seenButton(ResearchTableMenu.MASTERY_TUTORIAL));
         }
-        boolean maxed = isTierTab() && research().isMaxed(Oad2Tier.values()[tab - 1]);
-        if (maxed && !wasMaxed && !REVIEWING.contains(Oad2Tier.values()[tab - 1])) {
+        boolean maxed = isTierTab() && research().isMaxed(openTier());
+        if (maxed && !wasMaxed && !REVIEWING.contains(openTier())) {
             scroll = 0;
         }
         wasMaxed = maxed;
@@ -1151,7 +1147,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     private int maxScroll() {
-        if (tab != -1) {
+        if (tab != ResearchTab.OVERVIEW) {
             return Math.max(0, paneHeight() - VIEW_HEIGHT);
         }
         List<Element> elements = overview();
