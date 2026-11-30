@@ -55,6 +55,7 @@ public abstract class ItemStackMixin {
             return;
         }
         Map<Holder<Attribute>, Double> remaining = Oad2Bonuses.itemBonuses(OAD2$VIEWER.get(), stack);
+        remaining.remove(Attributes.STEP_HEIGHT);
         original.call(group, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, display) -> {
             Double extra = modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? remaining.remove(attribute) : null;
             consumer.accept(attribute, extra == null ? modifier : new AttributeModifier(modifier.id(), modifier.amount() + extra, modifier.operation()),
