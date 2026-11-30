@@ -16,6 +16,7 @@ public enum ResearchDiscovery {
     /** Mining past this count no longer changes anything. */
     public static final int MAX_MINED = 512;
     private static final int[] VEIN_STEPS = {32, 64, 128, 256};
+    public static final int MAX_VEIN_SIZE = maxVeinSize(MAX_MINED);
 
     private final String id;
 

@@ -46,7 +46,6 @@ public final class OreVeins {
     public static final int HIDE_RADIUS = 112;
     public static final int RESEARCH_RADIUS = 128;
     private static final int TICK_INTERVAL = 20;
-    private static final int MAX_VEIN_BLOCKS = 8;
 
     /**
      * One placement type of vanilla diamond: veins per chunk, whether height is trapezoid (true) or uniform from -64 to -4, and the
@@ -113,10 +112,10 @@ public final class OreVeins {
 
     private static void showNear(ServerLevel level, ServerPlayer player) {
         BlockPos center = player.blockPosition();
-        int chunkRadius = (SHOW_RADIUS + MAX_VEIN_BLOCKS) / 16 + 1;
+        int chunkRadius = (SHOW_RADIUS + ResearchDiscovery.MAX_VEIN_SIZE) / 16 + 1;
         int chunkX = center.getX() >> 4;
         int chunkZ = center.getZ() >> 4;
-        double reach = (SHOW_RADIUS + MAX_VEIN_BLOCKS) * (SHOW_RADIUS + MAX_VEIN_BLOCKS);
+        double reach = (SHOW_RADIUS + ResearchDiscovery.MAX_VEIN_SIZE) * (SHOW_RADIUS + ResearchDiscovery.MAX_VEIN_SIZE);
         for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
             for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
                 if (!level.hasChunk(chunkX + dx, chunkZ + dz)) {
@@ -296,7 +295,7 @@ public final class OreVeins {
     /** A vein's blocks, grown one neighbor at a time from its origin. Bigger veins always contain the smaller ones. */
     private static List<BlockPos> shape(BlockPos origin, RandomSource random) {
         List<BlockPos> blocks = new ArrayList<>(List.of(origin));
-        while (blocks.size() < MAX_VEIN_BLOCKS) {
+        while (blocks.size() < ResearchDiscovery.MAX_VEIN_SIZE) {
             BlockPos next = blocks.get(random.nextInt(blocks.size())).relative(Direction.getRandom(random));
             if (!blocks.contains(next)) {
                 blocks.add(next);

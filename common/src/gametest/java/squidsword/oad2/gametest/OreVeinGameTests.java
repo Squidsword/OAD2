@@ -44,7 +44,7 @@ public final class OreVeinGameTests {
         GameTestStats stats = new GameTestStats(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         int[] mined = {0, 64, 512};
-        int[][] sizes = new int[mined.length][9];
+        int[][] sizes = new int[mined.length][ResearchDiscovery.MAX_VEIN_SIZE + 1];
         ChunkPos start = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(-FAR, 0, 0));
         for (int dx = 0; dx < 20; dx++) {
             for (int dz = 0; dz < 20; dz++) {
@@ -67,7 +67,7 @@ public final class OreVeinGameTests {
                 helper.assertTrue(allowed == sizes[i][size] > 0, "Sizes at " + mined[i] + " mined, from 2 to " + max + ": " + Arrays.toString(sizes[i]));
             }
         }
-        stats.assertUniform("Vein sizes at 512 mined", Arrays.copyOfRange(sizes[2], ResearchDiscovery.MIN_VEIN_SIZE, 9));
+        stats.assertUniform("Vein sizes at 512 mined", Arrays.copyOfRange(sizes[2], ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.MAX_VEIN_SIZE + 1));
         helper.succeed();
     }
 

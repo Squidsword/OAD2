@@ -18,6 +18,7 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 
 import net.minecraft.world.level.block.Block;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -128,6 +129,11 @@ public enum Oad2Tier implements StringRepresentable {
 
     public Optional<Oad2Tier> next() {
         return ordinal() + 1 < values().length ? Optional.of(values()[ordinal() + 1]) : Optional.empty();
+    }
+
+    /** Armor points a full set has past vanilla's cap of 20. */
+    public int overloadedArmor() {
+        return Arrays.stream(ArmorType.values()).filter(type -> type != ArmorType.BODY).mapToInt(type -> armorMaterial.defense().get(type)).sum() - 20;
     }
 
     public ArmorMaterial armorMaterial() {

@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Mixin(Hud.class)
@@ -24,7 +25,9 @@ public abstract class HudMixin {
     private static final Identifier OAD2_OVERLOADED_RIGHT = Constants.id("hud/armor_overloaded_right");
     /** Each point past 20 takes the color of the tier that first adds it. */
     @Unique
-    private static final List<Oad2Tier> OAD2_OVERLOADED_TIERS = List.of(Oad2Tier.BLACK_OPAL, Oad2Tier.AETHERITE, Oad2Tier.ETERNIUM);
+    private static final List<Oad2Tier> OAD2_OVERLOADED_TIERS = Arrays.stream(Oad2Tier.values())
+            .filter(tier -> tier.overloadedArmor() > tier.previous().map(Oad2Tier::overloadedArmor).orElse(0))
+            .toList();
 
     /** Armor above vanilla's 20 layers over the row from the left, half an icon per point, like absorption over hearts. */
     @Inject(method = "extractArmor", at = @At("TAIL"))
