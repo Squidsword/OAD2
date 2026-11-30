@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import squidsword.oad2.research.Prospector;
 import net.minecraft.world.phys.BlockHitResult;
@@ -194,28 +195,46 @@ public final class ResearchGameTests {
         return anvil.getCost() >= 40 && anvil.getSlot(2).hasItem();
     }
 
-    /** Two Fortune III pickaxes make Fortune IV with Prospector researched, and stay at III without it or on a diamond pickaxe. */
+    /** Two Fortune III pickaxes or books make Fortune IV with Prospector, not without it or on a diamond pickaxe. A Fortune IV book keeps its level for anyone. */
     public static void prospectorCombinesFortuneFour(GameTestHelper helper) {
         ResearchData prospector = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR);
         Item pinkSapphire = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE);
         helper.assertValueEqual(combinedFortune(helper, ResearchData.EMPTY, pinkSapphire), 3, "Fortune without research");
         helper.assertValueEqual(combinedFortune(helper, prospector, pinkSapphire), Prospector.MAX_FORTUNE, "Fortune with Prospector");
         helper.assertValueEqual(combinedFortune(helper, prospector, Items.DIAMOND_PICKAXE), 3, "Fortune on a diamond pickaxe");
+        helper.assertValueEqual(combinedFortune(helper, prospector, Items.ENCHANTED_BOOK), Prospector.MAX_FORTUNE, "Fortune on books with Prospector");
+        helper.assertValueEqual(combinedFortune(helper, ResearchData.EMPTY, Items.ENCHANTED_BOOK), 3, "Fortune on books without research");
+        helper.assertValueEqual(anvilFortune(helper, ResearchData.EMPTY, new ItemStack(Items.DIAMOND_PICKAXE), fortuneBook(helper, Prospector.MAX_FORTUNE)),
+                Prospector.MAX_FORTUNE, "A Fortune IV book on a diamond pickaxe, without research");
         helper.succeed();
     }
 
-    private static int combinedFortune(GameTestHelper helper, ResearchData research, Item pickaxe) {
+    private static int combinedFortune(GameTestHelper helper, ResearchData research, Item item) {
+        ItemStack left = item == Items.ENCHANTED_BOOK ? fortuneBook(helper, 3) : fortuned(helper, item);
+        ItemStack right = item == Items.ENCHANTED_BOOK ? fortuneBook(helper, 3) : fortuned(helper, item);
+        return anvilFortune(helper, research, left, right);
+    }
+
+    private static ItemStack fortuned(GameTestHelper helper, Item item) {
+        ItemStack stack = new ItemStack(item);
+        stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
+        return stack;
+    }
+
+    private static ItemStack fortuneBook(GameTestHelper helper, int level) {
+        return EnchantmentHelper.createBook(new EnchantmentInstance(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), level));
+    }
+
+    private static int anvilFortune(GameTestHelper helper, ResearchData research, ItemStack left, ItemStack right) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, research);
-        var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
         AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
-        for (int slot = 0; slot < 2; slot++) {
-            ItemStack stack = new ItemStack(pickaxe);
-            stack.enchant(fortune, 3);
-            anvil.getSlot(slot).set(stack);
-        }
+        anvil.getSlot(0).set(left);
+        anvil.getSlot(1).set(right);
         anvil.createResult();
-        return EnchantmentHelper.getItemEnchantmentLevel(fortune, anvil.getSlot(2).getItem());
+        ItemStack result = anvil.getSlot(2).getItem();
+        var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+        return EnchantmentHelper.getEnchantmentsForCrafting(result).getLevel(fortune);
     }
 
     /** An Elytra combines into a researched Aetherite chestplate or better at an anvil, adding the glider; a winged chestplate can't take another. */

@@ -66,9 +66,9 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         ci.cancel();
     }
 
-    /** Prospector: Fortune can combine past III on a researched pickaxe. */
+    /** Prospector: Fortune can combine past III, and a Fortune IV book keeps its level. */
     @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
     private int oad2$prospector(Enchantment enchantment, Operation<Integer> original) {
-        return Prospector.maxLevel(player, inputSlots.getItem(0), enchantment, original.call(enchantment));
+        return Prospector.maxLevel(player, inputSlots.getItem(0), inputSlots.getItem(1), enchantment, original.call(enchantment));
     }
 }
