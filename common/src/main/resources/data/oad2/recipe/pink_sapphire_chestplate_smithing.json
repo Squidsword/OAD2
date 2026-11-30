@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "template": "oad2:pink_sapphire_upgrade_smithing_template",
-  "base": "minecraft:diamond_chestplate",
+  "base": "minecraft:netherite_chestplate",
   "addition": "#oad2:pink_sapphire_tool_materials",
   "result": {
     "id": "oad2:pink_sapphire_chestplate"

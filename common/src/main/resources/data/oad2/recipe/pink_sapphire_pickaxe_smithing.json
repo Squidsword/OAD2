@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "template": "oad2:pink_sapphire_upgrade_smithing_template",
-  "base": "minecraft:diamond_pickaxe",
+  "base": "minecraft:netherite_pickaxe",
   "addition": "#oad2:pink_sapphire_tool_materials",
   "result": {
     "id": "oad2:pink_sapphire_pickaxe"

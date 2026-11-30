@@ -72,7 +72,7 @@ public final class Oad2Items {
             .toList();
 
     private static Item upgradeTemplate(Oad2Tier tier, Item.Properties properties) {
-        Component previous = tier.previous().map(Oad2Items::name).orElse(Component.translatable(Items.DIAMOND.getDescriptionId()));
+        Component previous = tier.previous().map(Oad2Items::name).orElse(Component.translatable("smithing_template.oad2.upgrade.netherite"));
         return new SmithingTemplateItem(
                 Component.translatable("smithing_template.oad2.upgrade.applies_to", previous).withStyle(ChatFormatting.BLUE),
                 name(tier).withStyle(ChatFormatting.BLUE),

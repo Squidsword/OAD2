@@ -6,34 +6,19 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:diamond_helmet",
-              "minecraft:netherite_helmet"
-            ]
+            "items": "minecraft:netherite_helmet"
           },
           {
-            "items": [
-              "minecraft:diamond_chestplate",
-              "minecraft:netherite_chestplate"
-            ]
+            "items": "minecraft:netherite_chestplate"
           },
           {
-            "items": [
-              "minecraft:diamond_leggings",
-              "minecraft:netherite_leggings"
-            ]
+            "items": "minecraft:netherite_leggings"
           },
           {
-            "items": [
-              "minecraft:diamond_boots",
-              "minecraft:netherite_boots"
-            ]
+            "items": "minecraft:netherite_boots"
           },
           {
-            "items": [
-              "minecraft:diamond_pickaxe",
-              "minecraft:netherite_pickaxe"
-            ]
+            "items": "minecraft:netherite_pickaxe"
           }
         ]
       }
