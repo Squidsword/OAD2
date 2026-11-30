@@ -44,6 +44,7 @@ final class ResearchQuickstartPane {
     private record Pictures(List<ResearchPicture> pictures) implements Block {
     }
 
+    private static final int NETHERITE = 0xFF9E8F99;
     private final ResearchTableScreen screen;
     private final Font font;
     private final List<Section> sections;
@@ -66,24 +67,21 @@ final class ResearchQuickstartPane {
         int color = ResearchWidgets.opaque(first.nameColor());
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
         int cost = ResearchTableMenu.DISCOVER_COST;
+        Component netherite = Component.literal("Netherite").withColor(NETHERITE);
         return List.of(
                 new Section("getting_started", item(Oad2Items.RESEARCH_TABLE), ResearchWidgets.DIAMOND, List.of(
-                        text("getting_started.1", Oad2Chat.name()),
+                        text("getting_started.1", netherite, Oad2Chat.name()),
                         text("getting_started.2"),
                         pictures(ResearchPicture.researchTable()),
-                        text("getting_started.3", key))),
+                        note("getting_started.3", key))),
                 new Section("discovering_ores", item(Items.DIAMOND), ResearchWidgets.DIAMOND, List.of(
-                        text("discovering_ores.1"),
-                        text("discovering_ores.2", cost),
+                        text("discovering_ores.1", cost),
                         pictures(ResearchPicture.row(ResearchPicture.slot(Items.DIAMOND, cost), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
                 new Section("finding_ores", item(Oad2Items.ORES.get(first)), color, List.of(
                         text("finding_ores.1"),
                         text("finding_ores.2"),
-                        text("finding_ores.3"),
-                        text("finding_ores.4"),
                         pictures(ResearchPicture.row(ResearchPicture.slot(Items.DIAMOND_PICKAXE, 1), ResearchPicture.PLUS,
-                                ResearchPicture.slot(Oad2Items.ORES.get(first), 1), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))),
-                        text("finding_ores.5"))),
+                                ResearchPicture.slot(Oad2Items.ORES.get(first), 1), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
                 new Section("upgrading_gear", item(Oad2Items.UPGRADE_TEMPLATES.get(first)), color, List.of(
                         text("upgrading_gear.1"),
                         pictures(ResearchPicture.template(first)),
@@ -91,7 +89,7 @@ final class ResearchQuickstartPane {
                         pictures(ResearchPicture.templateCopy(first)),
                         text("upgrading_gear.3"),
                         pictures(ResearchPicture.smithing(first, "pickaxe")),
-                        text("upgrading_gear.4", Oad2Chat.name()))),
+                        text("upgrading_gear.4", netherite))),
                 new Section("research", item(gem), color, List.of(
                         text("research.1"),
                         text("research.2"),
@@ -100,10 +98,9 @@ final class ResearchQuickstartPane {
                         ResearchSingularityPane.SINGULARITY_TEXT, List.of(
                         text("singularity.1"),
                         text("singularity.2"),
-                        new Text(Component.translatable("research.oad2.quickstart.singularity.note"), ResearchWidgets.TEXT_DIM))),
+                        note("singularity.note"))),
                 new Section("stats", item(ResearchTableScreen.tabIcon(ResearchTab.STATS)), ResearchWidgets.TEXT, List.of(
-                        text("stats.1"),
-                        text("stats.2"))));
+                        text("stats.1"))));
     }
 
     void extract(GuiGraphicsExtractor graphics, int left, int top) {
@@ -150,6 +147,10 @@ final class ResearchQuickstartPane {
 
     private static Text text(String key, Object... args) {
         return new Text(Component.translatable("research.oad2.quickstart." + key, args), ResearchWidgets.TEXT);
+    }
+
+    private static Text note(String key, Object... args) {
+        return new Text(Component.translatable("research.oad2.quickstart." + key, args), ResearchWidgets.TEXT_DIM);
     }
 
     private static Pictures pictures(ResearchPicture... pictures) {
