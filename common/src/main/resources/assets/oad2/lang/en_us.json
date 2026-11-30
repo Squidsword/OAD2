@@ -178,7 +178,7 @@
   "research.oad2.effect.toughness": "Per Piece",
   "research.oad2.effect.crop_growth": "Growth Speed",
   "research.oad2.effect.bonus_ore": "Extra Drop",
-  "research.oad2.details.excavation": "You keep this reach even when the tool isn't equipped",
+  "research.oad2.details.excavation": "Mining reach works while the tool is anywhere in your inventory",
   "research.oad2.details.damage_reduction": "Stacks additively\nNot affected by the Singularity",
   "research.oad2.guide.open": "Click for info",
   "research.oad2.guide.close": "Close",
