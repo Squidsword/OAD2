@@ -58,11 +58,6 @@ public final class Oad2Tooltips {
 
         if (player != null) {
             ResearchData research = Services.PLATFORM.getResearch(player);
-            for (ResearchUpgrade upgrade : ResearchUpgrade.byTier()) {
-                if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
-                    lines.add(uniqueLine(upgrade));
-                }
-            }
             for (ResearchUpgrade upgrade : researchFor(stack)) {
                 if (Oad2Bonuses.ATTRIBUTE_RESEARCH.contains(upgrade)) {
                     continue;
@@ -72,6 +67,11 @@ public final class Oad2Tooltips {
                     if (value > 0) {
                         lines.add(researchLine(upgrade.effects().get(i), value, tier));
                     }
+                }
+            }
+            for (ResearchUpgrade upgrade : ResearchUpgrade.byTier()) {
+                if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
+                    lines.add(uniqueLine(upgrade));
                 }
             }
         }
