@@ -118,10 +118,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (teaserTier() != null) {
             tabs.add(ResearchTab.TEASER);
         }
-        tabs.add(ResearchTab.STATS);
         if (research().isSingularityOpen()) {
             tabs.add(ResearchTab.SINGULARITY);
         }
+        tabs.add(ResearchTab.STATS);
         return tabs;
     }
 
