@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
@@ -41,8 +42,12 @@ final class ResearchTutorial {
     private final Set<Oad2Tier> announcedThisSession = EnumSet.noneOf(Oad2Tier.class);
     private boolean masteryTutorialShown;
 
-    /** A tutorial step: the tab it shows, the spotlights cut out of the dim, and the callout's text, with an optional dim footnote. */
-    private record Step(ResearchTab tab, Supplier<List<ScreenRectangle>> holes, Component text, Component note) {
+    /** A tutorial step: the tab it shows, the spotlights cut out of the dim, and the callout's text, with an optional dim footnote and pictures. */
+    private record Step(ResearchTab tab, Supplier<List<ScreenRectangle>> holes, Component text, Component note, List<ResearchPicture> pictures) {
+        Step(ResearchTab tab, Supplier<List<ScreenRectangle>> holes, Component text, Component note) {
+            this(tab, holes, text, note, List.of());
+        }
+
         Step(ResearchTab tab, Supplier<List<ScreenRectangle>> holes, Component text) {
             this(tab, holes, text, null);
         }
@@ -137,7 +142,9 @@ final class ResearchTutorial {
                 new Step(ResearchTab.OVERVIEW, this::viewSpotlight,
                         Component.translatable("research.oad2.tutorial.welcome", Oad2Chat.name())),
                 new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover"),
-                        Component.translatable("research.oad2.tutorial.hotkey", key)));
+                        Component.translatable("research.oad2.tutorial.hotkey", key), List.of(ResearchPicture.row(
+                        ResearchPicture.slot(Items.DIAMOND, ResearchTableMenu.DISCOVER_COST), ResearchPicture.ARROW,
+                        ResearchPicture.slot(Oad2Items.MATERIALS.get(Oad2Tier.values()[0]), 1)))));
     }
 
     private List<ScreenRectangle> viewSpotlight() {
@@ -167,7 +174,8 @@ final class ResearchTutorial {
                         plural(Oad2Items.previousMaterial(tier)), plural(ResearchTierPane.previousOre(tier)))),
                 new Step(tierTab, List::of, Component.translatable("research.oad2.tutorial.upgrade", ResearchWidgets.name(Oad2Items.UPGRADE_TEMPLATES.get(tier)),
                         Component.literal(gem.getString() + "s").withColor(ResearchWidgets.opaque(tier.nameColor())), gem),
-                        Component.translatable("research.oad2.tutorial.upgrade.note")));
+                        Component.translatable("research.oad2.tutorial.upgrade.note"),
+                        List.of(ResearchPicture.template(tier), ResearchPicture.smithing(tier, "pickaxe"))));
     }
 
     /** Both steps stay on the mastered tier's lore and point at tabs. */
@@ -258,22 +266,36 @@ final class ResearchTutorial {
 
         Component next = Component.translatable(step == steps.size() - 1 ? "research.oad2.tutorial.done" : "research.oad2.tutorial.next");
         int textWidth = ResearchTableScreen.VIEW_WIDTH - 12;
-        List<FormattedCharSequence> lines = font.split(current.text(), textWidth);
+        List<ResearchPicture> pictures = current.pictures();
+        int pictureWidth = ResearchWidgets.picturesWidth(font, pictures);
+        int pictureHeight = ResearchWidgets.picturesHeight(pictures);
+        // Pictures no taller than the text float beside it. Taller ones go below it, above the footnote.
+        List<FormattedCharSequence> besideLines = font.split(current.text(), textWidth - pictureWidth - 8);
+        boolean beside = !pictures.isEmpty() && besideLines.size() * font.lineHeight >= pictureHeight;
+        List<FormattedCharSequence> lines = beside ? besideLines : font.split(current.text(), textWidth);
+        int pictureSpace = pictures.isEmpty() || beside ? 0 : pictureHeight + 6;
         List<FormattedCharSequence> notes = current.note() == null ? List.of() : font.split(current.note(), textWidth);
         int noteGap = notes.isEmpty() ? 0 : 4;
         FormattedCharSequence last = notes.isEmpty() ? lines.getLast() : notes.getLast();
-        int rows = lines.size() + notes.size() + (font.width(last) + 8 + font.width(next) <= textWidth ? 0 : 1);
-        ScreenRectangle box = callout(holes, rows * font.lineHeight + noteGap + 10);
+        boolean nextFits = (pictures.isEmpty() || !notes.isEmpty()) && font.width(last) + 8 + font.width(next) <= textWidth;
+        int rows = lines.size() + notes.size() + (nextFits ? 0 : 1);
+        ScreenRectangle box = callout(holes, rows * font.lineHeight + noteGap + pictureSpace + 10);
         graphics.fill(box.left(), box.top(), box.right(), box.bottom(), ResearchWidgets.PANEL_BORDER);
         graphics.fill(box.left() + 1, box.top() + 1, box.right() - 1, box.bottom() - 1, ResearchWidgets.PANEL);
         for (int i = 0; i < lines.size(); i++) {
             graphics.text(font, lines.get(i), box.left() + 6, box.top() + 6 + i * font.lineHeight, ResearchWidgets.TEXT, false);
         }
+        if (beside) {
+            ResearchWidgets.extractPictures(graphics, font, pictures, box.right() - 6 - pictureWidth,
+                    box.top() + 6 + (lines.size() * font.lineHeight - 1 - pictureHeight) / 2);
+        } else if (!pictures.isEmpty()) {
+            ResearchWidgets.extractPictures(graphics, font, pictures, box.left() + (box.width() - pictureWidth) / 2, box.top() + 6 + lines.size() * font.lineHeight + 2);
+        }
         for (int i = 0; i < notes.size(); i++) {
-            graphics.text(font, notes.get(i), box.left() + 6, box.top() + 6 + noteGap + (lines.size() + i) * font.lineHeight, ResearchWidgets.TEXT_DIM, false);
+            graphics.text(font, notes.get(i), box.left() + 6, box.top() + 6 + noteGap + pictureSpace + (lines.size() + i) * font.lineHeight, ResearchWidgets.TEXT_DIM, false);
         }
         int nextX = box.right() - 6 - font.width(next);
-        int nextY = box.top() + 6 + noteGap + (rows - 1) * font.lineHeight;
+        int nextY = box.top() + 6 + noteGap + pictureSpace + (rows - 1) * font.lineHeight;
         boolean hovered = ResearchWidgets.isInside(mouseX, mouseY, nextX - 2, nextY - 2, font.width(next) + 4, font.lineHeight + 2);
         graphics.text(font, next, nextX, nextY, hovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
     }

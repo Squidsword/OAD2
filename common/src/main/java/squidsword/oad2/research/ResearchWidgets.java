@@ -3,12 +3,15 @@ package squidsword.oad2.research;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
+
+import java.util.List;
 
 /** Colors and small widgets shared by the Research Table screen and its panes. */
 final class ResearchWidgets {
@@ -24,6 +27,9 @@ final class ResearchWidgets {
     static final int MASTERED = 0xFF7FE08A;
     static final int DIAMOND = 0xFF55FFFF;
     static final int MISSING = 0xFFE0707A;
+
+    static final int SLOT = 18;
+    private static final int PICTURE_GAP = 16;
 
     static final int UPGRADE_BUTTON_WIDTH = 58;
     static final int UPGRADE_BUTTON_HEIGHT = 22;
@@ -70,6 +76,76 @@ final class ResearchWidgets {
         graphics.pose().scale(GEAR_ICON_SCALE, GEAR_ICON_SCALE);
         graphics.item(new ItemStack(item), 0, 0);
         graphics.pose().popMatrix();
+    }
+
+    /** Pictures side by side, PICTURE_GAP apart. */
+    static int picturesWidth(Font font, List<ResearchPicture> pictures) {
+        return pictures.stream().mapToInt(picture -> pictureWidth(font, picture)).sum() + PICTURE_GAP * Math.max(0, pictures.size() - 1);
+    }
+
+    static int picturesHeight(List<ResearchPicture> pictures) {
+        return pictures.stream().mapToInt(ResearchWidgets::pictureHeight).max().orElse(0);
+    }
+
+    /** Pictures side by side from x, each centered on the tallest. */
+    static void extractPictures(GuiGraphicsExtractor graphics, Font font, List<ResearchPicture> pictures, int x, int y) {
+        int height = picturesHeight(pictures);
+        for (ResearchPicture picture : pictures) {
+            extractPicture(graphics, font, picture, x, y + (height - pictureHeight(picture)) / 2);
+            x += pictureWidth(font, picture) + PICTURE_GAP;
+        }
+    }
+
+    private static int pictureWidth(Font font, ResearchPicture picture) {
+        return switch (picture) {
+            case ResearchPicture.Row row -> row.cells().stream().mapToInt(cell -> cellWidth(font, cell)).sum();
+            case ResearchPicture.Grid grid -> 3 * SLOT + cellWidth(font, ResearchPicture.ARROW) + SLOT;
+            case ResearchPicture.Smithing smithing -> pictureWidth(font, smithing.row());
+        };
+    }
+
+    private static int pictureHeight(ResearchPicture picture) {
+        return picture instanceof ResearchPicture.Grid ? 3 * SLOT : SLOT;
+    }
+
+    private static void extractPicture(GuiGraphicsExtractor graphics, Font font, ResearchPicture picture, int x, int y) {
+        switch (picture) {
+            case ResearchPicture.Row row -> {
+                for (ResearchPicture.Cell cell : row.cells()) {
+                    extractCell(graphics, font, cell, x, y);
+                    x += cellWidth(font, cell);
+                }
+            }
+            case ResearchPicture.Grid grid -> {
+                for (int i = 0; i < grid.slots().size(); i++) {
+                    extractSlot(graphics, font, new ResearchPicture.Slot(grid.slots().get(i), 1), x + i % 3 * SLOT, y + i / 3 * SLOT);
+                }
+                extractPicture(graphics, font, ResearchPicture.row(ResearchPicture.ARROW, grid.result()), x + 3 * SLOT, y + SLOT);
+            }
+            case ResearchPicture.Smithing smithing -> extractPicture(graphics, font, smithing.row(), x, y);
+        }
+    }
+
+    /** Glyphs get 4px either side. Slots sit flush, like an inventory's. */
+    private static int cellWidth(Font font, ResearchPicture.Cell cell) {
+        return cell instanceof ResearchPicture.Glyph(String text) ? font.width(text) + 8 : SLOT;
+    }
+
+    private static void extractCell(GuiGraphicsExtractor graphics, Font font, ResearchPicture.Cell cell, int x, int y) {
+        switch (cell) {
+            case ResearchPicture.Glyph(String text) -> graphics.text(font, text, x + 4, y + 5, TEXT_DIM, false);
+            case ResearchPicture.Slot slot -> extractSlot(graphics, font, slot, x, y);
+        }
+    }
+
+    /** A dark inset square, shaded like a vanilla inventory slot, holding the item and its count. */
+    private static void extractSlot(GuiGraphicsExtractor graphics, Font font, ResearchPicture.Slot slot, int x, int y) {
+        graphics.fill(x, y, x + SLOT, y + SLOT, PANEL_BORDER);
+        graphics.fill(x, y, x + SLOT - 1, y + SLOT - 1, BUTTON_EDGE);
+        graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, LOCKED);
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(slot.item()), slot.count());
+        graphics.item(stack, x + 1, y + 1);
+        graphics.itemDecorations(font, stack, x + 1, y + 1);
     }
 
     static boolean isInside(int mouseX, int mouseY, int x, int y, int width, int height) {
