@@ -169,7 +169,7 @@ public final class Oad2Tooltips {
         return line.append(Component.literal(amount + " ").append(effect.statName()).withColor(tier.researchColor()));
     }
 
-    /** Mining efficiency, which vanilla gear never shows: a research-style "+X Efficiency" line. */
+    /** A stat vanilla gear never shows, like mining efficiency or step height: a research-style line, with Mining Efficiency read as Efficiency. */
     public static ItemAttributeModifiers.Display researched(ItemAttributeModifiers.Display display) {
         return new ItemAttributeModifiers.Display() {
             @Override

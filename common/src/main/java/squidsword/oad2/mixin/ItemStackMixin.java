@@ -62,7 +62,7 @@ public abstract class ItemStackMixin {
         });
         remaining.forEach((attribute, amount) -> consumer.accept(attribute,
                 new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE),
-                attribute.is(Attributes.MINING_EFFICIENCY) ? Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers()) : ItemAttributeModifiers.Display.attributeModifiers()));
+                Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers())));
     }
 
     /** Gourmand: chewing particles and sounds keep pace with the shorter meal. */
