@@ -10,10 +10,12 @@ sealed interface ResearchTab {
     /** A locked tab teasing the next undiscovered tier. It never opens. */
     ResearchTab TEASER = Page.TEASER;
     ResearchTab STATS = Page.STATS;
+    /** The Discover tab's guide. It has no tab of its own. */
+    ResearchTab QUICKSTART = Page.QUICKSTART;
     ResearchTab DIAMOND = new Ore(null);
 
     enum Page implements ResearchTab {
-        OVERVIEW, SINGULARITY, TEASER, STATS
+        OVERVIEW, SINGULARITY, TEASER, STATS, QUICKSTART
     }
 
     record Ore(Oad2Tier tier) implements ResearchTab {

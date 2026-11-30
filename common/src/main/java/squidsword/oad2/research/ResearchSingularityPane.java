@@ -22,7 +22,7 @@ final class ResearchSingularityPane {
     private static final int SINGULARITY_ROW_HEIGHT = 28;
     private static final int SINGULARITY_INTRO_HEIGHT = 36;
     private static final DecimalFormat PERCENT_FORMAT = new DecimalFormat("0.00");
-    private static final int SINGULARITY_TEXT = 0xFFE8D7FF;
+    static final int SINGULARITY_TEXT = 0xFFE8D7FF;
     private static final int CONSUME_BUTTON_SIZE = 22;
 
     private final ResearchTableScreen screen;

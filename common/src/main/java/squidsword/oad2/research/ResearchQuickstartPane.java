@@ -1,0 +1,150 @@
+package squidsword.oad2.research;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import squidsword.oad2.Oad2Chat;
+import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.registry.Oad2Items;
+
+import java.util.List;
+
+/**
+ * The Quickstart Guide: sections of text and pictures, opened from the Discover tab's "?". Its only example ore is the first, which the
+ * Discover button names anyway, so it never spoils an undiscovered one.
+ */
+final class ResearchQuickstartPane {
+
+    private static final int TEXT_WIDTH = ResearchTableScreen.VIEW_WIDTH - 8;
+    private static final int HEADER_HEIGHT = 22;
+    private static final int BLOCK_GAP = 5;
+    private static final int SECTION_GAP = 6;
+
+    /** A section's header icon. */
+    @FunctionalInterface
+    private interface Icon {
+        void extract(GuiGraphicsExtractor graphics, int x, int y);
+    }
+
+    /** An icon and a title in the section's color over its blocks. The title is research.oad2.quickstart.<id>. */
+    private record Section(String id, Icon icon, int color, List<Block> blocks) {
+    }
+
+    private sealed interface Block {
+    }
+
+    private record Text(Component text, int color) implements Block {
+    }
+
+    private record Pictures(List<ResearchPicture> pictures) implements Block {
+    }
+
+    private final Font font;
+    private final List<Section> sections;
+
+    ResearchQuickstartPane(ResearchTableScreen screen) {
+        this.font = screen.font();
+        this.sections = sections();
+    }
+
+    private static List<Section> sections() {
+        Oad2Tier first = Oad2Tier.values()[0];
+        Item gem = Oad2Items.MATERIALS.get(first);
+        int color = ResearchWidgets.opaque(first.nameColor());
+        Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
+        int cost = ResearchTableMenu.DISCOVER_COST;
+        return List.of(
+                new Section("getting_started", item(Oad2Items.RESEARCH_TABLE), ResearchWidgets.DIAMOND, List.of(
+                        text("getting_started.1", Oad2Chat.name()),
+                        text("getting_started.2"),
+                        pictures(ResearchPicture.researchTable()),
+                        text("getting_started.3", key))),
+                new Section("discovering_ores", item(Items.DIAMOND), ResearchWidgets.DIAMOND, List.of(
+                        text("discovering_ores.1"),
+                        text("discovering_ores.2", cost),
+                        pictures(ResearchPicture.row(ResearchPicture.slot(Items.DIAMOND, cost), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
+                new Section("finding_ores", item(Oad2Items.ORES.get(first)), color, List.of(
+                        text("finding_ores.1"),
+                        text("finding_ores.2"),
+                        text("finding_ores.3"),
+                        text("finding_ores.4"),
+                        pictures(ResearchPicture.row(ResearchPicture.slot(Items.DIAMOND_PICKAXE, 1), ResearchPicture.PLUS,
+                                ResearchPicture.slot(Oad2Items.ORES.get(first), 1), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))),
+                        text("finding_ores.5"))),
+                new Section("upgrading_gear", item(Oad2Items.UPGRADE_TEMPLATES.get(first)), color, List.of(
+                        text("upgrading_gear.1"),
+                        pictures(ResearchPicture.template(first)),
+                        text("upgrading_gear.2"),
+                        pictures(ResearchPicture.templateCopy(first)),
+                        text("upgrading_gear.3"),
+                        pictures(ResearchPicture.smithing(first, "pickaxe")),
+                        text("upgrading_gear.4", Oad2Chat.name()))),
+                new Section("research", item(gem), color, List.of(
+                        text("research.1"),
+                        text("research.2"),
+                        text("research.3"))),
+                new Section("singularity", (graphics, x, y) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ResearchTableScreen.SINGULARITY_ICON, x, y, 16, 16),
+                        ResearchSingularityPane.SINGULARITY_TEXT, List.of(
+                        text("singularity.1"),
+                        text("singularity.2"),
+                        new Text(Component.translatable("research.oad2.quickstart.singularity.note"), ResearchWidgets.TEXT_DIM))),
+                new Section("stats", item(ResearchTableScreen.tabIcon(ResearchTab.STATS)), ResearchWidgets.TEXT, List.of(
+                        text("stats.1"),
+                        text("stats.2"))));
+    }
+
+    void extract(GuiGraphicsExtractor graphics, int left, int top) {
+        int y = top + 4;
+        for (Section section : sections) {
+            Component title = Component.translatable("research.oad2.quickstart." + section.id());
+            section.icon().extract(graphics, left + 2, y);
+            graphics.text(font, title, left + 22, y + 4, section.color(), false);
+            graphics.fill(left + 24 + font.width(title), y + 8, left + ResearchTableScreen.VIEW_WIDTH, y + 9, ResearchWidgets.PANEL_BORDER);
+            y += HEADER_HEIGHT;
+            for (Block block : section.blocks()) {
+                switch (block) {
+                    case Text text -> graphics.textWithWordWrap(font, text.text(), left + 4, y, TEXT_WIDTH, text.color(), false);
+                    case Pictures pictures -> ResearchWidgets.extractPictures(graphics, font, pictures.pictures(),
+                            left + (ResearchTableScreen.VIEW_WIDTH - ResearchWidgets.picturesWidth(font, pictures.pictures())) / 2, y);
+                }
+                y += blockHeight(block) + BLOCK_GAP;
+            }
+            y += SECTION_GAP;
+        }
+    }
+
+    int height() {
+        int height = 4;
+        for (Section section : sections) {
+            height += HEADER_HEIGHT + SECTION_GAP;
+            for (Block block : section.blocks()) {
+                height += blockHeight(block) + BLOCK_GAP;
+            }
+        }
+        return height;
+    }
+
+    private int blockHeight(Block block) {
+        return switch (block) {
+            case Text text -> font.split(text.text(), TEXT_WIDTH).size() * font.lineHeight;
+            case Pictures pictures -> ResearchWidgets.picturesHeight(pictures.pictures());
+        };
+    }
+
+    private static Icon item(Item item) {
+        return (graphics, x, y) -> graphics.item(new ItemStack(item), x, y);
+    }
+
+    private static Text text(String key, Object... args) {
+        return new Text(Component.translatable("research.oad2.quickstart." + key, args), ResearchWidgets.TEXT);
+    }
+
+    private static Pictures pictures(ResearchPicture... pictures) {
+        return new Pictures(List.of(pictures));
+    }
+}

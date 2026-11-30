@@ -86,10 +86,6 @@ final class ResearchTutorial {
         }
     }
 
-    void replay() {
-        startTutorial(latestTutorial());
-    }
-
     boolean isShowing() {
         return currentStep() != null || guide != null;
     }
@@ -125,15 +121,6 @@ final class ResearchTutorial {
         } else {
             extractTutorial(graphics, currentStep(), mouseX, mouseY);
         }
-    }
-
-    /** The furthest tutorial the player has reached: the first tier's mastery, then its discovery, then the first open. */
-    private List<Step> latestTutorial() {
-        Oad2Tier first = Oad2Tier.values()[0];
-        if (screen.research().isDiscovered(first) && screen.research().isMaxed(first)) {
-            return masteryTutorial(first);
-        }
-        return screen.research().isDiscovered(first) ? discoveryTutorial(first) : firstOpenTutorial();
     }
 
     private List<Step> firstOpenTutorial() {

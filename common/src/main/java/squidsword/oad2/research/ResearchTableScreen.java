@@ -52,6 +52,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private final ResearchTierPane tierPane = new ResearchTierPane(this);
     private final ResearchSingularityPane singularityPane = new ResearchSingularityPane(this);
     private final ResearchStatsPane statsPane = new ResearchStatsPane(this);
+    private final ResearchQuickstartPane quickstartPane = new ResearchQuickstartPane(this);
     private final ResearchTutorial tutorial = new ResearchTutorial(this, tierPane);
 
     /** What a click does inside an area drawn this frame. */
@@ -87,6 +88,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         int viewTop = topPos + VIEW_Y;
         if (tab == ResearchTab.OVERVIEW) {
             extractHelpButton(graphics, mouseX, mouseY);
+        } else if (tab == ResearchTab.QUICKSTART) {
+            extractCloseButton(graphics, mouseX, mouseY);
         }
         graphics.enableScissor(viewLeft, viewTop, viewLeft + VIEW_WIDTH, viewTop + VIEW_HEIGHT);
         if (tab == ResearchTab.OVERVIEW) {
@@ -162,13 +165,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
     }
 
+    /** The guide shows under the Discover tab it opened from. */
     private void extractSelectedTab(GuiGraphicsExtractor graphics) {
-        int i = tabs().indexOf(tab);
+        ResearchTab selected = tab == ResearchTab.QUICKSTART ? ResearchTab.OVERVIEW : tab;
+        int i = tabs().indexOf(selected);
         int x = tabX(i);
         int y = topPos - TAB_HEIGHT;
         graphics.fill(x, y, x + TAB_WIDTH, topPos, ResearchWidgets.PANEL_BORDER);
         graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, topPos + 1, ResearchWidgets.PANEL);
-        extractTabIcon(graphics, tab, x + 5, y + 3);
+        extractTabIcon(graphics, selected, x + 5, y + 3);
     }
 
     private void extractTabIcon(GuiGraphicsExtractor graphics, ResearchTab tab, int x, int y) {
@@ -205,6 +210,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (tab == ResearchTab.STATS) {
             return Component.translatable("research.oad2.stats");
         }
+        if (tab == ResearchTab.QUICKSTART) {
+            return Component.translatable("research.oad2.quickstart");
+        }
         return tab == ResearchTab.OVERVIEW ? Component.translatable("research.oad2.overview") : ResearchWidgets.name(tabIcon(tab));
     }
 
@@ -217,16 +225,25 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return new ScreenRectangle(tabX(tabs().indexOf(tab)), topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT);
     }
 
-    /** A plain "?" at the right of the title row, which replays the latest tutorial. */
+    /** A plain "?" at the right of the title row, which opens the Quickstart Guide. */
     private void extractHelpButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int size = font.width("?") + 4;
         ScreenRectangle help = ResearchWidgets.questionArea(font, leftPos + VIEW_X + VIEW_WIDTH - size + 2, topPos + titleLabelY - 2);
         boolean hovered = help.containsPoint(mouseX, mouseY);
         ResearchWidgets.extractQuestion(graphics, font, help, hovered);
         if (hovered) {
-            graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.tutorial"), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.quickstart"), mouseX, mouseY);
         }
-        hotspot(help, tutorial::replay);
+        hotspot(help, () -> openTab(ResearchTab.QUICKSTART));
+    }
+
+    /** Where the "?" was, a Close back to the Discover tab. */
+    private void extractCloseButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        Component close = Component.translatable("research.oad2.guide.close");
+        int x = leftPos + VIEW_X + VIEW_WIDTH - font.width(close);
+        ScreenRectangle area = new ScreenRectangle(x - 2, topPos + titleLabelY - 2, font.width(close) + 4, font.lineHeight + 3);
+        graphics.text(font, close, x, topPos + titleLabelY, area.containsPoint(mouseX, mouseY) ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
+        hotspot(area, () -> openTab(ResearchTab.OVERVIEW));
     }
 
     // Overview: Diamond > tier > ... > Discover next
@@ -331,6 +348,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             singularityPane.extract(graphics, left, top, mouseX, mouseY);
         } else if (tab == ResearchTab.STATS) {
             statsPane.extract(graphics, left, top, mouseX, mouseY);
+        } else if (tab == ResearchTab.QUICKSTART) {
+            quickstartPane.extract(graphics, left, top);
         } else {
             tierPane.extract(graphics, openTier(), left, top, mouseX, mouseY);
         }
@@ -342,6 +361,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         if (tab == ResearchTab.STATS) {
             return statsPane.height();
+        }
+        if (tab == ResearchTab.QUICKSTART) {
+            return quickstartPane.height();
         }
         return tierPane.height(openTier());
     }
