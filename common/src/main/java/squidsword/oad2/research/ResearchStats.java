@@ -176,8 +176,8 @@ final class ResearchStats {
     }
 
     /**
-     * The total the shown item gets: its base plus research from tiers up to its own, left off when it comes to nothing. Hovering shows
-     * the tally, with every tier the player has researched, those above the item's tier greyed out.
+     * The total the shown item gets: its base plus research from tiers up to its own, left off when it comes to nothing. Base values read
+     * plain and boosted ones take the tier's color. Hovering shows the tally, with researched tiers above the item's own greyed out.
      */
     private void stat(List<Line> lines, Stat stat, ItemStack stack) {
         Oad2Tier upTo = Oad2Items.TIERS.get(stack.getItem());
@@ -201,11 +201,10 @@ final class ResearchStats {
         if (total == 0) {
             return;
         }
-        int color = !contributes ? INACTIVE : upTo.nameColor();
+        int color = contributes ? upTo.nameColor() : ResearchWidgets.TEXT;
         Component name = name(stat);
         Component sum = Component.literal(Oad2Tooltips.amount(total, stat.percent())).withColor(color);
-        lines.add(new Line(name.copy().withColor(contributes ? ResearchWidgets.TEXT : INACTIVE).append(" ").append(sum),
-                new StatTally(rows, sum)));
+        lines.add(new Line(name.copy().withColor(ResearchWidgets.TEXT).append(" ").append(sum), new StatTally(rows, sum)));
     }
 
     /** What the worn armor adds up to, and how much of a raw hit it resists, the way the damage pipeline works it out. */
