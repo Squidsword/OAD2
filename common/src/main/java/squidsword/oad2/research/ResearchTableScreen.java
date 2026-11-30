@@ -16,12 +16,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.tooltip.Oad2Tooltips;
+import squidsword.oad2.veins.OreLanes;
 import squidsword.oad2.tooltip.AppliesToTooltip;
 
 import java.text.DecimalFormat;
@@ -773,7 +774,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         });
         int lineY = y + 16;
         if (discovery == ResearchDiscovery.SPAWN_CHANCE) {
-            Component total = Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(totalRarity(tier)), name(Items.DIAMOND))
+            Component total = Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(OreLanes.rarityAgainstDiamond(Services.PLATFORM.getResearch(minecraft.player), tier)), name(Items.DIAMOND))
                     .withColor(opaque(tier.nameColor()));
             if (tier.previous().isPresent()) {
                 graphics.text(font, total, left + 6, lineY, TEXT, false);
@@ -792,18 +793,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             detail = detail.copy().append(Component.translatable("research.oad2.discovery.next_at", next));
         }
         graphics.text(font, detail, left + 6, lineY + 10, maxed ? MASTERED : TEXT_DIM, false);
-    }
-
-    /** Rarity against diamond: every tier's research multiplied up the chain. */
-    private double totalRarity(Oad2Tier tier) {
-        double rarity = 1;
-        for (Oad2Tier step : Oad2Tier.values()) {
-            rarity *= ResearchDiscovery.rarity(menu.mined(step));
-            if (step == tier) {
-                return rarity;
-            }
-        }
-        return rarity;
     }
 
     private static int discoveryHeight(Oad2Tier tier, ResearchDiscovery discovery) {
@@ -844,8 +833,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         if (effect.base() > 0) {
             return TOTAL_FORMAT.format(total);
         }
-        String value = "+" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(total);
-        return effect.percent() ? value + "%" : value;
+        return "+" + Oad2Tooltips.amount(total, effect.percent());
     }
 
     private void extractSingularity(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {

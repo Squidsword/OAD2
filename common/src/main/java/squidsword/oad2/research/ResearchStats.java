@@ -5,7 +5,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -25,6 +24,7 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.tooltip.Oad2Tooltips;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,7 +34,6 @@ import java.util.Locale;
 /** The Stats tab: the gear the player has on them, every research bonus they own, and which of it that gear actually gets. */
 final class ResearchStats {
 
-    private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
     /** Research the shown item is too low a tier for, or that doesn't work through it. */
     private static final int INACTIVE = 0x5E5868;
     /** Vanilla gear ranks below every OAD2 tier, in this order. */
@@ -182,7 +181,7 @@ final class ResearchStats {
         List<StatTally.Row> rows = new ArrayList<>();
         double total = base(stat, stack);
         if (!stat.percent()) {
-            rows.add(new StatTally.Row(icon(stack.getItem()), Component.literal(format(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
+            rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(stack.getItem()), Component.literal(Oad2Tooltips.amount(total, false)).withColor(ResearchTableScreen.TEXT_DIM)));
         }
         boolean contributes = false;
         for (Oad2Tier step : Oad2Tier.values()) {
@@ -190,8 +189,8 @@ final class ResearchStats {
             if (level > 0) {
                 double amount = stat.upgrade.effects().getFirst().step() * level * (stat == Stat.DAMAGE_REDUCTION ? 1 : multiplier);
                 boolean active = upTo != null && step.ordinal() <= upTo.ordinal();
-                rows.add(new StatTally.Row(icon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
-                        Component.literal(format(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));
+                rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
+                        Component.literal(Oad2Tooltips.amount(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));
                 total += active ? amount : 0;
                 contributes |= active;
             }
@@ -201,7 +200,7 @@ final class ResearchStats {
         }
         int color = !contributes ? INACTIVE : upTo.nameColor();
         Component name = name(stat);
-        Component sum = Component.literal(format(total, stat.percent())).withColor(color);
+        Component sum = Component.literal(Oad2Tooltips.amount(total, stat.percent())).withColor(color);
         lines.add(new Line(name.copy().withColor(contributes ? ResearchTableScreen.TEXT : INACTIVE).append(" ").append(sum),
                 new StatTally(rows, sum)));
     }
@@ -214,32 +213,32 @@ final class ResearchStats {
         Component protection = Component.translatable("enchantment.minecraft.protection");
         Component reduction = ResearchUpgrade.DAMAGE_REDUCTION.effects().getFirst().statName();
         List<Line> lines = new ArrayList<>();
-        lines.add(total(armor, format(defense.armor(), false), Component.translatable("research.oad2.stats.blocks_up_to", format(defense.armorBlocked() * 100, true)),
+        lines.add(total(armor, Oad2Tooltips.amount(defense.armor(), false), Component.translatable("research.oad2.stats.blocks_up_to", Oad2Tooltips.amount(defense.armorBlocked() * 100, true)),
                 defense.armor() > 0, color, null));
         StatTally penetration = new StatTally(List.of(
-                row(Component.translatable("research.oad2.stats.base"), format(CombatRules.BASE_ARMOR_TOUGHNESS, false), true),
-                row(Component.translatable("research.oad2.stats.toughness_quarter"), format(defense.toughness() / 4, false), defense.toughness() > 0)),
-                Component.literal(format(defense.penetrationResistance(), false)).withColor(color));
-        lines.add(total(attributeName(Attributes.ARMOR_TOUGHNESS), format(defense.toughness(), false),
-                Component.translatable("research.oad2.stats.per_armor", format(defense.penetrationResistance(), false)), defense.toughness() > 0, color, penetration));
+                row(Component.translatable("research.oad2.stats.base"), Oad2Tooltips.amount(CombatRules.BASE_ARMOR_TOUGHNESS, false), true),
+                row(Component.translatable("research.oad2.stats.toughness_quarter"), Oad2Tooltips.amount(defense.toughness() / 4, false), defense.toughness() > 0)),
+                Component.literal(Oad2Tooltips.amount(defense.penetrationResistance(), false)).withColor(color));
+        lines.add(total(attributeName(Attributes.ARMOR_TOUGHNESS), Oad2Tooltips.amount(defense.toughness(), false),
+                Component.translatable("research.oad2.stats.per_armor", Oad2Tooltips.amount(defense.penetrationResistance(), false)), defense.toughness() > 0, color, penetration));
         if (defense.protection() > 0) {
-            lines.add(total(protection, format(defense.protection(), false), Component.translatable("research.oad2.stats.blocks", format(defense.protectionBlocked() * 100, true)),
+            lines.add(total(protection, Oad2Tooltips.amount(defense.protection(), false), Component.translatable("research.oad2.stats.blocks", Oad2Tooltips.amount(defense.protectionBlocked() * 100, true)),
                     true, color, null));
         }
         if (defense.reduction() > 0) {
-            lines.add(total(reduction, format(defense.reduction(), true), null, true, color, null));
+            lines.add(total(reduction, Oad2Tooltips.amount(defense.reduction(), true), null, true, color, null));
         }
         lines.add(Line.GAP);
         for (float hit : EXAMPLE_HITS) {
             float taken = defense.taken(hit);
             StatTally tally = new StatTally(List.of(
-                    row(Component.translatable("research.oad2.stats.hit"), format(hit, false), true),
-                    row(armor, format(defense.afterArmor(hit) - hit, false), defense.afterArmor(hit) < hit),
-                    row(protection, format(defense.afterProtection(hit) - defense.afterArmor(hit), false), defense.protection() > 0),
-                    row(reduction, format(taken - defense.afterProtection(hit), false), defense.reduction() > 0)),
-                    Component.literal(format(taken, false)).withColor(color));
-            lines.add(total(Component.translatable("research.oad2.stats.example", format(hit, false)), Component.translatable("research.oad2.stats.taken", format(taken, false)),
-                    Component.translatable("research.oad2.stats.resisted", format((1 - taken / hit) * 100, true)), taken < hit, color, tally));
+                    row(Component.translatable("research.oad2.stats.hit"), Oad2Tooltips.amount(hit, false), true),
+                    row(armor, Oad2Tooltips.amount(defense.afterArmor(hit) - hit, false), defense.afterArmor(hit) < hit),
+                    row(protection, Oad2Tooltips.amount(defense.afterProtection(hit) - defense.afterArmor(hit), false), defense.protection() > 0),
+                    row(reduction, Oad2Tooltips.amount(taken - defense.afterProtection(hit), false), defense.reduction() > 0)),
+                    Component.literal(Oad2Tooltips.amount(taken, false)).withColor(color));
+            lines.add(total(Component.translatable("research.oad2.stats.example", Oad2Tooltips.amount(hit, false)), Component.translatable("research.oad2.stats.taken", Oad2Tooltips.amount(taken, false)),
+                    Component.translatable("research.oad2.stats.resisted", Oad2Tooltips.amount((1 - taken / hit) * 100, true)), taken < hit, color, tally));
         }
         return new Card(new ItemStack(Items.SHIELD), null, Component.translatable("research.oad2.stats.defense"), lines);
     }
@@ -274,10 +273,6 @@ final class ResearchStats {
         return best == null ? ResearchTableScreen.TEXT : best.nameColor();
     }
 
-    private static Component icon(Item item) {
-        return Component.object(new AtlasSprite(ITEMS_ATLAS, BuiltInRegistries.ITEM.getKey(item).withPrefix("item/")));
-    }
-
     private double base(Stat stat, ItemStack stack) {
         return switch (stat) {
             case DAMAGE -> attribute(stack, Attributes.ATTACK_DAMAGE);
@@ -295,10 +290,6 @@ final class ResearchStats {
             case TOUGHNESS -> attributeName(Attributes.ARMOR_TOUGHNESS);
             case EFFICIENCY, DAMAGE_REDUCTION, GROWTH -> stat.upgrade.effects().getFirst().statName();
         };
-    }
-
-    private static String format(double value, boolean percent) {
-        return ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(value) + (percent ? "%" : "");
     }
 
     /** Summed the way vanilla's tooltip shows it, with the player's base value folded into attack damage and speed. */

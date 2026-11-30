@@ -1,6 +1,7 @@
 package squidsword.oad2.tooltip;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
@@ -8,11 +9,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
@@ -102,16 +106,23 @@ public final class Oad2Tooltips {
     }
 
     private static Component requiresPickaxe(Oad2Tier tier) {
-        Identifier sprite = tier.previous()
-                .map(previous -> Constants.id("item/" + previous.id() + "_pickaxe"))
-                .orElse(Identifier.withDefaultNamespace("item/diamond_pickaxe"));
+        Item sprite = tier.previous().map(previous -> Oad2Items.TOOLS.get(previous).get(Oad2ToolType.PICKAXE)).orElse(Items.DIAMOND_PICKAXE);
         int color = tier.previous().map(Oad2Tier::nameColor).orElse(DIAMOND_AQUA);
         Component pickaxe = Component.translatable("tooltip.oad2.pickaxe", Component.translatable(Oad2Items.previousMaterial(tier).getDescriptionId()))
                 .withColor(color);
         return Component.translatable("tooltip.oad2.requires").withColor(LABEL_GRAY)
-                .append(Component.object(new AtlasSprite(ITEMS_ATLAS, sprite)))
+                .append(itemIcon(sprite))
                 .append(" ")
                 .append(pickaxe);
+    }
+
+    public static Component itemIcon(Item item) {
+        return Component.object(new AtlasSprite(ITEMS_ATLAS, BuiltInRegistries.ITEM.getKey(item).withPrefix("item/")));
+    }
+
+    /** A stat amount the way vanilla's attribute lines print it, with a % for percent stats. */
+    public static String amount(double value, boolean percent) {
+        return ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(value) + (percent ? "%" : "");
     }
 
     /** The research upgrades that act on this item while it's held or worn. */
@@ -138,7 +149,7 @@ public final class Oad2Tooltips {
     }
 
     private static Component researchLine(ResearchUpgrade.Effect effect, double value, Oad2Tier tier) {
-        String amount = "+" + ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(value) + (effect.percent() ? "%" : "");
+        String amount = "+" + amount(value, effect.percent());
         MutableComponent line = Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
                 .append(" ");
         return line.append(Component.literal(amount + " ").append(effect.statName()).withColor(tier.researchColor()));
