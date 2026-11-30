@@ -68,6 +68,8 @@
   "research.oad2.tutorial.singularity.note": "Final Damage Reduction does not benefit from the Singularity.",
   "research.oad2.tutorial.discovered": "You've unlocked %1$s! Let's take a look at the %1$s tab.",
   "research.oad2.tutorial.discovered.pickaxe": "To mine %s, you'll need a %s Pickaxe or better.",
+  "research.oad2.tutorial.upgrade": "To upgrade your Netherite gear, craft a %1$s from a Netherite Upgrade and 7 %2$s. Combine it with your gear and a %3$s at a \u00a7eSmithing Table\u00a7r.",
+  "research.oad2.tutorial.upgrade.note": "You can copy an upgrade with 7 more gems.",
   "research.oad2.tutorial.discovered.veins": "Right now, they're much rarer than %s. As you mine more and more natural %s, your expertise in mining will allow you to find \u00a7alarger and more plentiful veins\u00a7r.",
   "research.oad2.lore.pink_sapphire": "You scour your notes. None of your textbooks mention it. What is this pink crystal? By now, you've found dozens of them. Deeper down, your torchlight illuminates a stone. Some of the light doesn't come back.",
   "research.oad2.lore.black_opal": "Black Opal swallows your torchlight. Tilt it, and strange colors flicker inside. You've stopped trusting your eyes. Then your pickaxe rings off something, and a pale steel green glints back at you.",
