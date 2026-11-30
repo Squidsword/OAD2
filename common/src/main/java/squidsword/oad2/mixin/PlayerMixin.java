@@ -12,25 +12,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squidsword.oad2.research.Afterglow;
 import squidsword.oad2.research.MoltenCore;
-import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Siphon;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 
-    /** Siphon: more experience. Fractions round randomly so small orbs still benefit. */
+    /** Siphon: more experience. */
     @ModifyVariable(method = "giveExperiencePoints", at = @At("HEAD"), argsOnly = true)
     private int oad2$researchXp(int amount) {
-        Player player = (Player) (Object) this;
-        if (amount <= 0 || player.level().isClientSide()) {
-            return amount;
-        }
-        if (!ResearchUpgrade.SIPHON.isActive(player)) {
-            return amount;
-        }
-        double boosted = amount * Siphon.XP_MULTIPLIER;
-        int whole = (int) boosted;
-        return whole + (player.getRandom().nextDouble() < boosted - whole ? 1 : 0);
+        return Siphon.experience((Player) (Object) this, amount);
     }
 
     /** Molten Core: hunger no longer stops the player sprinting. Vanilla checks this only on the client, which then tells the server. */

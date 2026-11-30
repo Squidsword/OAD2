@@ -2,6 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -10,7 +11,11 @@ public final class Deepdelve {
 
     public static final float SPEED = 2.0F;
 
-    public static boolean affects(BlockState state) {
+    public static float progress(Player player, BlockState state, float progress) {
+        return affects(state) && ResearchUpgrade.DEEPDELVE.isActive(player) ? progress * SPEED : progress;
+    }
+
+    private static boolean affects(BlockState state) {
         return state.is(Blocks.OBSIDIAN) || state.is(Blocks.CRYING_OBSIDIAN) || state.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES) || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().contains("deepslate");
     }
 }

@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import squidsword.oad2.research.Barbed;
 import squidsword.oad2.research.Kinship;
@@ -15,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import net.minecraft.world.item.ItemStack;
 import squidsword.oad2.research.MoltenStride;
-import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Unshaken;
 
@@ -49,8 +47,7 @@ public abstract class LivingEntityMixin {
     /** Undying: a Totem of Undying sometimes isn't used up. */
     @WrapWithCondition(method = "checkTotemDeathProtection", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
     private boolean oad2$undying(ItemStack totem, int amount) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        return !(self instanceof Player player && ResearchUpgrade.UNDYING.isActive(player) && self.getRandom().nextFloat() < Undying.SAVE_CHANCE);
+        return !Undying.saves((LivingEntity) (Object) this);
     }
 
     /** Unshaken: damage over time doesn't re-send velocity, which would otherwise cut sprint momentum every tick. */

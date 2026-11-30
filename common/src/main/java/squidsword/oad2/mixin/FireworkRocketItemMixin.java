@@ -9,17 +9,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.Skyward;
 
 @Mixin(FireworkRocketItem.class)
 public abstract class FireworkRocketItemMixin {
-
-    private static final float SKYWARD_SAVE_CHANCE = 0.4F;
 
     /** Skyward: elytra boosts have a chance not to use up the firework. */
     @WrapWithCondition(method = "use", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/item/ItemStack;consume(ILnet/minecraft/world/entity/LivingEntity;)V"))
     private boolean oad2$skywardSave(ItemStack stack, int amount, LivingEntity user, Level level, Player player, InteractionHand hand) {
-        return !(ResearchUpgrade.SKYWARD.isActive(player) && player.getRandom().nextFloat() < SKYWARD_SAVE_CHANCE);
+        return !Skyward.saves(player);
     }
 }

@@ -11,6 +11,16 @@ public final class Siphon {
     public static final double RANGE = 16.0;
     private static final double VANILLA_RANGE = 8.0;
 
+    /** Fractions round randomly, so small orbs still benefit. */
+    public static int experience(Player player, int amount) {
+        if (amount <= 0 || player.level().isClientSide() || !ResearchUpgrade.SIPHON.isActive(player)) {
+            return amount;
+        }
+        double boosted = amount * XP_MULTIPLIER;
+        int whole = (int) boosted;
+        return whole + (player.getRandom().nextDouble() < boosted - whole ? 1 : 0);
+    }
+
     public static double range(Player player) {
         return ResearchUpgrade.SIPHON.isActive(player) ? RANGE : VANILLA_RANGE;
     }

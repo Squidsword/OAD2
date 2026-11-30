@@ -9,7 +9,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import squidsword.oad2.research.Deepdelve;
-import squidsword.oad2.research.ResearchUpgrade;
 
 @Mixin(BlockBehaviour.class)
 public abstract class BlockBehaviourMixin {
@@ -17,9 +16,6 @@ public abstract class BlockBehaviourMixin {
     /** Deepdelve: faster mining of deepslate and obsidian with the right pickaxe in hand. */
     @ModifyReturnValue(method = "getDestroyProgress", at = @At("RETURN"))
     private float oad2$uniqueMiningSpeed(float progress, BlockState state, Player player, BlockGetter level, BlockPos pos) {
-        if (Deepdelve.affects(state) && ResearchUpgrade.DEEPDELVE.isActive(player)) {
-            return progress * Deepdelve.SPEED;
-        }
-        return progress;
+        return Deepdelve.progress(player, state, progress);
     }
 }

@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squidsword.oad2.research.PrismaticMending;
-import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Siphon;
 
 @Mixin(ExperienceOrb.class)
@@ -26,7 +25,7 @@ public abstract class ExperienceOrbMixin {
     @ModifyExpressionValue(method = "repairPlayerItems", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;modifyDurabilityToRepairFromXp(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;I)I"))
     private int oad2$prismaticMending(int repair, @Local(argsOnly = true) ServerPlayer player) {
-        return ResearchUpgrade.PRISMATIC_MENDING.isActive(player) ? repair * PrismaticMending.REPAIR_MULTIPLIER : repair;
+        return PrismaticMending.repair(player, repair);
     }
 
     /** Siphon: with no player in vanilla's range, the orb looks further out for a researched one. NeoForge's targeting event result lands here too. */
