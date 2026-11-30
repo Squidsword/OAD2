@@ -105,8 +105,10 @@ public final class ResearchGameTests {
     private static final BlockPos BLOCK = BlockPos.ZERO;
     private static final int UNDYING_TRIALS = 2000;
     private static final int BOUNTIFUL_TRIALS = 2000;
-    private static final int BONUS_ORE_TRIALS = 2000;
-    private static final int HARVEST_TRIALS = 2000;
+    /** Enough to catch Bonus Ore a level off, 18% or 30%, nearly every run. */
+    private static final int BONUS_ORE_TRIALS = 3000;
+    /** Enough to catch Harvest at half strength nearly every run. */
+    private static final int HARVEST_TRIALS = 10_000;
 
     private ResearchGameTests() {
     }
@@ -1044,7 +1046,7 @@ public final class ResearchGameTests {
         List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2));
         int extra = drops.stream().filter(drop -> drop.getItem().is(Items.DIAMOND)).mapToInt(drop -> drop.getItem().getCount()).sum();
         drops.forEach(ItemEntity::discard);
-        stats.assertBinomial("Bonus Ore extra diamonds", extra, BONUS_ORE_TRIALS, 0.24);
+        stats.assertBinomial("Bonus Ore extra diamonds", extra, BONUS_ORE_TRIALS, ResearchUpgrade.BONUS_ORE.effects().getFirst().step() * 4 / 100.0);
         helper.succeed();
     }
 
@@ -1075,7 +1077,8 @@ public final class ResearchGameTests {
             helper.getLevel().getBlockState(crop).randomTick(helper.getLevel(), crop, random);
             grew += ((CropBlock) Blocks.WHEAT).getAge(helper.getLevel().getBlockState(crop)) > 0 ? 1 : 0;
         }
-        stats.assertBinomial("Wheat ticks that grew", grew, HARVEST_TRIALS, 1 - 12 / 13.0 * (1 - 0.96 / 13));
+        double bonus = ResearchUpgrade.CROP_HARVEST.effects().getFirst().step() * 2 * Oad2Tier.values().length / 100.0;
+        stats.assertBinomial("Wheat ticks that grew", grew, HARVEST_TRIALS, 1 - 12 / 13.0 * (1 - bonus / 13));
         helper.succeed();
     }
 

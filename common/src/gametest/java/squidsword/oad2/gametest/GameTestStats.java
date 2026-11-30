@@ -6,24 +6,28 @@ import java.util.Arrays;
 import java.util.SplittableRandom;
 
 /**
- * Hypothesis tests for chance-based GameTests. {@link #TESTS} assertions split a 5% false alarm budget, so a correct build fails about
- * 1 run in 20. Every test draws a fresh seed, printed on failure. Pass -Doad2.seed=<seed> to the GameTest server to replay one.
+ * Hypothesis tests for chance-based GameTests. A full run makes 16 of these assertions: Undying, Bountiful, Bonus Ore, Harvest and vein
+ * sizes on each loader, and six in the JUnit suite. They split a 0.1% false alarm budget. Seeds are fixed unless the GameTest server gets
+ * -Doad2.seed=random, which draws a fresh one, printed on failure. -Doad2.seed=<seed> replays one. Vein sizes follow the world's salt.
  */
 final class GameTestStats {
 
-    /** Undying, Bountiful, Bonus Ore, Harvest and vein sizes, plus one spare slot that keeps the budget conservative. */
-    static final int TESTS = 6;
-    /** Two-sided normal critical value for 0.05 / TESTS. */
-    private static final double Z_CRITICAL = 2.6383;
-    /** One-sided normal critical value for 0.05 / TESTS, for chi-square's upper tail. */
-    private static final double Z_UPPER = 2.3940;
+    /** Two-sided normal critical value for 0.001 / 16. */
+    private static final double Z_CRITICAL = 4.0032;
+    /** One-sided normal critical value for 0.001 / 16, for chi-square's upper tail. */
+    private static final double Z_UPPER = 3.8361;
 
     private final GameTestHelper helper;
-    private final long seed = Long.getLong("oad2.seed", new SplittableRandom().nextLong());
+    private final long seed = seed();
     private final SplittableRandom random = new SplittableRandom(seed);
 
     GameTestStats(GameTestHelper helper) {
         this.helper = helper;
+    }
+
+    private static long seed() {
+        String seed = System.getProperty("oad2.seed", "0");
+        return seed.equals("random") ? new SplittableRandom().nextLong() : Long.parseLong(seed);
     }
 
     long nextSeed() {

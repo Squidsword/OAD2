@@ -9,16 +9,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Hypothesis tests for the Monte Carlo suite. The suite's {@link #TESTS} assertions split a 5% false alarm budget between them, so a
- * correct build fails about 1 run in 20. Every run draws a fresh {@link #SEED}, printed on failure.
+ * Hypothesis tests for the Monte Carlo suite. A full run makes {@link #TESTS} statistical assertions, six here and five GameTest ones on
+ * each loader, which split a 0.1% false alarm budget. {@link #SEED} is fixed unless -Doad2.seed=random draws a fresh one, printed on failure.
  */
 final class Stats {
 
-    static final int TESTS = 6;
-    static final double ALPHA = 0.05 / TESTS;
-    static final long SEED = Long.getLong("oad2.seed", new SplittableRandom().nextLong());
+    static final int TESTS = 16;
+    static final double ALPHA = 0.001 / TESTS;
+    static final long SEED = seed();
 
     private Stats() {
+    }
+
+    private static long seed() {
+        String seed = System.getProperty("oad2.seed", "0");
+        return seed.equals("random") ? new SplittableRandom().nextLong() : Long.parseLong(seed);
     }
 
     /** Chi-square goodness of fit. Cells expected to be empty must be empty, and are left out of the statistic. */

@@ -22,8 +22,8 @@ class OreLanesTest {
     }
 
     private static final Oad2Tier[] TIERS = Oad2Tier.values();
-    /** Draws enough for the rarest tier to expect this many hits, which catches a 10% error in that tier alone about 95% of the time. */
-    private static final int RAREST_HITS = 3000;
+    /** Draws enough for the rarest tier to expect this many hits, which catches a 10% error in that tier alone about 98% of the time. */
+    private static final int RAREST_HITS = 5000;
 
     @Test
     void fullResearchMatchesTheDesignDoc() {

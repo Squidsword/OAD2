@@ -34,7 +34,7 @@ repositories {
 
 test {
     useJUnitPlatform()
-    // Statistical tests draw a fresh seed each run. Pass -Doad2.seed=<seed> to replay a failure.
+    // Statistical tests use a fixed seed. Pass -Doad2.seed=random for a fresh one, or -Doad2.seed=<seed> to replay a failure.
     systemProperties System.properties.subMap(['oad2.seed'])
 }
 
