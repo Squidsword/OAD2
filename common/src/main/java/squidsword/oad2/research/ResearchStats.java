@@ -101,10 +101,15 @@ final class ResearchStats {
     }
 
     /** Stat lines carry the tally shown on hover. Unique lines have none. */
-    record Line(Component text, StatTally tally) {
+    /** A card line, with either a tally or a plain tooltip shown on hover. */
+    record Line(Component text, StatTally tally, Component tooltip) {
 
         /** A short break between a card's sections. */
         static final Line GAP = new Line(Component.empty(), null);
+
+        Line(Component text, StatTally tally) {
+            this(text, tally, null);
+        }
     }
 
     private final Player player;
@@ -167,8 +172,7 @@ final class ResearchStats {
     }
 
     private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt, boolean active) {
-        return new Line(upgrade.displayName().copy().append(":").withColor(active ? onlyAt.researchColor() : INACTIVE)
-                .append(Component.literal(" ").append(upgrade.description()).withColor(active ? ResearchWidgets.TEXT_DIM : INACTIVE)), null);
+        return new Line(upgrade.displayName().copy().withColor(active ? onlyAt.researchColor() : INACTIVE), null, upgrade.description());
     }
 
     /**

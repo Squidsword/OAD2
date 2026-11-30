@@ -50,8 +50,13 @@ final class ResearchStatsPane {
                     continue;
                 }
                 List<FormattedCharSequence> parts = font.split(line.text(), ResearchTableScreen.VIEW_WIDTH - 12);
-                if (line.tally() != null && inView && ResearchWidgets.isInside(mouseX, mouseY, left, lineY - 2, ResearchTableScreen.VIEW_WIDTH, parts.size() * STAT_LINE_HEIGHT)) {
+                boolean hovered = inView && ResearchWidgets.isInside(mouseX, mouseY, left, lineY - 2, ResearchTableScreen.VIEW_WIDTH, parts.size() * STAT_LINE_HEIGHT);
+                if (hovered && line.tally() != null) {
                     screen.hoverTally(line.tally(), card.tier() == null ? null : card.tier().tooltipStyle());
+                }
+                if (hovered && line.tooltip() != null) {
+                    graphics.setTooltipForNextFrame(font, font.split(line.tooltip(), Integer.MAX_VALUE), mouseX, mouseY,
+                            card.tier() == null ? null : card.tier().tooltipStyle());
                 }
                 for (FormattedCharSequence part : parts) {
                     graphics.text(font, part, left + 6, lineY, ResearchWidgets.TEXT, false);
