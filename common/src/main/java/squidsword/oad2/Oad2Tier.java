@@ -24,12 +24,12 @@ import java.util.Map;
 import java.util.Optional;
 
 public enum Oad2Tier implements StringRepresentable {
-    PINK_SAPPHIRE("pink_sapphire", 0xCD73F0, 0xF0C3FF, 0xF0C3FF, "I", 40, 0, 35, UniformInt.of(4, 8)),
-    BLACK_OPAL("black_opal", 0xAA78E0, 0x27C8D2, 0x27C8D2, "II", 48, 0, 15, UniformInt.of(5, 9)),
-    MYTHRIL("mythril", 0xD2E0F5, 0x78DCAA, 0x78DCAA, "III", 57, 0.05F, 20, UniformInt.of(6, 10)),
-    AETHERITE("aetherite", 0x84B1FA, 0x54E5FC, 0x54E5FC, "IV", 68, 0.1F, 18, UniformInt.of(7, 11)),
-    EMPYRIUM("empyrium", 0xF98E05, 0xFDEF76, 0xFDEF76, "V", 82, 0.15F, 15, UniformInt.of(8, 12)),
-    ETERNIUM("eternium", 0xFEAEF9, 0xC3ECFD, 0xFED7B9, "VI", 99, 0.2F, 25, UniformInt.of(9, 13));
+    PINK_SAPPHIRE("pink_sapphire", 0xCD73F0, 0xF0C3FF, 0xF0C3FF, "I", 0, 35, UniformInt.of(4, 8)),
+    BLACK_OPAL("black_opal", 0xAA78E0, 0x27C8D2, 0x27C8D2, "II", 0, 15, UniformInt.of(5, 9)),
+    MYTHRIL("mythril", 0xD2E0F5, 0x78DCAA, 0x78DCAA, "III", 0.05F, 20, UniformInt.of(6, 10)),
+    AETHERITE("aetherite", 0x84B1FA, 0x54E5FC, 0x54E5FC, "IV", 0.1F, 18, UniformInt.of(7, 11)),
+    EMPYRIUM("empyrium", 0xF98E05, 0xFDEF76, 0xFDEF76, "V", 0.15F, 15, UniformInt.of(8, 12)),
+    ETERNIUM("eternium", 0xFEAEF9, 0xC3ECFD, 0xFED7B9, "VI", 0.2F, 25, UniformInt.of(9, 13));
 
     /** Effective armor cap: 23 points is 92% reduction, exactly what full Eternium reaches. Vanilla's is 20 (80%). */
     public static final float ARMOR_CAP = 23;
@@ -45,15 +45,16 @@ public enum Oad2Tier implements StringRepresentable {
     private final ToolMaterial toolMaterial;
     private final IntProvider oreExperience;
 
-    Oad2Tier(String id, int nameColor, int subColor, int researchColor, String numeral, int armorDurability, float knockbackResistance, int enchantability, IntProvider oreExperience) {
+    Oad2Tier(String id, int nameColor, int subColor, int researchColor, String numeral, float knockbackResistance, int enchantability, IntProvider oreExperience) {
         this.id = id;
         this.nameColor = nameColor;
         this.subColor = subColor;
         this.researchColor = researchColor;
         this.numeral = numeral;
         this.oreExperience = oreExperience;
+        int level = ordinal() + 1;
         this.armorMaterial = new ArmorMaterial(
-                armorDurability,
+                durability(ArmorMaterials.NETHERITE.durability(), level),
                 defense(ordinal()),
                 enchantability,
                 SoundEvents.ARMOR_EQUIP_DIAMOND,
@@ -62,13 +63,16 @@ public enum Oad2Tier implements StringRepresentable {
                 TagKey.create(Registries.ITEM, Constants.id("repairs_" + id + "_armor")),
                 ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id(id)));
 
-        int level = ordinal() + 1;
-        int toolDurability = Math.round(ToolMaterial.DIAMOND.durability() * armorDurability / (float) ArmorMaterials.DIAMOND.durability());
         float toolSpeed = ToolMaterial.DIAMOND.speed() + 2 * level;
         float attackBonus = ToolMaterial.DIAMOND.attackDamageBonus() + level;
         TagKey<Block> incorrectBlocks = TagKey.create(Registries.BLOCK, Constants.id("incorrect_for_" + id + "_tool"));
         TagKey<Item> toolMaterials = TagKey.create(Registries.ITEM, Constants.id(id + "_tool_materials"));
-        this.toolMaterial = new ToolMaterial(incorrectBlocks, toolDurability, toolSpeed, attackBonus, enchantability, toolMaterials);
+        this.toolMaterial = new ToolMaterial(incorrectBlocks, durability(ToolMaterial.NETHERITE.durability(), level), toolSpeed, attackBonus, enchantability, toolMaterials);
+    }
+
+    /** Each tier lasts 1.2× as long as the one before it, starting one step above Netherite. */
+    private static int durability(int netherite, int level) {
+        return (int) Math.round(netherite * Math.pow(1.2, level));
     }
 
     /**

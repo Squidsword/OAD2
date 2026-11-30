@@ -21,10 +21,8 @@ import squidsword.oad2.Oad2ToolType;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -41,7 +39,6 @@ public final class Oad2Items {
     public static final Map<Oad2Tier, Map<ArmorType, Item>> ARMOR = new EnumMap<>(Oad2Tier.class);
     public static final Map<Item, Oad2Tier> TIERS = new HashMap<>();
     public static final List<Item> ALL = new ArrayList<>();
-    public static final Set<Item> INFUSABLE = new HashSet<>();
 
     public static void register(BiConsumer<Identifier, Item> registrar) {
         RESEARCH_TABLE = item(registrar, "research_table", props -> new BlockItem(Oad2Blocks.RESEARCH_TABLE, props), new Item.Properties().useBlockDescriptionPrefix());
@@ -54,14 +51,14 @@ public final class Oad2Items {
             UPGRADE_TEMPLATES.put(tier, item(registrar, tier, tier.id() + "_upgrade_smithing_template", properties -> upgradeTemplate(tier, properties), new Item.Properties()));
             Map<Oad2ToolType, Item> tools = new EnumMap<>(Oad2ToolType.class);
             for (Oad2ToolType type : Oad2ToolType.values()) {
-                tools.put(type, infusable(item(registrar, tier, tier.id() + "_" + type.id(), Item::new, type.properties(tier.toolMaterial()))));
+                tools.put(type, item(registrar, tier, tier.id() + "_" + type.id(), Item::new, type.properties(tier.toolMaterial()).fireResistant()));
             }
             TOOLS.put(tier, tools);
 
             Map<ArmorType, Item> armor = new EnumMap<>(ArmorType.class);
             for (ArmorType type : ARMOR_TYPES) {
-                armor.put(type, infusable(item(registrar, tier, tier.id() + "_" + type.getName(), Item::new,
-                        new Item.Properties().humanoidArmor(tier.armorMaterial(), type))));
+                armor.put(type, item(registrar, tier, tier.id() + "_" + type.getName(), Item::new,
+                        new Item.Properties().humanoidArmor(tier.armorMaterial(), type).fireResistant()));
             }
             ARMOR.put(tier, armor);
         }
@@ -85,11 +82,6 @@ public final class Oad2Items {
 
     private static MutableComponent name(Oad2Tier tier) {
         return Component.translatable(MATERIALS.get(tier).getDescriptionId());
-    }
-
-    private static Item infusable(Item item) {
-        INFUSABLE.add(item);
-        return item;
     }
 
     private static Item blockItem(BiConsumer<Identifier, Item> registrar, Oad2Tier tier, Block block) {

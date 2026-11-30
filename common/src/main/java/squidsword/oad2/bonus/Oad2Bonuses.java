@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Applies item bonuses (Netherite infusion) and player bonuses (research) as transient attribute modifiers on equip. */
+/** Applies item bonuses (Netherite) and player bonuses (research) as transient attribute modifiers on equip. */
 public final class Oad2Bonuses {
 
     private static final List<Holder<Attribute>> ATTRIBUTES = List.of(
@@ -39,7 +39,7 @@ public final class Oad2Bonuses {
     public static final Set<ResearchUpgrade> ATTRIBUTE_RESEARCH = Set.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.TOUGHNESS);
 
     public static void onEquipmentChange(LivingEntity entity, EquipmentSlot slot, ItemStack current) {
-        apply(entity, slot, "netherite_infused", NetheriteInfusion.bonuses(current, slot));
+        apply(entity, slot, "netherite", NetheriteInfusion.bonuses(current, slot));
         if (entity instanceof Player player) {
             apply(entity, slot, "research", researchBonuses(Services.PLATFORM.getResearch(player), current, slot));
         }

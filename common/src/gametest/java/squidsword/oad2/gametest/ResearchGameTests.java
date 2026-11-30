@@ -31,8 +31,10 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.AttackRange;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
@@ -822,7 +824,7 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** A Netherite-infused Eternium sword with Sharpness V and every tier's Combat research hits for 23: 1 base, 12 from the sword, 6 from research, 1 from the infusion and 3 from Sharpness. */
+    /** An Eternium sword with Sharpness V and every tier's Combat research hits for 23: 1 base, 12 from the sword, 6 from research, 1 from Netherite and 3 from Sharpness. */
     public static void maxedEterniumSwordHitsForTwentyThree(GameTestHelper helper) {
         assertNear(helper, hit(helper, maxed(), maxedSword(helper), toughPig(helper)), 23, "Maxed Eternium sword damage");
         helper.succeed();
@@ -837,49 +839,50 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** Netherite infusion adds 1 attack damage to swords and spears, and 1 mining efficiency to tools but not to them. */
-    public static void netheriteInfusionBoostsWeaponsAndTools(GameTestHelper helper) {
+    /** Every OAD2 tool shrugs off lava and adds 1 attack damage past its own modifiers, and tools but not weapons add 1 mining efficiency. */
+    public static void netheriteBonusesAreBuiltIn(GameTestHelper helper) {
         for (Oad2ToolType type : List.of(Oad2ToolType.SWORD, Oad2ToolType.SPEAR, Oad2ToolType.PICKAXE)) {
-            Player plain = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, type));
-            Player infused = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, Items.AIR);
-            infused.setItemSlot(EquipmentSlot.MAINHAND, NetheriteInfusion.infuse(new ItemStack(tool(Oad2Tier.MYTHRIL, type)), helper.getLevel().registryAccess()));
-            equip(plain);
-            equip(infused);
-            double efficiency = infused.getAttributeValue(Attributes.MINING_EFFICIENCY) - plain.getAttributeValue(Attributes.MINING_EFFICIENCY);
-            helper.assertValueEqual(efficiency, type == Oad2ToolType.PICKAXE ? 1.0 : 0.0, "Infused " + type.id() + " mining efficiency");
-            if (type != Oad2ToolType.PICKAXE) {
-                helper.assertValueEqual(infused.getAttributeValue(Attributes.ATTACK_DAMAGE) - plain.getAttributeValue(Attributes.ATTACK_DAMAGE), 1.0,
-                        "Infused " + type.id() + " attack damage");
+            Player bare = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, Items.AIR);
+            Player holding = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, type));
+            equip(bare);
+            equip(holding);
+            ItemStack stack = holding.getMainHandItem();
+            helper.assertFalse(stack.canBeHurtBy(helper.getLevel().damageSources().lava()), type.id() + " burns in lava");
+            ItemAttributeModifiers own = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+            for (Holder<Attribute> attribute : List.of(Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY)) {
+                double bonus = holding.getAttributeValue(attribute) - own.compute(attribute, bare.getAttributeValue(attribute), EquipmentSlot.MAINHAND);
+                double expected = attribute == Attributes.ATTACK_DAMAGE || type == Oad2ToolType.PICKAXE ? 1.0 : 0.0;
+                helper.assertValueEqual(bonus, expected, type.id() + " Netherite " + attribute.getRegisteredName());
             }
         }
         helper.succeed();
     }
 
     /**
-     * Full Eternium is 23 armor and 20 toughness. Against 10 damage that's 23 - 10 / 7 effective armor, past vanilla's cap of 20, so 1.37
-     * gets through instead of 2.
+     * Full Eternium is 23 armor and 24 toughness with Netherite's. Against 10 damage that's 23 - 10 / 8 effective armor, past vanilla's cap
+     * of 20, so 1.3 gets through instead of 2.
      */
     public static void armorCapRisesToTwentyThree(GameTestHelper helper) {
-        float effectiveArmor = 23 - 10 / (2 + 20 / 4F);
+        float effectiveArmor = 23 - 10 / (2 + 24 / 4F);
         assertNear(helper, armoredDamage(helper, armored(helper, ResearchData.EMPTY, Oad2Tier.ETERNIUM)), 10 * (1 - effectiveArmor / 25), "Damage through full Eternium");
         helper.succeed();
     }
 
-    /** Pink Sapphire Toughness research adds 1 to every Pink Sapphire piece, turning the set's 12 toughness into 16. */
+    /** Pink Sapphire Toughness research adds 1 to every Pink Sapphire piece, turning the set's 16 toughness into 20. */
     public static void toughnessResearchHardensArmor(GameTestHelper helper) {
-        float effectiveArmor = 20 - 10 / (2 + 16 / 4F);
+        float effectiveArmor = 20 - 10 / (2 + 20 / 4F);
         assertNear(helper, armoredDamage(helper, armored(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.TOUGHNESS), Oad2Tier.PINK_SAPPHIRE)),
                 10 * (1 - effectiveArmor / 25), "Damage through tough Pink Sapphire");
         helper.succeed();
     }
 
-    /** Toughness research at every tier turns full Eternium's 20 toughness into 44, past vanilla's cap of 20. */
+    /** Toughness research at every tier turns full Eternium's 24 toughness into 48, past vanilla's cap of 20. */
     public static void toughnessResearchCountsOnFullEternium(GameTestHelper helper) {
         ResearchData research = ResearchData.EMPTY;
         for (Oad2Tier tier : Oad2Tier.values()) {
             research = research.upgrade(tier, ResearchUpgrade.TOUGHNESS);
         }
-        float effectiveArmor = 23 - 10 / (2 + 44 / 4F);
+        float effectiveArmor = 23 - 10 / (2 + 48 / 4F);
         assertNear(helper, armoredDamage(helper, armored(helper, research, Oad2Tier.ETERNIUM)), 10 * (1 - effectiveArmor / 25), "Damage through tough Eternium");
         helper.succeed();
     }
@@ -916,14 +919,14 @@ public final class ResearchGameTests {
     }
 
     /**
-     * The maxed sword's 23 damage against a maxed, infused Eternium set with Protection IV: 48 toughness leaves 23 - 23 / 14 armor, Protection
+     * The maxed sword's 23 damage against a maxed Eternium set with Protection IV: 48 toughness leaves 23 - 23 / 14 armor, Protection
      * takes 64% of the rest, and Final Damage Reduction, 12% a piece, takes 48% of what's left.
      */
     public static void maxedSwordAgainstMaxedArmor(GameTestHelper helper) {
         Player defender = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(defender, maxed());
         for (Item piece : Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).values()) {
-            ItemStack stack = NetheriteInfusion.infuse(new ItemStack(piece), helper.getLevel().registryAccess());
+            ItemStack stack = new ItemStack(piece);
             stack.enchant(enchantment(helper, Enchantments.PROTECTION), 4);
             defender.setItemSlot(NetheriteInfusion.slotFor(stack), stack);
         }
@@ -958,7 +961,7 @@ public final class ResearchGameTests {
         Player defender = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(defender, maxed());
         for (Item piece : Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).values()) {
-            ItemStack stack = NetheriteInfusion.infuse(new ItemStack(piece), helper.getLevel().registryAccess());
+            ItemStack stack = new ItemStack(piece);
             stack.enchant(enchantment(helper, Enchantments.PROTECTION), 4);
             defender.setItemSlot(NetheriteInfusion.slotFor(stack), stack);
         }
@@ -1291,7 +1294,7 @@ public final class ResearchGameTests {
     }
 
     private static ItemStack maxedSword(GameTestHelper helper) {
-        ItemStack sword = NetheriteInfusion.infuse(new ItemStack(tool(Oad2Tier.ETERNIUM, Oad2ToolType.SWORD)), helper.getLevel().registryAccess());
+        ItemStack sword = new ItemStack(tool(Oad2Tier.ETERNIUM, Oad2ToolType.SWORD));
         sword.enchant(enchantment(helper, Enchantments.SHARPNESS), 5);
         return sword;
     }

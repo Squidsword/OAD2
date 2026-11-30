@@ -57,7 +57,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("tutorials_seen", ResearchGameTests::tutorialButtonsMarkEachTutorialSeen),
             Map.entry("maxed_sword", ResearchGameTests::maxedEterniumSwordHitsForTwentyThree),
             Map.entry("combat_tier_cap", ResearchGameTests::combatResearchStopsAtTheWeaponsTier),
-            Map.entry("netherite_infusion", ResearchGameTests::netheriteInfusionBoostsWeaponsAndTools),
+            Map.entry("netherite_built_in", ResearchGameTests::netheriteBonusesAreBuiltIn),
             Map.entry("armor_cap", ResearchGameTests::armorCapRisesToTwentyThree),
             Map.entry("toughness", ResearchGameTests::toughnessResearchHardensArmor),
             Map.entry("final_damage_reduction", ResearchGameTests::finalDamageReductionAddsUpAndSkipsTheSingularity),

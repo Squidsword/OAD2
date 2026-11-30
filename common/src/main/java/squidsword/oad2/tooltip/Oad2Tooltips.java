@@ -16,7 +16,6 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.NetheriteInfusion;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
-import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
@@ -50,7 +49,7 @@ public final class Oad2Tooltips {
             lines.add(next++, Component.translatable("tooltip.oad2.winged").withColor(WINGED_COLOR));
         }
 
-        if (stack.has(Oad2Components.NETHERITE_INFUSED)) {
+        if (stack.has(DataComponents.DAMAGE_RESISTANT)) {
             lines.add(next, Component.translatable("tooltip.oad2.netherite_infused").withColor(NETHERITE_COLOR));
         }
 

@@ -19,7 +19,6 @@
     "CombatRulesMixin",
     "CropBlockMixin",
     "CrossbowItemMixin",
-    "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
     "EntityMixin",
     "ExperienceOrbMixin",

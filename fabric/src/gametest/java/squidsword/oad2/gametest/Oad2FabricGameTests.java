@@ -191,8 +191,8 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void netheriteInfusion(GameTestHelper helper) {
-        ResearchGameTests.netheriteInfusionBoostsWeaponsAndTools(helper);
+    public void netheriteBuiltIn(GameTestHelper helper) {
+        ResearchGameTests.netheriteBonusesAreBuiltIn(helper);
     }
 
     @GameTest
