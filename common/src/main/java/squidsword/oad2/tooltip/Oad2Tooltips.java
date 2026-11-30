@@ -55,6 +55,12 @@ public final class Oad2Tooltips {
             lines.add(next++, requiresPickaxe(tier));
         }
 
+        if (kind(stack).equals("gem")) {
+            Component gear = tier.previous().map(previous -> Component.translatable(Oad2Items.MATERIALS.get(previous).getDescriptionId()).withColor(previous.nameColor()))
+                    .orElse(Component.literal("Netherite").withColor(NETHERITE_COLOR));
+            lines.add(next++, Component.translatable("tooltip.oad2.upgrades", gear).withColor(LABEL_GRAY));
+        }
+
         if (stack.has(DataComponents.GLIDER)) {
             lines.add(next++, Component.translatable("tooltip.oad2.winged").withColor(WINGED_COLOR));
         }

@@ -25,6 +25,7 @@ lang = {
     "tooltip.oad2.tier.upgrade": "Tier %s",
     "tooltip.oad2.netherite_infused": "Netherite Infused",
     "tooltip.oad2.winged": "Winged",
+    "tooltip.oad2.upgrades": "Upgrades %s gear at a Smithing Table",
     "block.oad2.research_table": "Research Table",
     "container.oad2.research_table": "Research Table",
     "commands.oad2.research.locked": "You'll need a netherite pickaxe first.",
