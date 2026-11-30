@@ -20,7 +20,10 @@ import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.registry.Oad2Menus;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 public class ResearchTableMenu extends AbstractContainerMenu {
 
@@ -34,15 +37,20 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     private static final Oad2Tier[] TIERS = Oad2Tier.values();
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
-    /** Marks the tutorial seen, so it only opens by itself once. It comes after the discover, upgrade and consume buttons. */
-    public static final int TUTORIAL_BUTTON = TIERS.length * (UPGRADES.length + 2) + 1;
-    /** Marks the spotlight on the first mastered tier seen. */
-    public static final int MASTERY_TUTORIAL_BUTTON = TUTORIAL_BUTTON + 2;
-    /** One per tier: marks the notice for discovering it seen. */
-    private static final int ANNOUNCE_BUTTON = TUTORIAL_BUTTON + 3;
+    public static final String WELCOME_TUTORIAL = "welcome";
+    /** The spotlight on the first mastered tier. */
+    public static final String MASTERY_TUTORIAL = "mastery";
+    /** Tutorials that open by themselves only once. Each has a button that marks it seen, after the discover, upgrade and consume buttons. */
+    private static final List<String> TUTORIALS = Stream.concat(Stream.of(WELCOME_TUTORIAL, MASTERY_TUTORIAL), Arrays.stream(TIERS).map(ResearchTableMenu::discoveredTutorial)).toList();
+    private static final int SEEN_BUTTON = TIERS.length * (UPGRADES.length + 2) + 1;
 
-    public static int announceButton(Oad2Tier tier) {
-        return ANNOUNCE_BUTTON + tier.ordinal();
+    /** The notice for discovering a tier. */
+    public static String discoveredTutorial(Oad2Tier tier) {
+        return "discovered/" + tier.id();
+    }
+
+    public static int seenButton(String tutorial) {
+        return SEEN_BUTTON + TUTORIALS.indexOf(tutorial);
     }
 
     private final ContainerLevelAccess access;
@@ -210,17 +218,9 @@ public class ResearchTableMenu extends AbstractContainerMenu {
             });
             return true;
         }
-        if (id == TUTORIAL_BUTTON) {
-            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withTutorialSeen()));
-            return true;
-        }
-        if (id >= ANNOUNCE_BUTTON && id < ANNOUNCE_BUTTON + TIERS.length) {
-            Oad2Tier tier = TIERS[id - ANNOUNCE_BUTTON];
-            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withAnnounced(tier)));
-            return true;
-        }
-        if (id == MASTERY_TUTORIAL_BUTTON) {
-            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withMasteryTutorialSeen()));
+        int tutorial = id - SEEN_BUTTON;
+        if (tutorial >= 0 && tutorial < TUTORIALS.size()) {
+            access.execute((level, pos) -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).withSeen(TUTORIALS.get(tutorial))));
             return true;
         }
         return false;

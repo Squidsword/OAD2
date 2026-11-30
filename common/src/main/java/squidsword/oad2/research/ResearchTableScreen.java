@@ -138,9 +138,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     public ResearchTableScreen(ResearchTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3, VIEW_Y + VIEW_HEIGHT + 14);
-        if (!Services.PLATFORM.getResearch(minecraft.player).tutorialSeen()) {
+        if (!Services.PLATFORM.getResearch(minecraft.player).hasSeen(ResearchTableMenu.WELCOME_TUTORIAL)) {
             startTutorial(firstOpenTutorial());
-            click(ResearchTableMenu.TUTORIAL_BUTTON);
+            click(ResearchTableMenu.seenButton(ResearchTableMenu.WELCOME_TUTORIAL));
         }
     }
 
@@ -1155,17 +1155,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Oad2Tier first = Oad2Tier.values()[0];
         for (Oad2Tier tier : Oad2Tier.values()) {
             if (currentStep() == null && !announcedThisSession.contains(tier) && menu.isDiscovered(tier) && !menu.isMaxed(tier)
-                    && !Services.PLATFORM.getResearch(minecraft.player).isAnnounced(tier)) {
+                    && !Services.PLATFORM.getResearch(minecraft.player).hasSeen(ResearchTableMenu.discoveredTutorial(tier))) {
                 announcedThisSession.add(tier);
                 startTutorial(tier == first ? discoveryTutorial(tier) : discoveryTutorial(tier).subList(0, 1));
-                click(ResearchTableMenu.announceButton(tier));
+                click(ResearchTableMenu.seenButton(ResearchTableMenu.discoveredTutorial(tier)));
             }
         }
         if (currentStep() == null && !masteryTutorialShown && menu.isDiscovered(first) && menu.isMaxed(first)
-                && !Services.PLATFORM.getResearch(minecraft.player).masteryTutorialSeen()) {
+                && !Services.PLATFORM.getResearch(minecraft.player).hasSeen(ResearchTableMenu.MASTERY_TUTORIAL)) {
             masteryTutorialShown = true;
             startTutorial(masteryTutorial(first));
-            click(ResearchTableMenu.MASTERY_TUTORIAL_BUTTON);
+            click(ResearchTableMenu.seenButton(ResearchTableMenu.MASTERY_TUTORIAL));
         }
         boolean maxed = isTierTab() && menu.isMaxed(Oad2Tier.values()[tab - 1]);
         if (maxed && !wasMaxed && !REVIEWING.contains(Oad2Tier.values()[tab - 1])) {

@@ -110,19 +110,17 @@ class ResearchDataTest {
     @Test
     void codecRoundTripsEveryField() {
         ResearchData research = ResearchData.EMPTY
-                .withTutorialSeen()
-                .withAnnounced(Oad2Tier.PINK_SAPPHIRE)
-                .withAnnounced(Oad2Tier.MYTHRIL)
-                .withMasteryTutorialSeen()
+                .withSeen(ResearchTableMenu.WELCOME_TUTORIAL)
+                .withSeen(ResearchTableMenu.discoveredTutorial(Oad2Tier.PINK_SAPPHIRE))
+                .withSeen(ResearchTableMenu.discoveredTutorial(Oad2Tier.MYTHRIL))
+                .withSeen(ResearchTableMenu.MASTERY_TUTORIAL)
                 .discover(Oad2Tier.PINK_SAPPHIRE)
                 .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)
                 .mine(Oad2Tier.BLACK_OPAL)
                 .consume(Oad2Tier.ETERNIUM, 70_000)
                 .consume(null, 5);
-        assertTrue(research.tutorialSeen());
-        assertTrue(research.isAnnounced(Oad2Tier.MYTHRIL));
-        assertFalse(research.isAnnounced(Oad2Tier.BLACK_OPAL));
-        assertTrue(research.masteryTutorialSeen());
+        assertTrue(research.hasSeen(ResearchTableMenu.discoveredTutorial(Oad2Tier.MYTHRIL)));
+        assertFalse(research.hasSeen(ResearchTableMenu.discoveredTutorial(Oad2Tier.BLACK_OPAL)));
 
         var json = ResearchData.CODEC.encodeStart(JsonOps.INSTANCE, research).getOrThrow();
         assertEquals(research, ResearchData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
@@ -130,12 +128,11 @@ class ResearchDataTest {
 
     @Test
     void oldSavesLoadWithTheTutorialsUnseen() {
-        ResearchData research = ResearchData.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"discovered\": [\"pink_sapphire\"]}")).getOrThrow();
+        ResearchData research = ResearchData.CODEC.parse(JsonOps.INSTANCE,
+                JsonParser.parseString("{\"discovered\": [\"pink_sapphire\"], \"tutorial_seen\": true, \"announced\": [\"pink_sapphire\"]}")).getOrThrow();
 
         assertTrue(research.isDiscovered(Oad2Tier.PINK_SAPPHIRE));
-        assertFalse(research.tutorialSeen());
-        assertFalse(research.isAnnounced(Oad2Tier.PINK_SAPPHIRE));
-        assertFalse(research.masteryTutorialSeen());
+        assertTrue(research.seen().isEmpty());
     }
 
     @Test
