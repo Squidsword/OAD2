@@ -105,9 +105,9 @@ import squidsword.oad2.research.Voidstep;
 public final class ResearchGameTests {
 
     private static final BlockPos BLOCK = BlockPos.ZERO;
-    private static final int UNDYING_TRIALS = 2000;
+    private static final int UNDYING_TRIALS = 8000;
     /** Enough to catch Bonus Ore a level off, 18% or 30%, nearly every run. */
-    private static final int BONUS_ORE_TRIALS = 3000;
+    private static final int BONUS_ORE_TRIALS = 12_000;
     /** Enough to catch Harvest at half strength nearly every run. */
     private static final int HARVEST_TRIALS = 10_000;
 
