@@ -169,7 +169,7 @@ public final class Oad2Tooltips {
         return line.append(Component.literal(amount + " ").append(effect.statName()).withColor(tier.researchColor()));
     }
 
-    /** An attribute line that research raised: the research mark in front, and Mining Efficiency shortened to Efficiency. */
+    /** Mining efficiency, which vanilla gear never shows: a research-style "+X Efficiency" line. */
     public static ItemAttributeModifiers.Display researched(ItemAttributeModifiers.Display display) {
         return new ItemAttributeModifiers.Display() {
             @Override

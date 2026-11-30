@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -57,10 +58,11 @@ public abstract class ItemStackMixin {
         original.call(group, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, display) -> {
             Double extra = modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? remaining.remove(attribute) : null;
             consumer.accept(attribute, extra == null ? modifier : new AttributeModifier(modifier.id(), modifier.amount() + extra, modifier.operation()),
-                    extra == null ? display : Oad2Tooltips.researched(display));
+                    attribute.is(Attributes.MINING_EFFICIENCY) ? Oad2Tooltips.researched(display) : display);
         });
         remaining.forEach((attribute, amount) -> consumer.accept(attribute,
-                new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE), Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers())));
+                new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE),
+                attribute.is(Attributes.MINING_EFFICIENCY) ? Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers()) : ItemAttributeModifiers.Display.attributeModifiers()));
     }
 
     /** Gourmand: chewing particles and sounds keep pace with the shorter meal. */
