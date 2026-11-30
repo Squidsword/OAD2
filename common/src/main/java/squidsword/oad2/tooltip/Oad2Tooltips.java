@@ -3,6 +3,13 @@ package squidsword.oad2.tooltip;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
+import java.util.function.Consumer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.core.Holder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
@@ -154,5 +161,33 @@ public final class Oad2Tooltips {
         MutableComponent line = Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
                 .append(" ");
         return line.append(Component.literal(amount + " ").append(effect.statName()).withColor(tier.researchColor()));
+    }
+
+    /** An attribute line that research raised: the research mark in front, and Mining Efficiency shortened to Efficiency. */
+    public static ItemAttributeModifiers.Display researched(ItemAttributeModifiers.Display display) {
+        return new ItemAttributeModifiers.Display() {
+            @Override
+            public ItemAttributeModifiers.Display.Type type() {
+                return display.type();
+            }
+
+            @Override
+            public void apply(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier) {
+                Consumer<Component> marked = line -> consumer.accept(Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
+                        .append(" ").append(line));
+                if (attribute.is(Attributes.MINING_EFFICIENCY)) {
+                    marked.accept(Component.translatable("attribute.modifier.plus.0", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(modifier.amount()),
+                            Component.translatable("research.oad2.effect.excavation_efficiency")).withStyle(ChatFormatting.BLUE));
+                } else {
+                    display.apply(line -> marked.accept(trimmed(line)), player, attribute, modifier);
+                }
+            }
+        };
+    }
+
+    /** Vanilla indents base-value lines with a leading space; the research mark replaces it. */
+    private static Component trimmed(Component line) {
+        return line.getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents.LiteralContents literal && literal.text().equals(" ") && !line.getSiblings().isEmpty()
+                ? line.getSiblings().getFirst().copy().withStyle(line.getStyle()) : line;
     }
 }

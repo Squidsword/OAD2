@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import squidsword.oad2.Constants;
 import squidsword.oad2.bonus.Oad2Bonuses;
+import squidsword.oad2.tooltip.Oad2Tooltips;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.Gourmand;
 
@@ -55,10 +56,11 @@ public abstract class ItemStackMixin {
         Map<Holder<Attribute>, Double> remaining = Oad2Bonuses.itemBonuses(OAD2$VIEWER.get(), stack);
         original.call(group, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, display) -> {
             Double extra = modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? remaining.remove(attribute) : null;
-            consumer.accept(attribute, extra == null ? modifier : new AttributeModifier(modifier.id(), modifier.amount() + extra, modifier.operation()), display);
+            consumer.accept(attribute, extra == null ? modifier : new AttributeModifier(modifier.id(), modifier.amount() + extra, modifier.operation()),
+                    extra == null ? display : Oad2Tooltips.researched(display));
         });
         remaining.forEach((attribute, amount) -> consumer.accept(attribute,
-                new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE), ItemAttributeModifiers.Display.attributeModifiers()));
+                new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE), Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers())));
     }
 
     /** Gourmand: chewing particles and sounds keep pace with the shorter meal. */
