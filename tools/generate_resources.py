@@ -27,7 +27,7 @@ lang = {
     "tooltip.oad2.winged": "Winged",
     "block.oad2.research_table": "Research Table",
     "container.oad2.research_table": "Research Table",
-    "commands.oad2.research.locked": "You'll need a full set of netherite gear first.",
+    "commands.oad2.research.locked": "You'll need a netherite pickaxe first.",
     "key.category.oad2.main": "OAD2",
     "key.oad2.research": "Open Research Table",
     "research.oad2.mastered": "Mastered",
@@ -70,7 +70,7 @@ lang = {
     "research.oad2.keep_mining": "Keep mining %s to boost %s spawn rate.",
     "research.oad2.quickstart": "Quickstart Guide",
     "research.oad2.quickstart.getting_started": "Getting Started",
-    "research.oad2.quickstart.getting_started.1": "Nice job! By obtaining full %1$s, you've unlocked %2$s. You've been given a Research Table. Right click it to open the %2$s screen.",
+    "research.oad2.quickstart.getting_started.1": "Nice job! By forging a %1$s Pickaxe, you've unlocked %2$s. You've been given a Research Table. Right click it to open the %2$s screen.",
     "research.oad2.quickstart.getting_started.2": "In case you lose it, here's how to craft one:",
     "research.oad2.quickstart.getting_started.3": "You can also type /research or press %s if you'd rather not craft one.",
     "research.oad2.quickstart.discovering_ores": "Discovering Ores",
@@ -206,7 +206,7 @@ lang = {
     "research.oad2.section.resilience": "Resilience",
     "research.oad2.section.economy": "Economy",
     "advancements.oad2.research_table.title": "Could There Be More?",
-    "advancements.oad2.research_table.description": "Complete your mining journey with netherite gear",
+    "advancements.oad2.research_table.description": "Forge a netherite pickaxe",
     "advancements.oad2.pink_sapphire.title": "Shimmer",
     "advancements.oad2.pink_sapphire.description": "Find Pink Sapphire",
     "advancements.oad2.black_opal.title": "Voidborne",
@@ -302,10 +302,9 @@ w("data/minecraft/tags/block/mineable/axe.json", {"values": ["oad2:research_tabl
 w("data/oad2/recipe/research_table.json", {"type": "minecraft:crafting_shaped", "category": "misc",
     "key": {"B": "minecraft:book", "D": "minecraft:diamond", "T": "minecraft:crafting_table", "S": "minecraft:cobbled_deepslate"},
     "pattern": ["BBB", "DTD", "SSS"], "result": {"id": "oad2:research_table"}})
-gear = {"helmet": "helmet", "chestplate": "chestplate", "leggings": "leggings", "boots": "boots", "pickaxe": "pickaxe"}
 w("data/oad2/advancement/research_table.json", {
     "parent": "minecraft:story/shiny_gear",
-    "criteria": {"mastered_gear": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"minecraft:netherite_{g}"} for g in gear]}}},
+    "criteria": {"mastered_gear": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:netherite_pickaxe"}]}}},
     "requirements": [["mastered_gear"]],
     "display": {"icon": {"id": "oad2:research_table"}, "frame": "goal",
         "title": {"translate": "advancements.oad2.research_table.title"},
