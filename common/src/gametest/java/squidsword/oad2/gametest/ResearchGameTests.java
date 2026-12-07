@@ -742,6 +742,69 @@ public final class ResearchGameTests {
         return Math.round(player.getAttributeValue(Attributes.STEP_HEIGHT) * 100) / 100.0;
     }
 
+    /** Breaking natural diamond ore feeds Pink Sapphire's Discovery; ore the player placed never does, however it was obtained. */
+    @SuppressWarnings("removal")
+    public static void miningCountsOnlyNaturalOre(GameTestHelper helper) {
+        ServerPlayer player = miner(helper, false);
+        helper.setBlock(BLOCK, Blocks.DIAMOND_ORE);
+        mine(helper, player);
+        helper.assertValueEqual(mined(player), 1, "Mined after breaking natural ore");
+
+        placeOre(helper, player, Blocks.DIAMOND_ORE);
+        mine(helper, player);
+        helper.assertValueEqual(mined(player), 1, "Mined after breaking ore the player placed");
+        player.connection.disconnect(Component.empty());
+        helper.succeed();
+    }
+
+    /** Silk Touch lifts natural ore once; placing and re-mining it, over and over, adds nothing. */
+    @SuppressWarnings("removal")
+    public static void silkTouchLoopCountsOnce(GameTestHelper helper) {
+        ServerPlayer player = miner(helper, true);
+        helper.setBlock(BLOCK, Blocks.DEEPSLATE_DIAMOND_ORE);
+        mine(helper, player);
+        for (int loop = 0; loop < 5; loop++) {
+            placeOre(helper, player, Blocks.DEEPSLATE_DIAMOND_ORE);
+            mine(helper, player);
+        }
+        helper.assertValueEqual(mined(player), 1, "Mined after a Silk Touch place-and-break loop");
+        player.connection.disconnect(Component.empty());
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    private static ServerPlayer miner(GameTestHelper helper, boolean silkTouch) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, ResearchData.EMPTY);
+        ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
+        if (silkTouch) {
+            pickaxe.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        }
+        player.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
+        return player;
+    }
+
+    private static void mine(GameTestHelper helper, ServerPlayer player) {
+        player.gameMode.destroyBlock(helper.absolutePos(BLOCK));
+    }
+
+    /** Places the ore the way a player does, by using its item against the block below. */
+    private static void placeOre(GameTestHelper helper, ServerPlayer player, Block ore) {
+        helper.setBlock(BLOCK, Blocks.AIR);
+        helper.setBlock(BLOCK.below(), Blocks.STONE);
+        BlockPos below = helper.absolutePos(BLOCK.below());
+        ItemStack pickaxe = player.getMainHandItem();
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ore));
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(below), Direction.UP, below, false)));
+        player.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
+        helper.assertBlockPresent(ore, BLOCK);
+    }
+
+    private static int mined(Player player) {
+        return Services.PLATFORM.getResearch(player).mined(Oad2Tier.PINK_SAPPHIRE);
+    }
+
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
     public static void gourmandSpeedsEating(GameTestHelper helper) {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);

@@ -156,6 +156,16 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void minedNaturalOnly(GameTestHelper helper) {
+        ResearchGameTests.miningCountsOnlyNaturalOre(helper);
+    }
+
+    @GameTest
+    public void silkTouchLoop(GameTestHelper helper) {
+        ResearchGameTests.silkTouchLoopCountsOnce(helper);
+    }
+
+    @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
     }

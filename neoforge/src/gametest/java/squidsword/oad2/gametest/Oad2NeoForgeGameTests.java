@@ -50,6 +50,8 @@ public class Oad2NeoForgeGameTests {
             Map.entry("maxed_matchup", ResearchGameTests::maxedSwordAgainstMaxedArmor),
             Map.entry("total_defense", ResearchGameTests::totalDefenseMatchesTheDamagePipeline),
             Map.entry("prospector", ResearchGameTests::prospectorCombinesFortuneFour),
+            Map.entry("mined_natural_only", ResearchGameTests::miningCountsOnlyNaturalOre),
+            Map.entry("silk_touch_loop", ResearchGameTests::silkTouchLoopCountsOnce),
             Map.entry("barbed", ResearchGameTests::barbedSharpensThorns),
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),
