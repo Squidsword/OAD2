@@ -54,6 +54,11 @@ public class Oad2NeoForgeGameTests {
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),
             Map.entry("upgrade_gem_cost", ResearchGameTests::upgradesCostTheTiersOwnGem),
+            Map.entry("upgrade_locked_without_gear", ResearchGameTests::upgradesStayLockedWithoutTheirGear),
+            Map.entry("upgrade_unlocked_by_gear", ResearchGameTests::carryingGearUnlocksItsUpgrades),
+            Map.entry("upgrade_unlocked_by_higher_tier", ResearchGameTests::higherTierGearUnlocksLowerTierUpgrades),
+            Map.entry("upgrade_relocks_when_stored", ResearchGameTests::storingGearRelocksItsUpgrades),
+            Map.entry("upgrade_locked_on_server", ResearchGameTests::tableRejectsLockedUpgrades),
             Map.entry("tutorials_seen", ResearchGameTests::tutorialButtonsMarkEachTutorialSeen),
             Map.entry("maxed_sword", ResearchGameTests::maxedEterniumSwordHitsForTwentyThree),
             Map.entry("combat_tier_cap", ResearchGameTests::combatResearchStopsAtTheWeaponsTier),
@@ -72,6 +77,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("herder", ResearchGameTests::herderTemptsFromTwiceAsFar),
             Map.entry("prismatic_mending", ResearchGameTests::prismaticMendingDoublesRepair),
             Map.entry("siphon_falloff", ResearchGameTests::siphonPullFadesOverSixteenBlocks),
+            Map.entry("template_bases", ResearchGameTests::previousTemplatesUpgradeIntoTheNextOne),
             Map.entry("vein_sizes", OreVeinGameTests::veinSizesSpreadUpToTheResearchedMax),
             Map.entry("air_discard", OreVeinGameTests::airDiscardLeavesExposedBlocksStone));
 

@@ -4,7 +4,7 @@
   "key": {
     "#": "#oad2:mythril_tool_materials",
     "C": "minecraft:cobbled_deepslate",
-    "S": "minecraft:netherite_upgrade_smithing_template"
+    "S": "oad2:black_opal_upgrade_smithing_template"
   },
   "pattern": [
     "#S#",

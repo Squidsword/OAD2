@@ -57,14 +57,14 @@ public enum ResearchUpgrade implements StringRepresentable {
     SOFT_LANDING(Oad2Tier.AETHERITE, Gear.BOOTS, 12),
     EVERSTRIDE(Oad2Tier.ETERNIUM, Gear.BOOTS, 40),
     AFTERGLOW(Oad2Tier.PINK_SAPPHIRE, Gear.BOOTS, 16),
-    COMBAT(Gear.WEAPONS, ResearchSection.TOOLMAKING, 2, 12,
+    COMBAT(Gear.WEAPONS, ResearchSection.WORKMANSHIP, 2, 12,
             new Effect("combat_damage", 0.5F, false), new Effect("combat_reach", 0.2F, false, 3.0)),
-    EXCAVATION(Gear.DIGGING, ResearchSection.TOOLMAKING, 2, 12,
+    EXCAVATION(Gear.DIGGING, ResearchSection.WORKMANSHIP, 2, 12,
             new Effect("excavation_efficiency", 1, false), new Effect("excavation_reach", 0.2F, false, 4.5)),
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, 2, 12, new Effect("damage_reduction", 1, true)),
     TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, 1, 24, new Effect("toughness", 1, false)),
-    CROP_HARVEST(Gear.HOE, ResearchSection.ECONOMY, 2, 6, new Effect("crop_growth", 8, true)),
-    BONUS_ORE(Gear.GATHERING, ResearchSection.ECONOMY, 2, 12, new Effect("bonus_ore", 6, true));
+    CROP_HARVEST(Gear.HOE, ResearchSection.GATHERING, 2, 6, new Effect("crop_growth", 8, true)),
+    BONUS_ORE(Gear.GATHERING, ResearchSection.GATHERING, 2, 12, new Effect("bonus_ore", 6, true));
 
     public static final Codec<ResearchUpgrade> CODEC = StringRepresentable.fromEnum(ResearchUpgrade::values);
 
@@ -88,6 +88,32 @@ public enum ResearchUpgrade implements StringRepresentable {
                 case LEGGINGS -> List.of(armor.get(ArmorType.LEGGINGS));
                 case BOOTS -> List.of(armor.get(ArmorType.BOOTS));
             };
+        }
+
+        /** Whether this item is this gear, at this tier or higher. */
+        public boolean matches(ItemStack stack, Oad2Tier tier) {
+            Oad2Tier own = Oad2Items.TIERS.get(stack.getItem());
+            if (own == null || own.ordinal() < tier.ordinal()) {
+                return false;
+            }
+            return switch (this) {
+                case NONE -> false;
+                case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS);
+                case PICKAXE, PICKAXE_CARRIED -> stack.is(ItemTags.PICKAXES);
+                case DIGGING -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SHOVELS);
+                case GATHERING -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES);
+                case HOE -> stack.is(ItemTags.HOES);
+                case ARMOR -> Oad2Bonuses.slotFor(stack).isArmor();
+                case HELMET -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.HEAD;
+                case CHESTPLATE -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.CHEST;
+                case LEGGINGS -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.LEGS;
+                case BOOTS -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.FEET;
+            };
+        }
+
+        /** "Pickaxe", "Sword, Axe or Spear" and so on, after a tier's name. */
+        public Component displayName() {
+            return Component.translatable("research.oad2.gear." + name().toLowerCase(Locale.ROOT));
         }
     }
 
@@ -182,20 +208,20 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     /** For unique upgrades: whether this item is gear the upgrade works through, at its tier or higher. */
     public boolean meetsGear(ItemStack stack) {
-        Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
-        if (onlyAt == null || tier == null || tier.ordinal() < onlyAt.ordinal()) {
-            return false;
+        return onlyAt != null && gear.matches(stack, onlyAt);
+    }
+
+    /** Whether the player carries or wears this upgrade's gear at this tier or higher, which unlocks researching it. */
+    public boolean hasGear(Player player, Oad2Tier tier) {
+        if (gear == Gear.NONE) {
+            return true;
         }
-        return switch (gear) {
-            case HELMET -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.HEAD;
-            case CHESTPLATE -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.CHEST;
-            case LEGGINGS -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.LEGS;
-            case BOOTS -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.FEET;
-            case WEAPONS, HOLSTER -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS);
-            case PICKAXE, PICKAXE_CARRIED -> stack.is(ItemTags.PICKAXES);
-            case HOE -> stack.is(ItemTags.HOES);
-            default -> false;
-        };
+        for (ItemStack stack : player.getInventory()) {
+            if (gear.matches(stack, tier)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Component description() {

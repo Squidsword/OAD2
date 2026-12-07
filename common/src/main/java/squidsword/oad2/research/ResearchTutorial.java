@@ -157,12 +157,27 @@ final class ResearchTutorial {
         return List.of(
                 new Step(ResearchTab.OVERVIEW, () -> List.of(tabSpotlight(tierTab)), Component.translatable("research.oad2.tutorial.discovered", gem),
                         Component.translatable("research.oad2.tutorial.discovered.pickaxe", gem, ResearchWidgets.name(Oad2Items.previousMaterial(tier)))),
-                new Step(tierTab, this::discoverySpotlights, Component.translatable("research.oad2.tutorial.discovered.veins",
-                        plural(Oad2Items.previousMaterial(tier)), plural(ResearchTierPane.previousOre(tier)))),
+                new Step(tierTab, this::discoverySpotlights, veinsStep(tier, gem)),
                 new Step(tierTab, List::of, Component.translatable("research.oad2.tutorial.upgrade", ResearchWidgets.name(Oad2Items.UPGRADE_TEMPLATES.get(tier)),
-                        Component.literal(gem.getString() + "s").withColor(ResearchWidgets.opaque(tier.nameColor())), gem),
+                        Component.literal(gem.getString() + "s").withColor(ResearchWidgets.opaque(tier.nameColor())), gem,
+                        tier.previous().map(previous -> ResearchWidgets.name(Oad2Items.MATERIALS.get(previous))).orElse(Component.literal("Netherite")),
+                        ResearchWidgets.name(tier.previous().map(Oad2Items.UPGRADE_TEMPLATES::get).orElse(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE))),
                         Component.translatable("research.oad2.tutorial.upgrade.note"),
                         List.of(ResearchPicture.template(tier), ResearchPicture.smithing(tier, "pickaxe"))));
+    }
+
+    /** Ores mined before the tier unlocked already count, so a head start says how far they brought its rarity down. */
+    private Component veinsStep(Oad2Tier tier, Component gem) {
+        int mined = screen.research().mined(tier);
+        Item material = Oad2Items.previousMaterial(tier);
+        Item ore = ResearchTierPane.previousOre(tier);
+        if (mined == 0) {
+            return Component.translatable("research.oad2.tutorial.discovered.veins", plural(material), plural(ore));
+        }
+        String oreName = ResearchWidgets.name(ore).getString();
+        return Component.translatable("research.oad2.tutorial.discovered.head_start", mined, mined == 1 ? oreName : oreName + "s", gem,
+                ResearchTierPane.RARITY_FORMAT.format(ResearchDiscovery.rarity(mined)), ResearchWidgets.name(material),
+                ResearchTierPane.RARITY_FORMAT.format(ResearchDiscovery.rarity(0)));
     }
 
     /** Both steps stay on the mastered tier's lore and point at tabs. */

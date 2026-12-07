@@ -176,6 +176,31 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void upgradeLockedWithoutGear(GameTestHelper helper) {
+        ResearchGameTests.upgradesStayLockedWithoutTheirGear(helper);
+    }
+
+    @GameTest
+    public void upgradeUnlockedByGear(GameTestHelper helper) {
+        ResearchGameTests.carryingGearUnlocksItsUpgrades(helper);
+    }
+
+    @GameTest
+    public void upgradeUnlockedByHigherTier(GameTestHelper helper) {
+        ResearchGameTests.higherTierGearUnlocksLowerTierUpgrades(helper);
+    }
+
+    @GameTest
+    public void upgradeRelocksWhenStored(GameTestHelper helper) {
+        ResearchGameTests.storingGearRelocksItsUpgrades(helper);
+    }
+
+    @GameTest
+    public void upgradeLockedOnServer(GameTestHelper helper) {
+        ResearchGameTests.tableRejectsLockedUpgrades(helper);
+    }
+
+    @GameTest
     public void tutorialsSeen(GameTestHelper helper) {
         ResearchGameTests.tutorialButtonsMarkEachTutorialSeen(helper);
     }
@@ -263,6 +288,11 @@ public class Oad2FabricGameTests {
     @GameTest
     public void siphonFalloff(GameTestHelper helper) {
         ResearchGameTests.siphonPullFadesOverSixteenBlocks(helper);
+    }
+
+    @GameTest
+    public void templateBases(GameTestHelper helper) {
+        ResearchGameTests.previousTemplatesUpgradeIntoTheNextOne(helper);
     }
 
     @GameTest

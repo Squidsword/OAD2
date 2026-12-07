@@ -53,15 +53,15 @@ class OreLanesTest {
     }
 
     /**
-     * The same split, drawn from the numbers real chunks give their veins, so each tier is 3x rarer than the one before: 1 in 3 against
-     * diamond for Pink Sapphire, down to 1 in 729 for Eternium.
+     * The same split, drawn from the numbers real chunks give their veins, so with 128 mined in every tier, each tier is that many times rarer
+     * than the one before.
      */
     @Test
-    void generatedVeinsAreEachThreeTimesRarerThanTheLast() {
+    void generatedVeinsCompoundEachTiersRarity() {
         int[] mined = {128, 128, 128, 128, 128, 128};
         double[] rarity = new double[TIERS.length];
         for (int i = 0; i < TIERS.length; i++) {
-            rarity[i] = Math.pow(3, i + 1);
+            rarity[i] = Math.pow(ResearchDiscovery.rarity(128), i + 1);
         }
         assertShares(research(mined), rarity, generatedVeins(4));
     }

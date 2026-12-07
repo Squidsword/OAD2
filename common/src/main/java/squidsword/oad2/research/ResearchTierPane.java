@@ -28,7 +28,7 @@ final class ResearchTierPane {
 
     private static final int SECTION_HEIGHT = 16;
     private static final int DISCOVERY_HEIGHT = 38;
-    private static final DecimalFormat RARITY_FORMAT = new DecimalFormat("0.#");
+    static final DecimalFormat RARITY_FORMAT = new DecimalFormat("0.#");
     private static final DecimalFormat TOTAL_FORMAT = new DecimalFormat("0.0#");
     private static final int REVIEW_BUTTON_WIDTH = 100;
     /** Mastered tiers the player switched to their upgrades. They stay there until the player goes back to the lore. */
@@ -232,9 +232,14 @@ final class ResearchTierPane {
             return;
         }
         boolean enabled = ResearchTableMenu.canUpgrade(tier, upgrade, minecraft.player);
-        boolean hovered = enabled && ResearchWidgets.isInside(mouseX, mouseY, buttonX, buttonY, ResearchWidgets.UPGRADE_BUTTON_WIDTH, ResearchWidgets.UPGRADE_BUTTON_HEIGHT)
+        boolean over = ResearchWidgets.isInside(mouseX, mouseY, buttonX, buttonY, ResearchWidgets.UPGRADE_BUTTON_WIDTH, ResearchWidgets.UPGRADE_BUTTON_HEIGHT)
                 && screen.inView(mouseX, mouseY);
-        ResearchWidgets.extractCostButton(graphics, font, minecraft.player, tier, upgrade.cost(level + 1), enabled, hovered, color, buttonX, buttonY);
+        ResearchWidgets.extractCostButton(graphics, font, minecraft.player, tier, upgrade.cost(level + 1), enabled, enabled && over, color, buttonX, buttonY);
+        if (over && !upgrade.hasGear(minecraft.player, tier)) {
+            Component requires = Component.translatable("research.oad2.requires_gear", ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), upgrade.gear().displayName())
+                    .withColor(ResearchWidgets.MISSING);
+            graphics.setTooltipForNextFrame(font, font.split(requires, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
+        }
     }
 
     private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height, int mouseX, int mouseY) {

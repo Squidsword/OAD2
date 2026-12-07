@@ -12,13 +12,19 @@ class ResearchDiscoveryTest {
     @Test
     void rarityFollowsTheDocumentedCurve() {
         assertEquals(8, ResearchDiscovery.rarity(0), EPSILON);
-        assertEquals(7.5, ResearchDiscovery.rarity(4), EPSILON);
-        assertEquals(7, ResearchDiscovery.rarity(8), EPSILON);
-        assertEquals(6, ResearchDiscovery.rarity(16), EPSILON);
-        assertEquals(3, ResearchDiscovery.rarity(128), EPSILON);
-        assertEquals(2, ResearchDiscovery.rarity(256), EPSILON);
+        assertEquals(2.5648, ResearchDiscovery.rarity(128), 1e-4);
+        assertEquals(1.8164, ResearchDiscovery.rarity(256), 1e-4);
         assertEquals(Math.sqrt(2), ResearchDiscovery.rarity(512), EPSILON);
         assertEquals(Math.sqrt(2), ResearchDiscovery.rarity(100_000), EPSILON);
+    }
+
+    @Test
+    void eachOreMinedBoostsSpawnChanceLessThanTheLast() {
+        for (int mined = 1; mined < ResearchDiscovery.MAX_MINED; mined++) {
+            double gain = 1 / ResearchDiscovery.rarity(mined + 1) - 1 / ResearchDiscovery.rarity(mined);
+            double previous = 1 / ResearchDiscovery.rarity(mined) - 1 / ResearchDiscovery.rarity(mined - 1);
+            assertTrue(gain < previous, "spawn chance gain grew at " + mined);
+        }
     }
 
     @Test

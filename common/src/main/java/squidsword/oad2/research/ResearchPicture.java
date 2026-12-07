@@ -56,7 +56,7 @@ sealed interface ResearchPicture {
     }
 
     static Grid template(Oad2Tier tier) {
-        return templateGrid(tier, vanilla("netherite_upgrade_smithing_template"), 1);
+        return templateGrid(tier, tier.previous().map(ResearchPicture::templateId).orElse(vanilla("netherite_upgrade_smithing_template")), 1);
     }
 
     /** Seven more gems around a template make two. */

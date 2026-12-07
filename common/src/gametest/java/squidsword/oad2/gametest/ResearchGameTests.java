@@ -72,6 +72,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import squidsword.oad2.Constants;
 import java.util.Optional;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import java.util.Set;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
@@ -804,6 +806,7 @@ public final class ResearchGameTests {
     public static void upgradesCostTheTiersOwnGem(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
+        player.getInventory().add(new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SWORD)));
         ResearchTableMenu menu = new ResearchTableMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
         Item pinkSapphire = Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE);
         int button = ResearchTableMenu.upgradeButton(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT);
@@ -817,6 +820,54 @@ public final class ResearchGameTests {
         helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 0, "Diamonds taken");
         helper.assertValueEqual(player.getInventory().countItem(pinkSapphire), 0, "Pink Sapphire taken");
         helper.assertValueEqual(Services.PLATFORM.getResearch(player).level(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT), 1, "Combat level");
+        helper.succeed();
+    }
+
+    /** Prospector stays locked without a Pink Sapphire pickaxe, even with the materials. A Netherite pickaxe or a Pink Sapphire sword isn't one. */
+    public static void upgradesStayLockedWithoutTheirGear(GameTestHelper helper) {
+        Player player = canAffordProspector(helper);
+        player.getInventory().add(new ItemStack(Items.NETHERITE_PICKAXE));
+        player.getInventory().add(new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SWORD)));
+        helper.assertFalse(ResearchTableMenu.canUpgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR, player), "Prospector without a Pink Sapphire pickaxe");
+        helper.succeed();
+    }
+
+    /** Carrying a Pink Sapphire pickaxe unlocks Prospector, but not Black Opal's Deepdelve. */
+    public static void carryingGearUnlocksItsUpgrades(GameTestHelper helper) {
+        Player player = canAffordProspector(helper);
+        player.getInventory().add(new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE)));
+        helper.assertTrue(ResearchTableMenu.canUpgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR, player), "Prospector with a Pink Sapphire pickaxe");
+        helper.assertFalse(ResearchUpgrade.DEEPDELVE.hasGear(player, Oad2Tier.BLACK_OPAL), "Deepdelve with a Pink Sapphire pickaxe");
+        helper.succeed();
+    }
+
+    /** Higher tier gear unlocks lower tier upgrades, and worn armor counts as carried. */
+    public static void higherTierGearUnlocksLowerTierUpgrades(GameTestHelper helper) {
+        Player player = canAffordProspector(helper);
+        player.getInventory().add(new ItemStack(tool(Oad2Tier.ETERNIUM, Oad2ToolType.PICKAXE)));
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.HELMET)));
+        helper.assertTrue(ResearchTableMenu.canUpgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR, player), "Prospector with an Eternium pickaxe");
+        helper.assertTrue(ResearchUpgrade.FORESIGHT.hasGear(player, Oad2Tier.PINK_SAPPHIRE), "Foresight with an Eternium helmet");
+        helper.succeed();
+    }
+
+    /** Storing the gear relocks its upgrades, since the lock checks what the player has on them right now. */
+    public static void storingGearRelocksItsUpgrades(GameTestHelper helper) {
+        Player player = canAffordProspector(helper);
+        player.getInventory().add(new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE)));
+        helper.assertTrue(ResearchTableMenu.canUpgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR, player), "Prospector with the pickaxe");
+        player.getInventory().removeItem(player.getInventory().findSlotMatchingItem(new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE))), 1);
+        helper.assertFalse(ResearchTableMenu.canUpgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR, player), "Prospector after storing the pickaxe");
+        helper.succeed();
+    }
+
+    /** The table refuses a locked upgrade and takes nothing, even when the client asks for it. */
+    public static void tableRejectsLockedUpgrades(GameTestHelper helper) {
+        Player player = canAffordProspector(helper);
+        ResearchTableMenu menu = new ResearchTableMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        helper.assertFalse(menu.clickMenuButton(player, ResearchTableMenu.upgradeButton(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR)), "Locked Prospector");
+        helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), ResearchUpgrade.PROSPECTOR.cost(1), "Diamonds kept");
+        helper.assertValueEqual(Services.PLATFORM.getResearch(player).level(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR), 0, "Prospector level");
         helper.succeed();
     }
 
@@ -1403,8 +1454,42 @@ public final class ResearchGameTests {
         return player;
     }
 
+    /** Pink Sapphire discovered, with the diamonds and gem for Prospector's first level but no gear. */
+    private static Player canAffordProspector(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
+        player.getInventory().add(new ItemStack(Items.DIAMOND, ResearchUpgrade.PROSPECTOR.cost(1)));
+        player.getInventory().add(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE)));
+        return player;
+    }
+
     private static ResearchData research(Oad2Tier tier, ResearchUpgrade upgrade) {
         return ResearchData.EMPTY.upgrade(tier, upgrade);
+    }
+
+    /** A tier's template crafts only from the previous tier's template, and the first tier's from a Netherite Upgrade. */
+    public static void previousTemplatesUpgradeIntoTheNextOne(GameTestHelper helper) {
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            Item template = Oad2Items.UPGRADE_TEMPLATES.get(tier);
+            Item previous = tier.previous().map(Oad2Items.UPGRADE_TEMPLATES::get).orElse(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
+            helper.assertTrue(craftTemplate(helper, tier, previous).filter(stack -> stack.is(template)).isPresent(), "No " + tier + " template from " + previous);
+            for (Oad2Tier other : Oad2Tier.values()) {
+                Item base = Oad2Items.UPGRADE_TEMPLATES.get(other);
+                if (base != previous && other != tier) {
+                    helper.assertTrue(craftTemplate(helper, tier, base).isEmpty(), tier + " template crafted from a " + other + " one");
+                }
+            }
+            if (tier.previous().isPresent()) {
+                helper.assertTrue(craftTemplate(helper, tier, Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).isEmpty(), tier + " template crafted from a Netherite Upgrade");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static Optional<ItemStack> craftTemplate(GameTestHelper helper, Oad2Tier tier, Item base) {
+        ItemStack gem = new ItemStack(Oad2Items.MATERIALS.get(tier));
+        CraftingInput input = CraftingInput.of(3, 3, List.of(gem, new ItemStack(base), gem, gem, new ItemStack(Items.COBBLED_DEEPSLATE), gem, gem, gem, gem));
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input));
     }
 
     private static Item tool(Oad2Tier tier, Oad2ToolType type) {
