@@ -35,3 +35,7 @@ side = "BOTH"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# Lithium replaces TemptingSensor.doTick, which Herder hooks
+["lithium:options"]
+"mixin.ai.sensor.replace_streams.tempting" = false
