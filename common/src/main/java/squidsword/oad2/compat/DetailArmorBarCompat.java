@@ -5,6 +5,7 @@ import com.redlimerl.detailab.api.DetailArmorBarAPI;
 import com.redlimerl.detailab.api.render.ArmorBarRenderManager;
 import com.redlimerl.detailab.api.render.BarRenderManager.Texture;
 import com.redlimerl.detailab.api.render.TextureOffset;
+import com.redlimerl.detailab.config.DetailArmorBarConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -29,9 +30,13 @@ public final class DetailArmorBarCompat {
     private static final Identifier ARMOR_EMPTY = Identifier.withDefaultNamespace("hud/armor_empty");
     /** Each tier's icons sit side by side: full, left half, right half. */
     private static final int ICONS_WIDTH = 27 * Oad2Tier.values().length;
+    /** Its own overflow setting, added in 5.3.3. Older versions always stack armor past 20 into the bar. */
+    private static final boolean HAS_OVERFLOW_SETTING = hasOverflowSetting();
 
     public static void register() {
-        DetailArmorBar.getConfig().getOptions().toggleArmorOverflow = false;
+        if (HAS_OVERFLOW_SETTING) {
+            DetailArmorBar.getConfig().getOptions().toggleArmorOverflow = false;
+        }
         Texture outline = new Texture(OUTLINES, 128, 128, new TextureOffset(9, 0));
         Texture outlineHalf = new Texture(OUTLINES, 128, 128, new TextureOffset(27, 0));
         for (Oad2Tier tier : Oad2Tier.values()) {
@@ -72,8 +77,17 @@ public final class DetailArmorBarCompat {
         graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, 27 * tier.ordinal() + column, 0, 9, 9, ICONS_WIDTH, 9);
     }
 
-    /** Players can turn its overflow back on in its settings, and then it draws armor past 20 instead of OAD2. */
+    /** Players can turn its overflow back on in its settings, and then it draws armor past 20 instead of OAD2. Versions before 5.3.3 always draw it. */
     public static boolean drawsOverflow() {
-        return DetailArmorBar.getConfig().getOptions().toggleArmorOverflow;
+        return !HAS_OVERFLOW_SETTING || DetailArmorBar.getConfig().getOptions().toggleArmorOverflow;
+    }
+
+    private static boolean hasOverflowSetting() {
+        try {
+            DetailArmorBarConfig.Options.class.getField("toggleArmorOverflow");
+            return true;
+        } catch (NoSuchFieldException e) {
+            return false;
+        }
     }
 }
