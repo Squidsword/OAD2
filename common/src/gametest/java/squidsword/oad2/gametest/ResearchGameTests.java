@@ -5,6 +5,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.food.FoodData;
+import net.minecraft.world.item.enchantment.effects.ApplyExhaustion;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -21,6 +24,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import squidsword.oad2.research.Prospector;
+import squidsword.oad2.registry.Oad2Components;
+import squidsword.oad2.registry.Oad2Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.FarmlandBlock;
@@ -33,6 +38,7 @@ import squidsword.oad2.research.Barbed;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -49,6 +55,8 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -98,7 +106,6 @@ import squidsword.oad2.research.Defense;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchTableMenu;
-import squidsword.oad2.research.Everburn;
 import squidsword.oad2.research.Foresight;
 import squidsword.oad2.research.Horsemanship;
 import squidsword.oad2.research.Quickfire;
@@ -187,6 +194,28 @@ public final class ResearchGameTests {
             helper.assertValueEqual(full - molten.getHealth(), 5.0F, "Molten Edge burn damage");
             helper.succeed();
         });
+    }
+
+    /** A Flame arrow from a researched shooter passes Molten Edge's faster fire to what it hits. */
+    public static void moltenEdgeQuickensFlame(GameTestHelper helper) {
+        helper.assertFalse(flameArrowHits(helper, ResearchData.EMPTY), "Flame arrow without research");
+        helper.assertTrue(flameArrowHits(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_EDGE)), "Flame arrow with Molten Edge");
+        helper.succeed();
+    }
+
+    private static boolean flameArrowHits(GameTestHelper helper, ResearchData research) {
+        Player shooter = player(helper, research, EquipmentSlot.MAINHAND, Items.BOW);
+        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK);
+        Arrow arrow = new Arrow(helper.getLevel(), shooter, new ItemStack(Items.ARROW), shooter.getMainHandItem());
+        new Ignite(LevelBasedValue.constant(100)).apply(helper.getLevel(), 1, new EnchantedItemInUse(shooter.getMainHandItem(), EquipmentSlot.MAINHAND, shooter), arrow, arrow.position());
+        try {
+            Method onHitEntity = AbstractArrow.class.getDeclaredMethod("onHitEntity", EntityHitResult.class);
+            onHitEntity.setAccessible(true);
+            onHitEntity.invoke(arrow, new EntityHitResult(pig));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return ((MoltenEdge.Burning) pig).oad2$isMoltenBurning();
     }
 
     /**
@@ -451,19 +480,19 @@ public final class ResearchGameTests {
         return (Foresight.Clues) menu;
     }
 
-    /** Coal placed through the furnace screen by a researched player in an Empyrium helmet burns 2400 ticks instead of 1600. */
+    /** Coal placed through the furnace screen by a researched player in a Pink Sapphire chestplate burns 2240 ticks instead of 1600. */
     public static void everburnLengthensFuel(GameTestHelper helper) {
-        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.HELMET);
-        helper.assertValueEqual(burnTime(helper, ResearchData.EMPTY, helmet), 1600, "Unresearched coal burn time");
-        helper.assertValueEqual(burnTime(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.EVERBURN), helmet), Everburn.burnTime(1600), "Everburn coal burn time");
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
+        helper.assertValueEqual(burnTime(helper, ResearchData.EMPTY, chestplate), 1600, "Unresearched coal burn time");
+        helper.assertValueEqual(burnTime(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.EVERBURN), chestplate), 2240, "Everburn coal burn time");
         helper.succeed();
     }
 
-    private static int burnTime(GameTestHelper helper, ResearchData research, Item helmet) {
+    private static int burnTime(GameTestHelper helper, ResearchData research, Item chestplate) {
         helper.setBlock(BLOCK, Blocks.AIR);
         helper.setBlock(BLOCK, Blocks.FURNACE);
         AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(BLOCK, AbstractFurnaceBlockEntity.class);
-        Player player = player(helper, research, EquipmentSlot.HEAD, helmet);
+        Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
         player.containerMenu = furnace.createMenu(1, player.getInventory(), player);
         furnace.setItem(0, new ItemStack(Items.RAW_IRON));
         furnace.setItem(1, new ItemStack(Items.COAL));
@@ -487,24 +516,28 @@ public final class ResearchGameTests {
         ResearchData softLanding = research(Oad2Tier.AETHERITE, ResearchUpgrade.SOFT_LANDING);
         helper.assertTrue(tramples(helper, ResearchData.EMPTY, false), "Aetherite boots without research");
         helper.assertFalse(tramples(helper, softLanding, false), "Soft Landing under Aetherite boots");
+        helper.assertTrue(tramples(helper, ResearchData.EMPTY, true), "Mount without research");
+        helper.assertFalse(tramples(helper, softLanding, true), "Mount under a Soft Landing rider");
         helper.succeed();
     }
 
-    private static boolean tramples(GameTestHelper helper, ResearchData research, boolean featherFalling) {
+    private static boolean tramples(GameTestHelper helper, ResearchData research, boolean mounted) {
         helper.setBlock(BLOCK, Blocks.FARMLAND);
-        ItemStack boots = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.BOOTS));
-        if (featherFalling) {
-            boots.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FEATHER_FALLING), 1);
-        }
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.FEET, boots);
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.BOOTS)));
+        Entity lander = player;
+        if (mounted) {
+            lander = helper.spawn(EntityTypes.PIG, BLOCK.above());
+            player.startRiding(lander, true, false);
+        }
         BlockPos pos = helper.absolutePos(BLOCK);
-        Blocks.FARMLAND.fallOn(helper.getLevel(), helper.getLevel().getBlockState(pos), pos, player, 10);
+        Blocks.FARMLAND.fallOn(helper.getLevel(), helper.getLevel().getBlockState(pos), pos, lander, 10);
+        lander.discard();
         return !helper.getLevel().getBlockState(pos).is(Blocks.FARMLAND);
     }
 
-    /** An Infinity bow keeps tipped arrows when an Aetherite sword is carried with Fletcher; otherwise each shot uses one up. */
+    /** An Infinity bow keeps tipped arrows with Fletcher; otherwise each shot uses one up. */
     public static void fletcherExtendsInfinity(GameTestHelper helper) {
         ResearchData fletcher = research(Oad2Tier.AETHERITE, ResearchUpgrade.FLETCHER);
         helper.assertValueEqual(arrowsLeft(helper, ResearchData.EMPTY, true, Items.TIPPED_ARROW), 4, "Tipped arrows without research");
@@ -514,17 +547,15 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** An Infinity bow takes a Mending book at an anvil with Everdraw and an Eternium sword carried, not without research or with an Empyrium one. */
+    /** An Infinity bow takes a Mending book at an anvil with Everdraw, not without it. */
     public static void everdrawCombinesInfinityAndMending(GameTestHelper helper) {
-        ResearchData everdraw = research(Oad2Tier.ETERNIUM, ResearchUpgrade.EVERDRAW);
-        helper.assertFalse(bowTakesMending(helper, ResearchData.EMPTY, Oad2Tier.ETERNIUM), "Mending without research");
-        helper.assertTrue(bowTakesMending(helper, everdraw, Oad2Tier.ETERNIUM), "Mending with Everdraw");
-        helper.assertFalse(bowTakesMending(helper, everdraw, Oad2Tier.EMPYRIUM), "Everdraw with an Empyrium sword");
+        helper.assertFalse(bowTakesMending(helper, ResearchData.EMPTY), "Mending without research");
+        helper.assertTrue(bowTakesMending(helper, research(Oad2Tier.ETERNIUM, ResearchUpgrade.EVERDRAW)), "Mending with Everdraw");
         helper.succeed();
     }
 
-    private static boolean bowTakesMending(GameTestHelper helper, ResearchData research, Oad2Tier tier) {
-        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(tier, Oad2ToolType.SWORD));
+    private static boolean bowTakesMending(GameTestHelper helper, ResearchData research) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.AIR);
         var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         ItemStack bow = new ItemStack(Items.BOW);
         bow.enchant(enchantments.getOrThrow(Enchantments.INFINITY), 1);
@@ -547,7 +578,7 @@ public final class ResearchGameTests {
     }
 
     private static int arrowsLeft(GameTestHelper helper, ResearchData research, boolean infinity, Item arrow) {
-        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.AETHERITE, Oad2ToolType.SWORD));
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.BOW);
         ItemStack bow = new ItemStack(Items.BOW);
         if (infinity) {
             bow.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), 1);
@@ -675,18 +706,54 @@ public final class ResearchGameTests {
         return player.totalExperience;
     }
 
-    /** Vanilla drops 100 of a level-30 player's 1395 points on death; researched Pink Sapphire boots drop them all. */
-    public static void afterglowDropsAllExperience(GameTestHelper helper) {
+    /** Three enchanting levels at level 30 record 306 points. Vanilla pays Sharpness I's 1; researched Pink Sapphire boots add 60% of the record. */
+    public static void salvageRefundsSpentExperience(GameTestHelper helper) {
         Item boots = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS);
-        helper.assertValueEqual(deathExperience(helper, ResearchData.EMPTY, boots), 100, "Death experience without research");
-        helper.assertValueEqual(deathExperience(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.AFTERGLOW), boots), 1395, "Death experience with Afterglow");
+        helper.assertValueEqual(groundExperience(helper, ResearchData.EMPTY, boots), 1, "Grindstone experience without research");
+        helper.assertValueEqual(groundExperience(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SALVAGE), boots), 185, "Grindstone experience with Salvage");
         helper.succeed();
     }
 
-    private static int deathExperience(GameTestHelper helper, ResearchData research, Item boots) {
+    private static int groundExperience(GameTestHelper helper, ResearchData research, Item boots) {
         Player player = player(helper, research, EquipmentSlot.FEET, boots);
         player.giveExperienceLevels(30);
-        return player.getExperienceReward(helper.getLevel(), null);
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1);
+        player.onEnchantmentPerformed(sword, 3);
+        GrindstoneMenu grindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        grindstone.getSlot(0).set(sword);
+        ItemStack result = grindstone.getSlot(2).getItem();
+        helper.assertFalse(result.has(Oad2Components.EXPERIENCE_SPENT), "Ground sword keeps its record");
+        grindstone.getSlot(2).onTake(player, result);
+        List<ExperienceOrb> orbs = helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, new AABB(helper.absolutePos(BLOCK)).inflate(2));
+        orbs.forEach(ExperienceOrb::discard);
+        return orbs.stream().mapToInt(orb -> orb.getValue() * mergedCount(orb)).sum();
+    }
+
+    /** Award merges same-valued orbs into one, counted in a private field. */
+    private static int mergedCount(ExperienceOrb orb) {
+        try {
+            Field count = ExperienceOrb.class.getDeclaredField("count");
+            count.setAccessible(true);
+            return count.getInt(orb);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** An anvil's result carries both inputs' records. A level-0 player pays no points, so the sum is exact. */
+    public static void salvageRecordsCarryThroughAnvils(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.set(Oad2Components.EXPERIENCE_SPENT, 100);
+        ItemStack book = EnchantmentHelper.createBook(new EnchantmentInstance(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1));
+        book.set(Oad2Components.EXPERIENCE_SPENT, 50);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        anvil.getSlot(0).set(sword);
+        anvil.getSlot(1).set(book);
+        anvil.createResult();
+        helper.assertValueEqual(anvil.getSlot(2).getItem().get(Oad2Components.EXPERIENCE_SPENT), 150, "Anvil result record");
+        helper.succeed();
     }
 
     /** Off the ground, stone mines 5x slower, unless researched Aetherite leggings are worn. */
@@ -1230,7 +1297,7 @@ public final class ResearchGameTests {
     }
 
     /**
-     * Fifteen ticks of draw is a 69% power shot, but with Marksman and an Aetherite sword holstered it counts as 21: a full-power critical
+     * Fifteen ticks of draw is a 69% power shot, but with Marksman it counts as 21: a full-power critical
      * arrow. A crossbow loads in 18 ticks instead of 25.
      */
     public static void marksmanDrawsFaster(GameTestHelper helper) {
@@ -1242,20 +1309,19 @@ public final class ResearchGameTests {
         assertNear(helper, (float) plain.getDeltaMovement().length(), 3 * BowItem.getPowerForTime(15), 0.1F, "Plain arrow speed");
         assertNear(helper, (float) researched.getDeltaMovement().length(), 3, 0.1F, "Marksman arrow speed");
 
-        helper.assertValueEqual(CrossbowItem.getChargeDuration(new ItemStack(Items.CROSSBOW), holstering(helper, ResearchData.EMPTY)), 25, "Crossbow charge");
-        helper.assertValueEqual(CrossbowItem.getChargeDuration(new ItemStack(Items.CROSSBOW), holstering(helper, marksman)), 18, "Marksman crossbow charge");
+        helper.assertValueEqual(CrossbowItem.getChargeDuration(new ItemStack(Items.CROSSBOW), archer(helper, ResearchData.EMPTY)), 25, "Crossbow charge");
+        helper.assertValueEqual(CrossbowItem.getChargeDuration(new ItemStack(Items.CROSSBOW), archer(helper, marksman)), 18, "Marksman crossbow charge");
         helper.succeed();
     }
 
-    private static Player holstering(GameTestHelper helper, ResearchData research) {
+    private static Player archer(GameTestHelper helper, ResearchData research) {
         Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.BOW);
-        player.getInventory().setItem(20, new ItemStack(tool(Oad2Tier.AETHERITE, Oad2ToolType.SWORD)));
         player.getInventory().setItem(21, new ItemStack(Items.ARROW, 8));
         return player;
     }
 
     private static AbstractArrow shoot(GameTestHelper helper, ResearchData research, int ticks) {
-        Player player = holstering(helper, research);
+        Player player = archer(helper, research);
         Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
         player.snapTo(feet.x, feet.y, feet.z, 0, 0);
         ItemStack bow = player.getMainHandItem();
@@ -1298,33 +1364,83 @@ public final class ResearchGameTests {
     }
 
     /**
-     * Vanilla tempts from 10 blocks. A cow's goal and a goat's sensor pick a player 15 blocks away holding wheat only under a researched Mythril
+     * Vanilla tempts from 10 blocks. A cow's goal and a goat's sensor pick a player 25 blocks away holding wheat only under a researched Mythril
      * helmet, and a plain player at 12 doesn't beat that Herder to the goat.
      */
     @SuppressWarnings("removal")
-    public static void herderTemptsFromTwiceAsFar(GameTestHelper helper) {
+    public static void herderTemptsFromThriceAsFar(GameTestHelper helper) {
         ResearchData herder = research(Oad2Tier.MYTHRIL, ResearchUpgrade.HERDER);
-        helper.assertFalse(cowTempted(helper, ResearchData.EMPTY), "A cow followed a plain player from 15 blocks");
-        helper.assertTrue(cowTempted(helper, herder), "A cow ignored a Herder player 15 blocks away");
+        helper.assertFalse(cowTempted(helper, ResearchData.EMPTY), "A cow followed a plain player from 25 blocks");
+        helper.assertTrue(cowTempted(helper, herder), "A cow ignored a Herder player 25 blocks away");
 
         Goat goat = helper.spawnWithNoFreeWill(EntityTypes.GOAT, BLOCK);
-        ServerPlayer far = tempter(helper, ResearchData.EMPTY, goat, 15);
-        helper.assertTrue(goatTempter(helper, goat).isEmpty(), "A goat followed a plain player from 15 blocks");
+        ServerPlayer far = tempter(helper, ResearchData.EMPTY, goat, 25);
+        helper.assertTrue(goatTempter(helper, goat).isEmpty(), "A goat followed a plain player from 25 blocks");
         far.connection.disconnect(Component.empty());
-        ServerPlayer farHerder = tempter(helper, herder, goat, 15);
+        ServerPlayer farHerder = tempter(helper, herder, goat, 25);
         ServerPlayer near = tempter(helper, ResearchData.EMPTY, goat, 12);
-        helper.assertTrue(goatTempter(helper, goat).filter(farHerder::equals).isPresent(), "A goat didn't follow the Herder player 15 blocks away");
+        helper.assertTrue(goatTempter(helper, goat).filter(farHerder::equals).isPresent(), "A goat didn't follow the Herder player 25 blocks away");
         farHerder.connection.disconnect(Component.empty());
         near.connection.disconnect(Component.empty());
         goat.discard();
         helper.succeed();
     }
 
+    /** The first ore needs the tier before it, like every other: a Netherite pickaxe, not a diamond one. */
+    public static void pinkSapphireOreNeedsNetherite(GameTestHelper helper) {
+        for (Block ore : List.of(Oad2Blocks.ORES.get(Oad2Tier.PINK_SAPPHIRE), Oad2Blocks.DEEPSLATE_ORES.get(Oad2Tier.PINK_SAPPHIRE))) {
+            helper.assertFalse(new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(ore.defaultBlockState()), "A diamond pickaxe harvests " + ore);
+            helper.assertTrue(new ItemStack(Items.NETHERITE_PICKAXE).isCorrectToolForDrops(ore.defaultBlockState()), "A Netherite pickaxe can't harvest " + ore);
+        }
+        helper.succeed();
+    }
+
+    public static void secondWindSparesLungeHunger(GameTestHelper helper) {
+        helper.assertValueEqual(lungeExhaustion(helper, ResearchData.EMPTY), 12F, "Lunge III without research");
+        helper.assertValueEqual(lungeExhaustion(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.SECOND_WIND)), 0F, "Lunge III with Second Wind");
+        helper.succeed();
+    }
+
+    private static float lungeExhaustion(GameTestHelper helper, ResearchData research) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, Oad2ToolType.SPEAR));
+        new ApplyExhaustion(LevelBasedValue.perLevel(4)).apply(helper.getLevel(), 3, new EnchantedItemInUse(player.getMainHandItem(), EquipmentSlot.MAINHAND, player), player, player.position());
+        try {
+            Field exhaustion = FoodData.class.getDeclaredField("exhaustionLevel");
+            exhaustion.setAccessible(true);
+            return exhaustion.getFloat(player.getFoodData());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Gravel falling onto a researched player in an Eternium helmet drops as an item; without research it lands on them as a block. */
+    public static void moltenCrownBreaksFallingBlocks(GameTestHelper helper) {
+        helper.assertTrue(gravelLandsOn(helper, ResearchData.EMPTY), "Gravel didn't land without research");
+        helper.assertFalse(gravelLandsOn(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_CROWN)), "Gravel landed on a Molten Crown player");
+        helper.assertItemEntityPresent(Items.GRAVEL);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    private static boolean gravelLandsOn(GameTestHelper helper, ResearchData research) {
+        helper.setBlock(BLOCK, Blocks.AIR);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, research);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.HELMET)));
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(BLOCK)));
+        FallingBlockEntity gravel = FallingBlockEntity.fall(helper.getLevel(), helper.absolutePos(BLOCK.above(3)), Blocks.GRAVEL.defaultBlockState());
+        for (int tick = 0; tick < 40 && gravel.isAlive(); tick++) {
+            gravel.tick();
+        }
+        player.connection.disconnect(Component.empty());
+        return helper.getLevel().getBlockState(helper.absolutePos(BLOCK)).is(Blocks.GRAVEL);
+    }
+
     /** Spawned with free will, since that's what keeps its goals. */
     @SuppressWarnings("removal")
     private static boolean cowTempted(GameTestHelper helper, ResearchData research) {
         Cow cow = helper.spawn(EntityTypes.COW, BLOCK);
-        ServerPlayer player = tempter(helper, research, cow, 15);
+        ServerPlayer player = tempter(helper, research, cow, 25);
         boolean tempted = cow.getGoalSelector().getAvailableGoals().stream().filter(goal -> goal.getGoal() instanceof TemptGoal).findFirst().orElseThrow().canUse();
         cow.discard();
         player.connection.disconnect(Component.empty());

@@ -15,6 +15,8 @@ import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import squidsword.oad2.research.Prospector;
+import squidsword.oad2.research.Salvage;
+import squidsword.oad2.registry.Oad2Components;
 import net.minecraft.world.item.enchantment.Enchantment;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -23,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import squidsword.oad2.research.Everdraw;
 import squidsword.oad2.research.Limitless;
@@ -66,6 +69,17 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         resultSlots.setItem(0, tooExpensive ? ItemStack.EMPTY : result);
         broadcastChanges();
         ci.cancel();
+    }
+
+    /** Salvage: the result carries both inputs' records plus the levels it costs. */
+    @ModifyArg(method = {"createResult", "createResultInternal"}, index = 1,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/ResultContainer;setItem(ILnet/minecraft/world/item/ItemStack;)V"))
+    private ItemStack oad2$recordAnvil(ItemStack result) {
+        if (!result.isEmpty() && !player.hasInfiniteMaterials()) {
+            result.set(Oad2Components.EXPERIENCE_SPENT, Salvage.spent(inputSlots.getItem(0)) + Salvage.spent(inputSlots.getItem(1)));
+            Salvage.record(result, player, cost.get());
+        }
+        return result;
     }
 
     /** Prospector: Fortune can combine past III, and a Fortune IV book keeps its level. */

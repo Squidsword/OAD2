@@ -3,7 +3,7 @@ package squidsword.oad2.research;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 
-/** Empyrium's Signature upgrade: fire lit by Fire Aspect on an Empyrium sword, axe or spear or better burns 40% faster. */
+/** Empyrium's Signature upgrade: fire lit by Fire Aspect on an Empyrium sword, axe or spear or better, or by Flame on any bow, burns 40% faster. */
 public final class MoltenEdge {
 
     /** Ticks between burn damage, down from vanilla's 20. */

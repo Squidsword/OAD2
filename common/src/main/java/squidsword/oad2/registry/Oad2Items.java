@@ -106,4 +106,9 @@ public final class Oad2Items {
     public static Item previousMaterial(Oad2Tier tier) {
         return tier.previous().map(MATERIALS::get).orElse(Items.DIAMOND);
     }
+
+    /** The pickaxe that mines this tier's ore: the previous tier's, or Netherite's for the first. */
+    public static Item previousPickaxe(Oad2Tier tier) {
+        return tier.previous().map(previous -> TOOLS.get(previous).get(Oad2ToolType.PICKAXE)).orElse(Items.NETHERITE_PICKAXE);
+    }
 }

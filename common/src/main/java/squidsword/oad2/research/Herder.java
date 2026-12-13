@@ -7,10 +7,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 
-/** Mythril's Signature upgrade, worn with a Mythril helmet or better: animals follow your held food from twice as far. */
+/** Mythril's Signature upgrade, worn with a Mythril helmet or better: animals follow your held food from thrice as far.
+ * Past their 16-block path range they walk partial paths, replanned as they close in. */
 public final class Herder {
 
-    public static final double RANGE = 2.0;
+    public static final double RANGE = 3.0;
     private static final TargetingConditions TEMPT_TARGETING = TargetingConditions.forNonCombat().ignoreLineOfSight();
 
     /** Tempting searches out to the Herder range, so this keeps everyone else at vanilla's. */

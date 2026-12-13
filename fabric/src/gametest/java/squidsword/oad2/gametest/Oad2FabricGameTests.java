@@ -176,8 +176,13 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void afterglow(GameTestHelper helper) {
-        ResearchGameTests.afterglowDropsAllExperience(helper);
+    public void salvage(GameTestHelper helper) {
+        ResearchGameTests.salvageRefundsSpentExperience(helper);
+    }
+
+    @GameTest
+    public void salvageAnvil(GameTestHelper helper) {
+        ResearchGameTests.salvageRecordsCarryThroughAnvils(helper);
     }
 
     @GameTest
@@ -291,8 +296,28 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void pinkSapphireOre(GameTestHelper helper) {
+        ResearchGameTests.pinkSapphireOreNeedsNetherite(helper);
+    }
+
+    @GameTest
+    public void secondWind(GameTestHelper helper) {
+        ResearchGameTests.secondWindSparesLungeHunger(helper);
+    }
+
+    @GameTest
+    public void moltenEdgeFlame(GameTestHelper helper) {
+        ResearchGameTests.moltenEdgeQuickensFlame(helper);
+    }
+
+    @GameTest
+    public void moltenCrown(GameTestHelper helper) {
+        ResearchGameTests.moltenCrownBreaksFallingBlocks(helper);
+    }
+
+    @GameTest
     public void herder(GameTestHelper helper) {
-        ResearchGameTests.herderTemptsFromTwiceAsFar(helper);
+        ResearchGameTests.herderTemptsFromThriceAsFar(helper);
     }
 
     @GameTest

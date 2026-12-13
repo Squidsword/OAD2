@@ -156,7 +156,7 @@ final class ResearchTutorial {
         ResearchTab tierTab = new ResearchTab.Ore(tier);
         return List.of(
                 new Step(ResearchTab.OVERVIEW, () -> List.of(tabSpotlight(tierTab)), Component.translatable("research.oad2.tutorial.discovered", gem),
-                        Component.translatable("research.oad2.tutorial.discovered.pickaxe", gem, ResearchWidgets.name(Oad2Items.previousMaterial(tier)))),
+                        Component.translatable("research.oad2.tutorial.discovered.pickaxe", gem, ResearchWidgets.name(Oad2Items.previousPickaxe(tier)))),
                 new Step(tierTab, this::discoverySpotlights, veinsStep(tier, gem)),
                 new Step(tierTab, List::of, Component.translatable("research.oad2.tutorial.upgrade", ResearchWidgets.name(Oad2Items.UPGRADE_TEMPLATES.get(tier)),
                         Component.literal(gem.getString() + "s").withColor(ResearchWidgets.opaque(tier.nameColor())), gem,

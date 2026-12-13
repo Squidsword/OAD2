@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
-import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.registry.Oad2Items;
 
 import java.util.List;
@@ -81,7 +80,7 @@ final class ResearchQuickstartPane {
     private static List<Section> sections(Oad2Tier tier) {
         Item gem = Oad2Items.MATERIALS.get(tier);
         Item previousGem = Oad2Items.previousMaterial(tier);
-        Item pickaxe = tier.previous().map(previous -> Oad2Items.TOOLS.get(previous).get(Oad2ToolType.PICKAXE)).orElse(Items.DIAMOND_PICKAXE);
+        Item pickaxe = Oad2Items.previousPickaxe(tier);
         int color = ResearchWidgets.opaque(tier.nameColor());
         int previousColor = tier.previous().map(previous -> ResearchWidgets.opaque(previous.nameColor())).orElse(ResearchWidgets.DIAMOND);
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();

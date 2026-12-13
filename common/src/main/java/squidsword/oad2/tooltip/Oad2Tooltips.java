@@ -23,12 +23,12 @@ import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
-import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.Salvage;
 
 import java.util.List;
 
@@ -38,11 +38,15 @@ public final class Oad2Tooltips {
     private static final int NETHERITE_COLOR = 0x9E8F99;
     private static final int WINGED_COLOR = 0xB4A7D6;
     private static final int LABEL_GRAY = 0xAAAAAA;
-    private static final int DIAMOND_AQUA = 0x55FFFF;
     private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
     private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
 
     public static void modify(ItemStack stack, List<Component> lines, Player player) {
+        int salvage = Salvage.shownRefund(stack, player);
+        if (salvage > 0) {
+            lines.add(Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research")))).append(" ")
+                    .append(Component.translatable("tooltip.oad2.salvage", salvage).withColor(Oad2Tier.PINK_SAPPHIRE.researchColor())));
+        }
         Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
         if (tier == null) {
             return;
@@ -120,18 +124,19 @@ public final class Oad2Tooltips {
     }
 
     private static Component requiresPickaxe(Oad2Tier tier) {
-        Item sprite = tier.previous().map(previous -> Oad2Items.TOOLS.get(previous).get(Oad2ToolType.PICKAXE)).orElse(Items.DIAMOND_PICKAXE);
-        int color = tier.previous().map(Oad2Tier::nameColor).orElse(DIAMOND_AQUA);
-        Component pickaxe = Component.translatable("tooltip.oad2.pickaxe", Component.translatable(Oad2Items.previousMaterial(tier).getDescriptionId()))
-                .withColor(color);
+        Item sprite = Oad2Items.previousPickaxe(tier);
+        int color = tier.previous().map(Oad2Tier::nameColor).orElse(NETHERITE_COLOR);
+        Component pickaxe = Component.translatable(sprite.getDescriptionId()).withColor(color);
         return Component.translatable("tooltip.oad2.requires").withColor(LABEL_GRAY)
                 .append(itemIcon(sprite))
                 .append(" ")
                 .append(pickaxe);
     }
 
+    /** The crossbow has no plain texture, only its draw states. */
     public static Component itemIcon(Item item) {
-        return Component.object(new AtlasSprite(ITEMS_ATLAS, BuiltInRegistries.ITEM.getKey(item).withPrefix("item/")));
+        String suffix = item == Items.CROSSBOW ? "_standby" : "";
+        return Component.object(new AtlasSprite(ITEMS_ATLAS, BuiltInRegistries.ITEM.getKey(item).withPath(path -> "item/" + path + suffix)));
     }
 
     /** A stat amount the way vanilla's attribute lines print it, with a % for percent stats. */

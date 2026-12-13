@@ -236,7 +236,9 @@ final class ResearchTierPane {
                 && screen.inView(mouseX, mouseY);
         ResearchWidgets.extractCostButton(graphics, font, minecraft.player, tier, upgrade.cost(level + 1), enabled, enabled && over, color, buttonX, buttonY);
         if (over && !upgrade.hasGear(minecraft.player, tier)) {
-            Component requires = Component.translatable("research.oad2.requires_gear", ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), upgrade.gear().displayName())
+            Component requires = (upgrade.gear().tiered()
+                    ? Component.translatable("research.oad2.requires_gear", ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), upgrade.gear().displayName())
+                    : Component.translatable("research.oad2.requires_untiered_gear", upgrade.gear().displayName()))
                     .withColor(ResearchWidgets.MISSING);
             graphics.setTooltipForNextFrame(font, font.split(requires, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
         }

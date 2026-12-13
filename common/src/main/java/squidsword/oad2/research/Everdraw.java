@@ -7,7 +7,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** Eternium's Signature upgrade, with an Eternium sword, axe or spear or better in the inventory: Infinity and Mending combine on a bow at an anvil. */
+/** Eternium's Signature upgrade, on any bow: Infinity and Mending combine on a bow at an anvil. */
 public final class Everdraw {
 
     public static boolean combines(Player player, ItemStack bow, Holder<Enchantment> enchantment, Holder<Enchantment> other) {

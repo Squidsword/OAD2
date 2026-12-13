@@ -2,6 +2,10 @@ package squidsword.oad2.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
+import squidsword.oad2.research.MoltenCrown;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -32,6 +36,15 @@ public abstract class HudMixin {
             .toList();
     @Unique
     private static final boolean OAD2_DETAIL_ARMOR_BAR = Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID);
+
+    /** Molten Crown: a red wash under the HUD while the camera is in lava. */
+    @Inject(method = "extractCameraOverlays", at = @At("HEAD"))
+    private void oad2$lavaTint(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.gameRenderer.mainCamera().getFluidInCamera() == FogType.LAVA && MoltenCrown.sees(minecraft.getCameraEntity())) {
+            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), MoltenCrown.LAVA_TINT);
+        }
+    }
 
     /** Armor above vanilla's 20, half an icon per point. On vanilla's grey bar, color alone reads as extra, so it layers over the row from the left. */
     @Inject(method = "extractArmor", at = @At("RETURN"))
