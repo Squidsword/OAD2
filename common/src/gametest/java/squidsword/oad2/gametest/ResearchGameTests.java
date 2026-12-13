@@ -483,6 +483,27 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
+    /** An Infinity bow takes a Mending book at an anvil with Everdraw and an Eternium sword carried, not without research or with an Empyrium one. */
+    public static void everdrawCombinesInfinityAndMending(GameTestHelper helper) {
+        ResearchData everdraw = research(Oad2Tier.ETERNIUM, ResearchUpgrade.EVERDRAW);
+        helper.assertFalse(bowTakesMending(helper, ResearchData.EMPTY, Oad2Tier.ETERNIUM), "Mending without research");
+        helper.assertTrue(bowTakesMending(helper, everdraw, Oad2Tier.ETERNIUM), "Mending with Everdraw");
+        helper.assertFalse(bowTakesMending(helper, everdraw, Oad2Tier.EMPYRIUM), "Everdraw with an Empyrium sword");
+        helper.succeed();
+    }
+
+    private static boolean bowTakesMending(GameTestHelper helper, ResearchData research, Oad2Tier tier) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(tier, Oad2ToolType.SWORD));
+        var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        ItemStack bow = new ItemStack(Items.BOW);
+        bow.enchant(enchantments.getOrThrow(Enchantments.INFINITY), 1);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        anvil.getSlot(0).set(bow);
+        anvil.getSlot(1).set(EnchantmentHelper.createBook(new EnchantmentInstance(enchantments.getOrThrow(Enchantments.MENDING), 1)));
+        anvil.createResult();
+        return EnchantmentHelper.getEnchantmentsForCrafting(anvil.getSlot(2).getItem()).getLevel(enchantments.getOrThrow(Enchantments.MENDING)) > 0;
+    }
+
     private static int arrowsLeft(GameTestHelper helper, ResearchData research, boolean infinity, Item arrow) {
         Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.AETHERITE, Oad2ToolType.SWORD));
         ItemStack bow = new ItemStack(Items.BOW);

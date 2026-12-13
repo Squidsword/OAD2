@@ -38,6 +38,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("everburn", ResearchGameTests::everburnLengthensFuel),
             Map.entry("soft_landing", ResearchGameTests::softLandingSparesFarmland),
             Map.entry("fletcher", ResearchGameTests::fletcherExtendsInfinity),
+            Map.entry("everdraw", ResearchGameTests::everdrawCombinesInfinityAndMending),
             Map.entry("molten_core", ResearchGameTests::moltenCoreSprintsWhileHungry),
             Map.entry("gourmand", ResearchGameTests::gourmandSpeedsEating),
             Map.entry("siphon", ResearchGameTests::siphonPullsOrbsFromFurther),

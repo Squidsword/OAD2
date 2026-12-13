@@ -81,6 +81,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void everdraw(GameTestHelper helper) {
+        ResearchGameTests.everdrawCombinesInfinityAndMending(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }

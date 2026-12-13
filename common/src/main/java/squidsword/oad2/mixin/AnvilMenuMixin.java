@@ -1,5 +1,6 @@
 package squidsword.oad2.mixin;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -23,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import squidsword.oad2.research.Everdraw;
 import squidsword.oad2.research.Limitless;
 import squidsword.oad2.research.Skyborne;
 
@@ -70,5 +72,12 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
     private int oad2$prospector(Enchantment enchantment, Operation<Integer> original) {
         return Prospector.maxLevel(player, inputSlots.getItem(0), inputSlots.getItem(1), enchantment, original.call(enchantment));
+    }
+
+    /** Everdraw: Infinity and Mending combine on a bow. */
+    @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/enchantment/Enchantment;areCompatible(Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)Z"))
+    private boolean oad2$everdraw(Holder<Enchantment> enchantment, Holder<Enchantment> other, Operation<Boolean> original) {
+        return original.call(enchantment, other) || Everdraw.combines(player, inputSlots.getItem(0), enchantment, other);
     }
 }

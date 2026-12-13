@@ -28,6 +28,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.WEAPONS, 16),
     FLETCHER(Oad2Tier.AETHERITE, Gear.HOLSTER, 24),
     MARKSMAN(Oad2Tier.AETHERITE, Gear.HOLSTER, 24),
+    EVERDRAW(Oad2Tier.ETERNIUM, Gear.HOLSTER, 24),
     TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 12),
     PROSPECTOR(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 40),
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, 24),
