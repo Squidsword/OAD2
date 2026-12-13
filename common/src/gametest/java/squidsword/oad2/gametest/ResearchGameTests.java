@@ -1488,15 +1488,15 @@ public final class ResearchGameTests {
         return ResearchData.EMPTY.upgrade(tier, upgrade);
     }
 
-    /** A tier's template crafts only from the previous tier's template, and the first tier's from a Netherite Upgrade. */
+    /** Two of a tier's templates craft only from the previous tier's template, and the first tier's from a Netherite Upgrade. None copy themselves. */
     public static void previousTemplatesUpgradeIntoTheNextOne(GameTestHelper helper) {
         for (Oad2Tier tier : Oad2Tier.values()) {
             Item template = Oad2Items.UPGRADE_TEMPLATES.get(tier);
             Item previous = tier.previous().map(Oad2Items.UPGRADE_TEMPLATES::get).orElse(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
-            helper.assertTrue(craftTemplate(helper, tier, previous).filter(stack -> stack.is(template)).isPresent(), "No " + tier + " template from " + previous);
+            helper.assertTrue(craftTemplate(helper, tier, previous).filter(stack -> stack.is(template) && stack.getCount() == 2).isPresent(), "No two " + tier + " templates from " + previous);
             for (Oad2Tier other : Oad2Tier.values()) {
                 Item base = Oad2Items.UPGRADE_TEMPLATES.get(other);
-                if (base != previous && other != tier) {
+                if (base != previous) {
                     helper.assertTrue(craftTemplate(helper, tier, base).isEmpty(), tier + " template crafted from a " + other + " one");
                 }
             }

@@ -105,8 +105,6 @@ final class ResearchQuickstartPane {
                 new Section("upgrading_gear", item(Oad2Items.UPGRADE_TEMPLATES.get(tier)), color, List.of(
                         text("upgrading_gear.1"),
                         pictures(ResearchPicture.template(tier)),
-                        text("upgrading_gear.2"),
-                        pictures(ResearchPicture.templateCopy(tier)),
                         note("upgrading_gear.note"),
                         text("upgrading_gear.3"),
                         pictures(ResearchPicture.smithing(tier, "pickaxe")),

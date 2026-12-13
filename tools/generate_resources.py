@@ -93,9 +93,8 @@ lang = {
     "research.oad2.quickstart.finding_ores.1": "Mining your current ore makes the next one more common. Its veins grow bigger too. You might even find ores in old mines that you couldn't see before.",
     "research.oad2.quickstart.finding_ores.2": "You'll need a pickaxe from the previous tier to mine them.",
     "research.oad2.quickstart.upgrading_gear": "Upgrading Gear",
-    "research.oad2.quickstart.upgrading_gear.1": "You'll need an upgrade template to upgrade your gear. You can craft one like this:",
-    "research.oad2.quickstart.upgrading_gear.2": "Need more? Copy one with §b7§r more gems.",
-    "research.oad2.quickstart.upgrading_gear.note": "Each tier's upgrade is crafted from the one before it, and upgrading gear uses one up. Copy one before using your last!",
+    "research.oad2.quickstart.upgrading_gear.1": "You'll need an upgrade template to upgrade your gear. You can craft two like this:",
+    "research.oad2.quickstart.upgrading_gear.note": "Each tier's upgrade is crafted from the one before it, and upgrading gear uses one up. Save one for the next tier!",
     "research.oad2.quickstart.upgrading_gear.3": "Then combine it with your gear and a gem at a §eSmithing Table§r.",
     "research.oad2.quickstart.upgrading_gear.4": "Upgraded gear keeps its enchantments and inherits %s's properties. Don't worry about dropping it in lava.",
     "research.oad2.quickstart.research": "Research",
@@ -119,7 +118,7 @@ lang = {
     "research.oad2.tutorial.discovered": "You've unlocked %1$s! Let's take a look at the %1$s tab.",
     "research.oad2.tutorial.discovered.pickaxe": "To mine %s, you'll need a %s Pickaxe or better.",
     "research.oad2.tutorial.upgrade": "To upgrade your %4$s gear, craft a %1$s from a %5$s and 7 %2$s. Combine it with your gear and a %3$s at a §eSmithing Table§r.",
-    "research.oad2.tutorial.upgrade.note": "You can copy an upgrade with 7 more gems. Upgrades are used up at the Smithing Table, so copy one before using your last!",
+    "research.oad2.tutorial.upgrade.note": "Each craft makes two. Upgrades are used up at the Smithing Table, and the next tier's are crafted from these, so save one!",
     "research.oad2.tutorial.discovered.veins": "Right now, they're much rarer than %s. As you mine more and more natural %s, your expertise in mining will allow you to find §alarger and more plentiful veins§r.",
     "research.oad2.tutorial.discovered.head_start": "You've mined §a%1$s %2$s§r. %3$s now starts §a%4$s× rarer§r than %5$s, instead of %6$s×. Keep mining natural %5$s to bring this down even further, and to find §alarger and more plentiful veins§r!",
     "research.oad2.lore.pink_sapphire": "You scour your notes. None of your textbooks mention it. What is this pink crystal? By now, you've found dozens of them. Deeper down, your torchlight illuminates a stone. Some of the light doesn't come back.",
@@ -280,10 +279,9 @@ for i, t in enumerate(tiers):
     w(f"data/oad2/tags/item/{t}_tool_materials.json", {"values": [f"oad2:{t}"]})
     w(f"data/oad2/tags/block/incorrect_for_{t}_tool.json", {"values": [f"#oad2:needs_{x}_tool" for x in tiers[i + 1:-1]]})
     base = f"oad2:{prev}_upgrade_smithing_template" if prev else "minecraft:netherite_upgrade_smithing_template"
-    for name, s_item, count in [(f"{t}_upgrade_smithing_template", base, 1), (f"{t}_upgrade_smithing_template_copy", template, 2)]:
-        w(f"data/oad2/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc",
-            "key": {"#": f"#oad2:{t}_tool_materials", "C": "minecraft:cobbled_deepslate", "S": s_item},
-            "pattern": ["#S#", "#C#", "###"], "result": {"count": count, "id": template}})
+    w(f"data/oad2/recipe/{t}_upgrade_smithing_template.json", {"type": "minecraft:crafting_shaped", "category": "misc",
+        "key": {"#": f"#oad2:{t}_tool_materials", "C": "minecraft:cobbled_deepslate", "S": base},
+        "pattern": ["#S#", "#C#", "###"], "result": {"count": 2, "id": template}})
     for piece in tools + armor:
         w(f"data/oad2/recipe/{t}_{piece}_smithing.json", {"type": "minecraft:smithing_transform", "template": template,
             "base": f"oad2:{prev}_{piece}" if prev else f"minecraft:netherite_{piece}", "addition": f"#oad2:{t}_tool_materials", "result": {"id": f"oad2:{t}_{piece}"}})
