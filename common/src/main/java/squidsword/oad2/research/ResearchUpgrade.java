@@ -198,12 +198,12 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     /** The two Signatures an undiscovered ore's tab previews on hover. */
     public static final Map<Oad2Tier, List<ResearchUpgrade>> TEASERS = Map.of(
-            Oad2Tier.PINK_SAPPHIRE, List.of(PROSPECTOR, TORCHBEARER),
-            Oad2Tier.BLACK_OPAL, List.of(DEEPDELVE, VOIDSTEP),
-            Oad2Tier.MYTHRIL, List.of(RAVENOUS, HORSEMANSHIP),
-            Oad2Tier.AETHERITE, List.of(SKYBORNE, WEIGHTLESS),
-            Oad2Tier.EMPYRIUM, List.of(MOLTEN_STRIDE, EVERLIT),
-            Oad2Tier.ETERNIUM, List.of(WORLDBREAKER, UNDYING));
+            Oad2Tier.PINK_SAPPHIRE, List.of(FORESIGHT, PROSPECTOR),
+            Oad2Tier.BLACK_OPAL, List.of(DEEPDELVE, QUICKFIRE),
+            Oad2Tier.MYTHRIL, List.of(RAVENOUS, SECOND_WIND),
+            Oad2Tier.AETHERITE, List.of(SKYBORNE, FLETCHER),
+            Oad2Tier.EMPYRIUM, List.of(EVERLIT, MOLTEN_STRIDE),
+            Oad2Tier.ETERNIUM, List.of(WORLDBREAKER, LIMITLESS));
 
     /** Every upgrade, Signatures ordered from the earliest tier to the latest. */
     public static List<ResearchUpgrade> byTier() {
