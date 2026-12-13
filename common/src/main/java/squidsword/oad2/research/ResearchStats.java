@@ -11,6 +11,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.equipment.ArmorType;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
@@ -201,6 +203,11 @@ final class ResearchStats {
             Component label = stat.fromPlayer() ? Component.translatable("research.oad2.stats.base") : Oad2Tooltips.itemIcon(stack.getItem());
             rows.add(new StatTally.Row(label, Component.literal(Oad2Tooltips.amount(total, false)).withColor(ResearchWidgets.TEXT_DIM)));
         }
+        double enchanted = enchanted(stat, stack);
+        if (enchanted > 0) {
+            rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(Items.ENCHANTED_BOOK), Component.literal(Oad2Tooltips.amount(enchanted, false)).withColor(ResearchWidgets.TEXT_DIM)));
+            total += enchanted;
+        }
         boolean contributes = false;
         for (Oad2Tier step : Oad2Tier.values()) {
             int level = stat.upgrade == null ? 0 : research.level(step, stat.upgrade);
@@ -299,6 +306,27 @@ final class ResearchStats {
             case ATTACK_REACH, BLOCK_REACH -> stat.effect().base();
             case EXTRA_DROP, DAMAGE_REDUCTION, GROWTH -> 0;
         };
+    }
+
+    /** What the stack's enchantments add to the stat, like Efficiency's mining efficiency. */
+    private static double enchanted(Stat stat, ItemStack stack) {
+        Holder<Attribute> attribute = switch (stat) {
+            case DAMAGE -> Attributes.ATTACK_DAMAGE;
+            case EFFICIENCY -> Attributes.MINING_EFFICIENCY;
+            case ARMOR -> Attributes.ARMOR;
+            case TOUGHNESS -> Attributes.ARMOR_TOUGHNESS;
+            case ATTACK_REACH, BLOCK_REACH, EXTRA_DROP, DAMAGE_REDUCTION, GROWTH -> null;
+        };
+        if (attribute == null) {
+            return 0;
+        }
+        double[] total = {0};
+        EnchantmentHelper.forEachModifier(stack, Oad2Bonuses.slotFor(stack), (holder, modifier) -> {
+            if (holder.is(attribute) && modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+                total[0] += modifier.amount();
+            }
+        });
+        return total[0];
     }
 
     private static Component name(Stat stat) {

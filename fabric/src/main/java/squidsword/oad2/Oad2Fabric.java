@@ -18,6 +18,7 @@ import squidsword.oad2.veins.OreVeins;
 import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2CreativeTabs;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.registry.Oad2GameRules;
 import squidsword.oad2.registry.Oad2Menus;
 
 public class Oad2Fabric implements ModInitializer {
@@ -29,6 +30,7 @@ public class Oad2Fabric implements ModInitializer {
         Oad2BlockEntities.register((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
         Oad2Items.register((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         Oad2Menus.register((id, menu) -> Registry.register(BuiltInRegistries.MENU, id, menu));
+        Oad2GameRules.register((id, rule) -> Registry.register(BuiltInRegistries.GAME_RULE, id, rule));
         Oad2CreativeTabs.register((id, tab) -> Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, tab));
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> Oad2Bonuses.onEquipmentChange(entity, slot, current));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> ResearchCommands.register(dispatcher));

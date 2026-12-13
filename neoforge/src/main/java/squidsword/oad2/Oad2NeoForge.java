@@ -28,6 +28,7 @@ import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2CreativeTabs;
 import squidsword.oad2.platform.NeoForgePlatformHelper;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.registry.Oad2GameRules;
 import squidsword.oad2.registry.Oad2Menus;
 import squidsword.oad2.tooltip.Oad2Tooltips;
 
@@ -41,6 +42,7 @@ public class Oad2NeoForge {
             event.register(Registries.BLOCK_ENTITY_TYPE, helper -> Oad2BlockEntities.register(helper::register));
             event.register(Registries.ITEM, helper -> Oad2Items.register(helper::register));
             event.register(Registries.MENU, helper -> Oad2Menus.register(helper::register));
+            event.register(Registries.GAME_RULE, helper -> Oad2GameRules.register(helper::register));
             event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, helper -> {
                 helper.register(Constants.id("research"), NeoForgePlatformHelper.RESEARCH);
                 helper.register(Constants.id("placed_ores"), NeoForgePlatformHelper.PLACED_ORES);

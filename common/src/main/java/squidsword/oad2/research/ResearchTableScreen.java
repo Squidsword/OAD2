@@ -22,6 +22,9 @@ import squidsword.oad2.registry.Oad2Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.ChatFormatting;
 
 /** The Research Table: tabs along the top, the overview's ore chain, and a scrolling view for the open tab's pane. */
 public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMenu> {
@@ -53,6 +56,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private final ResearchSingularityPane singularityPane = new ResearchSingularityPane(this);
     private final ResearchStatsPane statsPane = new ResearchStatsPane(this);
     private final ResearchQuickstartPane quickstartPane = new ResearchQuickstartPane(this);
+    private final ResearchTeaserPane teaserPane = new ResearchTeaserPane(this);
     private final ResearchTutorial tutorial = new ResearchTutorial(this, tierPane);
 
     /** What a click does inside an area drawn this frame. */
@@ -155,13 +159,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.fill(x, y, x + TAB_WIDTH, y + TAB_HEIGHT, ResearchWidgets.PANEL_BORDER);
             graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, y + TAB_HEIGHT, hovered ? ResearchWidgets.CARD_HOVER : ResearchWidgets.LOCKED);
             extractTabIcon(graphics, tabs.get(i), x + 5, y + 3);
-            if (hovered) {
+            if (hovered && tabs.get(i) == ResearchTab.TEASER) {
+                graphics.setTooltipForNextFrame(font, teaserLines(), Optional.empty(), mouseX, mouseY, teaserTier().tooltipStyle());
+            } else if (hovered) {
                 graphics.setTooltipForNextFrame(font, tabName(tabs.get(i)), mouseX, mouseY);
             }
             ResearchTab target = tabs.get(i);
-            if (target != ResearchTab.TEASER) {
-                hotspot(new ScreenRectangle(x, topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT), () -> openTab(target));
-            }
+            hotspot(new ScreenRectangle(x, topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT), () -> openTab(target));
         }
     }
 
@@ -178,7 +182,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private void extractTabIcon(GuiGraphicsExtractor graphics, ResearchTab tab, int x, int y) {
         if (tab == ResearchTab.TEASER) {
-            graphics.centeredText(font, Component.literal("?"), x + 8, y + 4, ResearchWidgets.TEXT_DIM);
+            graphics.centeredText(font, Component.literal("?"), x + 8, y + 4, ResearchWidgets.opaque(teaserTier().nameColor()));
         } else if (tab == ResearchTab.SINGULARITY) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, x, y, 16, 16);
         } else {
@@ -202,7 +206,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             Oad2Tier teaser = teaserTier();
             return research().isUnlockable(teaser)
                     ? Component.translatable("research.oad2.unlock_ore")
-                    : Component.translatable("research.oad2.master_first", ResearchWidgets.name(Oad2Items.previousMaterial(teaser)));
+                    : Component.translatable("research.oad2.master_first", previousName(teaser));
         }
         if (tab == ResearchTab.SINGULARITY) {
             return Component.translatable("research.oad2.singularity");
@@ -214,6 +218,22 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             return Component.translatable("research.oad2.quickstart");
         }
         return tab == ResearchTab.OVERVIEW ? Component.translatable("research.oad2.overview") : ResearchWidgets.name(tabIcon(tab));
+    }
+
+    /** The teaser tab's name, then a sneak peek at two of the next ore's Signatures in its color. */
+    private List<Component> teaserLines() {
+        Oad2Tier teaser = teaserTier();
+        List<Component> lines = new ArrayList<>(List.of(tabName(ResearchTab.TEASER)));
+        for (ResearchUpgrade upgrade : ResearchUpgrade.TEASERS.get(teaser)) {
+            lines.add(Component.literal("\u2726 ").append(upgrade.description()).withColor(teaser.researchColor()));
+        }
+        return lines;
+    }
+
+    /** The ore you master to unveil this one, in its own color. */
+    private static Component previousName(Oad2Tier tier) {
+        MutableComponent name = ResearchWidgets.name(Oad2Items.previousMaterial(tier)).copy();
+        return tier.previous().map(previous -> name.withColor(previous.nameColor())).orElseGet(() -> name.withStyle(ChatFormatting.AQUA));
     }
 
     void openTab(ResearchTab newTab) {
@@ -332,7 +352,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
         if (!research().isUnlockable(tier)) {
             if (ResearchWidgets.isInside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT)) {
-                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", ResearchWidgets.name(Oad2Items.previousMaterial(tier))), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", previousName(tier)), mouseX, mouseY);
             }
             return;
         }
@@ -350,6 +370,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             statsPane.extract(graphics, left, top, mouseX, mouseY);
         } else if (tab == ResearchTab.QUICKSTART) {
             quickstartPane.extract(graphics, left, top);
+        } else if (tab == ResearchTab.TEASER) {
+            teaserPane.extract(graphics, teaserTier(), left, top);
         } else {
             tierPane.extract(graphics, openTier(), left, top, mouseX, mouseY);
         }
@@ -364,6 +386,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         if (tab == ResearchTab.QUICKSTART) {
             return quickstartPane.height();
+        }
+        if (tab == ResearchTab.TEASER) {
+            return teaserPane.height(teaserTier());
         }
         return tierPane.height(openTier());
     }

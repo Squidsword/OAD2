@@ -15,6 +15,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
@@ -90,6 +91,9 @@ import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.Deepdelve;
+import squidsword.oad2.research.Worldbreaker;
+import squidsword.oad2.registry.Oad2GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import squidsword.oad2.research.Defense;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.ResearchData;
@@ -142,6 +146,33 @@ public final class ResearchGameTests {
         float obsidian = progress(helper, player(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.DEEPDELVE), EquipmentSlot.MAINHAND, blackOpal));
         float obsidianBase = progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, blackOpal));
         helper.assertValueEqual(obsidian, obsidianBase * Deepdelve.SPEED, "Black Opal pickaxe on obsidian");
+        helper.succeed();
+    }
+
+    /** With Worldbreaker and an Eternium pickaxe, bedrock mines like obsidian at hardness 500 and drops itself. Nothing without research or with the gamerule off. */
+    public static void worldbreakerMinesBedrock(GameTestHelper helper) {
+        Item eternium = tool(Oad2Tier.ETERNIUM, Oad2ToolType.PICKAXE);
+        Player player = player(helper, research(Oad2Tier.ETERNIUM, ResearchUpgrade.WORLDBREAKER), EquipmentSlot.MAINHAND, eternium);
+        helper.setBlock(BLOCK, Blocks.OBSIDIAN);
+        float obsidian = progress(helper, player);
+        helper.setBlock(BLOCK, Blocks.BEDROCK);
+        helper.assertTrue(Math.abs(progress(helper, player) - obsidian * 50 / Worldbreaker.HARDNESS) < 1e-7F, "Bedrock with Worldbreaker");
+        helper.assertValueEqual(progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, eternium)), 0.0F, "Bedrock without research");
+
+        GameRules rules = helper.getLevel().getGameRules();
+        rules.set(Oad2GameRules.BEDROCK_BREAKING, false, helper.getLevel().getServer());
+        float disabled = progress(helper, player);
+        rules.set(Oad2GameRules.BEDROCK_BREAKING, true, helper.getLevel().getServer());
+        helper.assertValueEqual(disabled, 0.0F, "Bedrock with the gamerule off");
+
+        ServerPlayer miner = helper.makeMockServerPlayerInLevel();
+        miner.setGameMode(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(miner, research(Oad2Tier.ETERNIUM, ResearchUpgrade.WORLDBREAKER));
+        miner.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(eternium));
+        miner.gameMode.destroyBlock(helper.absolutePos(BLOCK));
+        miner.connection.disconnect(Component.empty());
+        helper.assertBlockNotPresent(Blocks.BEDROCK, BLOCK);
+        helper.assertItemEntityPresent(Items.BEDROCK);
         helper.succeed();
     }
 
@@ -502,6 +533,17 @@ public final class ResearchGameTests {
         anvil.getSlot(1).set(EnchantmentHelper.createBook(new EnchantmentInstance(enchantments.getOrThrow(Enchantments.MENDING), 1)));
         anvil.createResult();
         return EnchantmentHelper.getEnchantmentsForCrafting(anvil.getSlot(2).getItem()).getLevel(enchantments.getOrThrow(Enchantments.MENDING)) > 0;
+    }
+
+    /** Excavation's +1 gets its own research line, and an Efficiency II enchantment keeps its separate vanilla +5 line. */
+    public static void enchantedEfficiencyKeepsItsVanillaLine(GameTestHelper helper) {
+        Player player = player(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.EXCAVATION), EquipmentSlot.MAINHAND, Items.AIR);
+        ItemStack pickaxe = new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE));
+        pickaxe.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 2);
+        List<String> lines = pickaxe.getTooltipLines(Item.TooltipContext.of(helper.getLevel()), player, TooltipFlag.NORMAL).stream().map(line -> line.getString().trim()).toList();
+        helper.assertTrue(lines.contains("+5 Mining Efficiency"), "No vanilla Efficiency II line in " + lines);
+        helper.assertTrue(lines.stream().anyMatch(line -> line.endsWith("+1 Efficiency") || line.equals("+1 Mining Efficiency")), "No researched +1 line in " + lines);
+        helper.succeed();
     }
 
     private static int arrowsLeft(GameTestHelper helper, ResearchData research, boolean infinity, Item arrow) {
@@ -928,8 +970,8 @@ public final class ResearchGameTests {
     }
 
     /**
-     * Every OAD2 tool shrugs off lava and builds on its Netherite counterpart: three tiers up, Mythril adds 3 attack damage, and tools but not
-     * weapons add 1 mining efficiency.
+     * Every OAD2 tool shrugs off lava and builds on its Netherite counterpart: three tiers up, Mythril adds 3 attack damage, and its pickaxe
+     * digs 6 faster from base speed alone, with no mining efficiency of its own.
      */
     public static void netheriteBonusesAreBuiltIn(GameTestHelper helper) {
         Map<Oad2ToolType, Item> netherite = Map.of(Oad2ToolType.SWORD, Items.NETHERITE_SWORD, Oad2ToolType.SPEAR, Items.NETHERITE_SPEAR, Oad2ToolType.PICKAXE, Items.NETHERITE_PICKAXE);
@@ -940,8 +982,12 @@ public final class ResearchGameTests {
             equip(holding);
             helper.assertFalse(holding.getMainHandItem().canBeHurtBy(helper.getLevel().damageSources().lava()), type.id() + " burns in lava");
             for (Holder<Attribute> attribute : List.of(Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY)) {
-                double expected = attribute == Attributes.ATTACK_DAMAGE ? 3.0 : type == Oad2ToolType.PICKAXE ? 1.0 : 0.0;
+                double expected = attribute == Attributes.ATTACK_DAMAGE ? 3.0 : 0.0;
                 helper.assertValueEqual(holding.getAttributeValue(attribute) - base.getAttributeValue(attribute), expected, type.id() + " " + attribute.getRegisteredName());
+            }
+            if (type == Oad2ToolType.PICKAXE) {
+                BlockState stone = Blocks.STONE.defaultBlockState();
+                helper.assertValueEqual(holding.getMainHandItem().getDestroySpeed(stone) - base.getMainHandItem().getDestroySpeed(stone), 6.0F, "Mythril pickaxe speed over Netherite");
             }
         });
         helper.succeed();

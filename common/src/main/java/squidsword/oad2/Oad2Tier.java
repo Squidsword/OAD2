@@ -64,7 +64,7 @@ public enum Oad2Tier implements StringRepresentable {
                 TagKey.create(Registries.ITEM, Constants.id("repairs_" + id + "_armor")),
                 ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id(id)));
 
-        float toolSpeed = ToolMaterial.DIAMOND.speed() + 2 * level;
+        float toolSpeed = ToolMaterial.NETHERITE.speed() + 2 * level;
         float attackBonus = ToolMaterial.NETHERITE.attackDamageBonus() + level;
         TagKey<Block> incorrectBlocks = TagKey.create(Registries.BLOCK, Constants.id("incorrect_for_" + id + "_tool"));
         TagKey<Item> toolMaterials = TagKey.create(Registries.ITEM, Constants.id(id + "_tool_materials"));

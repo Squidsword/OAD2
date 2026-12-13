@@ -10,6 +10,7 @@
     "AttackRangeMixin",
     "BlockBehaviourMixin",
     "BlockItemMixin",
+    "BlockMixin",
     "BlockStateBaseMixin",
     "BaseContainerBlockEntityMixin",
     "BefriendMixin",

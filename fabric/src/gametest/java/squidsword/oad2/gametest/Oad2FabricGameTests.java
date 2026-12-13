@@ -81,8 +81,18 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void worldbreaker(GameTestHelper helper) {
+        ResearchGameTests.worldbreakerMinesBedrock(helper);
+    }
+
+    @GameTest
     public void everdraw(GameTestHelper helper) {
         ResearchGameTests.everdrawCombinesInfinityAndMending(helper);
+    }
+
+    @GameTest
+    public void enchantedEfficiency(GameTestHelper helper) {
+        ResearchGameTests.enchantedEfficiencyKeepsItsVanillaLine(helper);
     }
 
     @GameTest

@@ -32,6 +32,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 12),
     PROSPECTOR(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 40),
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, 24),
+    WORLDBREAKER(Oad2Tier.ETERNIUM, Gear.PICKAXE, 40),
     EVERLIT(Oad2Tier.EMPYRIUM, Gear.PICKAXE_CARRIED, 24),
     WELLSPRING(Oad2Tier.MYTHRIL, Gear.HOE, 24),
     FORESIGHT(Oad2Tier.PINK_SAPPHIRE, Gear.HELMET, 24),
@@ -177,6 +178,15 @@ public enum ResearchUpgrade implements StringRepresentable {
     public boolean appliesTo(Oad2Tier tier) {
         return onlyAt == null || onlyAt == tier;
     }
+
+    /** The two Signatures an undiscovered ore's tab previews on hover. */
+    public static final Map<Oad2Tier, List<ResearchUpgrade>> TEASERS = Map.of(
+            Oad2Tier.PINK_SAPPHIRE, List.of(PROSPECTOR, TORCHBEARER),
+            Oad2Tier.BLACK_OPAL, List.of(DEEPDELVE, VOIDSTEP),
+            Oad2Tier.MYTHRIL, List.of(RAVENOUS, HORSEMANSHIP),
+            Oad2Tier.AETHERITE, List.of(SKYBORNE, WEIGHTLESS),
+            Oad2Tier.EMPYRIUM, List.of(MOLTEN_STRIDE, EVERLIT),
+            Oad2Tier.ETERNIUM, List.of(WORLDBREAKER, UNDYING));
 
     /** Every upgrade, Signatures ordered from the earliest tier to the latest. */
     public static List<ResearchUpgrade> byTier() {
