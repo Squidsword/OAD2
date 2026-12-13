@@ -1,5 +1,8 @@
 package squidsword.oad2;
 
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import squidsword.oad2.platform.Services;
+import squidsword.oad2.compat.DetailArmorBarCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -25,6 +28,9 @@ public class Oad2NeoForgeClient {
     private static final KeyMapping RESEARCH_KEY = new KeyMapping(ResearchKey.NAME, KeyConflictContext.IN_GAME, InputConstants.Type.KEYBOARD, ResearchKey.DEFAULT, CATEGORY);
 
     public Oad2NeoForgeClient(IEventBus eventBus) {
+        if (Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID)) {
+            eventBus.addListener(FMLClientSetupEvent.class, event -> DetailArmorBarCompat.register());
+        }
         eventBus.addListener(RegisterMenuScreensEvent.class, event -> event.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new));
         eventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> event.registerBlockEntityRenderer(Oad2BlockEntities.RESEARCH_TABLE, ResearchTableRenderer::new));
         eventBus.addListener(RegisterKeyMappingsEvent.class, event -> {

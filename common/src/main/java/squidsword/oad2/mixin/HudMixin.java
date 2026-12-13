@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.compat.DetailArmorBarCompat;
+import squidsword.oad2.platform.Services;
 
 import java.util.Arrays;
 import java.util.List;
@@ -28,12 +30,20 @@ public abstract class HudMixin {
     private static final List<Oad2Tier> OAD2_OVERLOADED_TIERS = Arrays.stream(Oad2Tier.values())
             .filter(tier -> tier.overloadedArmor() > tier.previous().map(Oad2Tier::overloadedArmor).orElse(0))
             .toList();
+    @Unique
+    private static final boolean OAD2_DETAIL_ARMOR_BAR = Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID);
 
-    /** Armor above vanilla's 20 layers over the row from the left, half an icon per point, like absorption over hearts. */
-    @Inject(method = "extractArmor", at = @At("TAIL"))
+    /** Armor above vanilla's 20, half an icon per point. On vanilla's grey bar, color alone reads as extra, so it layers over the row from the left. */
+    @Inject(method = "extractArmor", at = @At("RETURN"))
     private static void oad2$overloadedArmor(GuiGraphicsExtractor graphics, Player player, int yLineBase, int numHealthRows, int healthRowHeight, int xLeft, CallbackInfo ci) {
-        int overloaded = Math.min(player.getArmorValue() - 20, OAD2_OVERLOADED_TIERS.size());
         int yLineArmor = yLineBase - (numHealthRows - 1) * healthRowHeight - 10;
+        if (OAD2_DETAIL_ARMOR_BAR) {
+            if (!DetailArmorBarCompat.drawsOverflow()) {
+                DetailArmorBarCompat.extractOverloaded(graphics, player, xLeft, yLineArmor - 10);
+            }
+            return;
+        }
+        int overloaded = Math.min(player.getArmorValue() - 20, OAD2_OVERLOADED_TIERS.size());
         for (int point = 0; point < overloaded; point++) {
             Identifier half = point % 2 == 0 ? OAD2_OVERLOADED_LEFT : OAD2_OVERLOADED_RIGHT;
             int color = 0xFF000000 | OAD2_OVERLOADED_TIERS.get(point).nameColor();

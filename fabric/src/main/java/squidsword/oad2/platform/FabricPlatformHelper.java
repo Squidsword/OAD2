@@ -1,5 +1,6 @@
 package squidsword.oad2.platform;
 
+import net.fabricmc.loader.api.FabricLoader;
 import squidsword.oad2.Constants;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
@@ -40,6 +41,11 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public String getPlatformName() {
         return "Fabric";
+    }
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
     }
 
     @Override
