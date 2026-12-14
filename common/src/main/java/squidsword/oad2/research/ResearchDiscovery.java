@@ -13,6 +13,10 @@ public enum ResearchDiscovery {
     public static final int MIN_VEIN_SIZE = 2;
     /** Six tiers at this floor make fully researched Eternium 8x rarer than diamond. */
     public static final double MIN_RARITY = Math.sqrt(2);
+    /** How much rarer a freshly discovered ore is than the previous one. */
+    private static final double MAX_RARITY = 8;
+    /** How front-loaded the spawn chance curve is. Smaller pays out sooner; at 384 the last ore still helps a quarter as much as the first. */
+    private static final double RARITY_CURVE = 384;
     /** Mining past this count no longer changes anything. */
     public static final int MAX_MINED = 512;
     private static final int[] VEIN_STEPS = {32, 64, 128, 256};
@@ -35,18 +39,15 @@ public enum ResearchDiscovery {
     }
 
     /**
-     * How many times rarer this ore is than the previous one. Slides 8 to 7 over the first 8 mined, drops by 1 per doubling
-     * down to 2 at 256, then slides to the floor of root 2 at 512.
+     * How many times rarer this ore is than the previous one: 8 divided by a spawn chance boost that saturates from 1x to 4 root 2,
+     * so every ore mined helps a little less than the last, until the floor of root 2 at 512.
      */
     public static double rarity(int mined) {
-        if (mined < 8) {
-            return 8 - mined / 8.0;
+        if (mined >= MAX_MINED) {
+            return MIN_RARITY;
         }
-        double doublings = Math.log(mined) / Math.log(2);
-        if (mined < 256) {
-            return 10 - doublings;
-        }
-        return Math.max(MIN_RARITY, 2 - (2 - MIN_RARITY) * (doublings - 8));
+        double saturation = (1 - Math.exp(-mined / RARITY_CURVE)) / (1 - Math.exp(-MAX_MINED / RARITY_CURVE));
+        return MAX_RARITY / (1 + (MAX_RARITY / MIN_RARITY - 1) * saturation);
     }
 
     public static int maxVeinSize(int mined) {
