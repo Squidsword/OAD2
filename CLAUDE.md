@@ -16,7 +16,7 @@ Fabric works the same way with `:fabric:runServer` and `fabric/runs/server`.
 ## Checks
 
 - Unit tests: `./gradlew --console=plain build`
-- Gametests: `./gradlew --console=plain -I docs/dev/gametest.init.gradle :neoforge:runGameTestServer`, then `:fabric:runGameTest`
+- Gametests: `./gradlew --console=plain -I docs/dev/gametest.init.gradle :neoforge:runGameTestServer`, then `:fabric:runGameTest` with the same init script. Without it, Fabric's task isn't found.
 - Lang, recipes, tags and models come from `tools/generate_resources.py`. Edit it, then run `python3 tools/generate_resources.py .`. Never hand-edit `en_us.json`.
 
 `docs/` is gitignored, so the scripts above are local only.
