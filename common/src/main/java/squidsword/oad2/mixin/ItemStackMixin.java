@@ -3,6 +3,7 @@ package squidsword.oad2.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -45,18 +46,22 @@ public abstract class ItemStackMixin {
         }
     }
 
-    /** Only tooltips read modifiers by slot group, so research bonuses fold into the vanilla attribute lines here. */
-    @WrapMethod(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V")
-    private void oad2$foldBonuses(EquipmentSlotGroup group, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer,
-                                  Operation<Void> original) {
+    /**
+     * Only tooltips read modifiers by slot group, so research bonuses fold into the item's own attribute lines here. Enchantment modifiers are
+     * read after this call, so they keep their vanilla lines.
+     */
+    @WrapOperation(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ItemAttributeModifiers;forEach(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V"))
+    private void oad2$foldBonuses(ItemAttributeModifiers modifiers, EquipmentSlotGroup group,
+                                  TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer, Operation<Void> original) {
         ItemStack stack = (ItemStack) (Object) this;
         if (!Oad2Items.TIERS.containsKey(stack.getItem()) || group != EquipmentSlotGroup.bySlot(Oad2Bonuses.slotFor(stack))) {
-            original.call(group, consumer);
+            original.call(modifiers, group, consumer);
             return;
         }
         Map<Holder<Attribute>, Double> remaining = Oad2Bonuses.itemBonuses(OAD2$VIEWER.get(), stack);
         remaining.remove(Attributes.STEP_HEIGHT);
-        original.call(group, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, display) -> {
+        original.call(modifiers, group, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, display) -> {
             Double extra = modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? remaining.remove(attribute) : null;
             consumer.accept(attribute, extra == null ? modifier : new AttributeModifier(modifier.id(), modifier.amount() + extra, modifier.operation()),
                     attribute.is(Attributes.MINING_EFFICIENCY) ? Oad2Tooltips.researched(display) : display);

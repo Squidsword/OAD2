@@ -60,11 +60,12 @@ public final class ResearchCommands {
                         })));
     }
 
-    /** Opens the Research Table anywhere, once the player has earned it. */
+    /** Opens the Research Table anywhere, once the player has earned it or already has research, as creative players and admins might. */
     private static int open(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         AdvancementHolder unlock = context.getSource().getServer().getAdvancements().get(Constants.id("research_table"));
-        if (unlock == null || !player.getAdvancements().getOrStartProgress(unlock).isDone()) {
+        boolean earned = unlock != null && player.getAdvancements().getOrStartProgress(unlock).isDone();
+        if (!earned && !Services.PLATFORM.getResearch(player).hasProgress()) {
             context.getSource().sendFailure(Oad2Chat.message(Component.translatable("commands.oad2.research.locked")));
             return 0;
         }

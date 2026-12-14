@@ -2,6 +2,7 @@ package squidsword.oad2.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import squidsword.oad2.research.Weightless;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -10,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import squidsword.oad2.research.Afterglow;
+import squidsword.oad2.research.Salvage;
 import squidsword.oad2.research.MoltenCore;
 import squidsword.oad2.research.Siphon;
 
@@ -29,10 +30,10 @@ public abstract class PlayerMixin {
         return enough || MoltenCore.sprints((Player) (Object) this);
     }
 
-    /** Afterglow: every point of experience drops on death, not vanilla's capped handful. */
-    @ModifyReturnValue(method = "getBaseExperienceReward", at = @At("RETURN"))
-    private int oad2$afterglow(int reward) {
-        return Afterglow.reward((Player) (Object) this, reward);
+    /** Salvage: the enchanting table's levels go on the item's record. Books carry it when they become enchanted books. */
+    @Inject(method = "onEnchantmentPerformed", at = @At("HEAD"))
+    private void oad2$recordEnchanting(ItemStack stack, int levels, CallbackInfo ci) {
+        Salvage.record(stack, (Player) (Object) this, levels);
     }
 
     /** Reach research follows the inventory, so it's rechecked every second. */

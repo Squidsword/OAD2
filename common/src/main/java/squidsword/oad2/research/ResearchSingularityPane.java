@@ -132,14 +132,14 @@ final class ResearchSingularityPane {
         consuming = -1;
     }
 
-    /** Consumes per tick while held: a short pause, a slow trickle, then up to 8 a tick by about two seconds in. */
+    /** Consumes per tick while held: a short pause, a slow trickle, then up to 8 a tick by about three seconds in. */
     private static int consumeRate(int ticks) {
         if (ticks < 6) {
             return 0;
         }
-        if (ticks < 16) {
+        if (ticks < 20) {
             return ticks % 3 == 0 ? 1 : 0;
         }
-        return Math.min(1 + (ticks - 16) / 4, 8);
+        return Math.min(1 + (ticks - 20) / 6, 8);
     }
 }

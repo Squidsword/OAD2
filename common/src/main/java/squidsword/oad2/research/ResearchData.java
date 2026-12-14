@@ -52,6 +52,11 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return names.stream().flatMap(name -> keys.parse(JavaOps.INSTANCE, name).result().stream()).toList();
     }
 
+    /** Any tier discovered or upgrade researched. */
+    public boolean hasProgress() {
+        return !discovered.isEmpty() || levels.values().stream().anyMatch(tier -> tier.values().stream().anyMatch(level -> level > 0));
+    }
+
     public boolean isDiscovered(Oad2Tier tier) {
         return discovered.contains(tier);
     }

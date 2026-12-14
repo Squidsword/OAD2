@@ -1,6 +1,8 @@
 package squidsword.oad2.registry;
 
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import squidsword.oad2.Constants;
@@ -14,8 +16,14 @@ public final class Oad2Components {
             .persistent(Unit.CODEC)
             .networkSynchronized(Unit.STREAM_CODEC)
             .build();
+    /** The experience points paid on an item at enchanting tables and anvils, for Salvage. */
+    public static final DataComponentType<Integer> EXPERIENCE_SPENT = DataComponentType.<Integer>builder()
+            .persistent(ExtraCodecs.NON_NEGATIVE_INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .build();
 
     public static void register(BiConsumer<Identifier, DataComponentType<?>> registrar) {
         registrar.accept(Constants.id("netherite_infused"), NETHERITE_INFUSED);
+        registrar.accept(Constants.id("experience_spent"), EXPERIENCE_SPENT);
     }
 }

@@ -34,13 +34,12 @@ public enum Oad2ToolType {
         return properties.apply(new Item.Properties(), material);
     }
 
-    /** Vanilla's tool attributes plus Netherite's +1 mining efficiency. */
+    /** Vanilla's tool attributes. Netherite's mining speed lives in the tier's tool material. */
     private static Item.Properties digger(Item.Properties properties, ToolMaterial material, ToolProperties tool, float attackDamage, float attackSpeed) {
         return tool.properties(properties, material, attackDamage, attackSpeed).attributes(ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage + material.attackDamageBonus(), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.MINING_EFFICIENCY, new AttributeModifier(Constants.id("netherite"), 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .build());
     }
 

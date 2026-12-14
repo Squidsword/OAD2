@@ -20,6 +20,14 @@ public interface IPlatformHelper {
     String getPlatformName();
 
     /**
+     * Checks whether another mod is installed.
+     *
+     * @param modId The mod's id.
+     * @return Whether the mod is loaded.
+     */
+    boolean isModLoaded(String modId);
+
+    /**
      * Creates a creative tab builder positioned by the loader.
      *
      * @return A new creative tab builder.

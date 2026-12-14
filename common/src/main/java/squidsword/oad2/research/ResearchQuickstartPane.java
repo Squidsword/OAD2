@@ -15,8 +15,8 @@ import squidsword.oad2.registry.Oad2Items;
 import java.util.List;
 
 /**
- * The Quickstart Guide: sections of text and pictures, opened from the Discover tab's "?". Its only example ore is the first, which the
- * Discover button names anyway, so it never spoils an undiscovered one.
+ * The Quickstart Guide: sections of text and pictures, opened from the Discover tab's "?". Its example ore is the highest discovered one,
+ * or the first, which the Discover button names anyway, so it never spoils an undiscovered one.
  */
 final class ResearchQuickstartPane {
 
@@ -47,49 +47,67 @@ final class ResearchQuickstartPane {
     private static final int NETHERITE = 0xFF9E8F99;
     private final ResearchTableScreen screen;
     private final Font font;
-    private final List<Section> sections;
+    private Oad2Tier example;
+    private List<Section> sections;
 
     ResearchQuickstartPane(ResearchTableScreen screen) {
         this.screen = screen;
         this.font = screen.font();
-        this.sections = sections();
     }
 
-    /** The Singularity's section joins the guide once the Singularity opens. */
+    /** The highest discovered tier, or the first before any. */
+    private Oad2Tier example() {
+        Oad2Tier example = Oad2Tier.values()[0];
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            if (screen.research().isDiscovered(tier)) {
+                example = tier;
+            }
+        }
+        return example;
+    }
+
+    /** The Singularity's section joins the guide once the Singularity opens. Rebuilt when a new tier is discovered. */
     private List<Section> visibleSections() {
+        Oad2Tier tier = example();
+        if (tier != example) {
+            example = tier;
+            sections = sections(tier);
+        }
         boolean singularity = screen.research().isSingularityOpen();
         return sections.stream().filter(section -> singularity || !section.id().equals("singularity")).toList();
     }
 
-    private static List<Section> sections() {
-        Oad2Tier first = Oad2Tier.values()[0];
-        Item gem = Oad2Items.MATERIALS.get(first);
-        int color = ResearchWidgets.opaque(first.nameColor());
+    private static List<Section> sections(Oad2Tier tier) {
+        Item gem = Oad2Items.MATERIALS.get(tier);
+        Item previousGem = Oad2Items.previousMaterial(tier);
+        Item pickaxe = Oad2Items.previousPickaxe(tier);
+        int color = ResearchWidgets.opaque(tier.nameColor());
+        int previousColor = tier.previous().map(previous -> ResearchWidgets.opaque(previous.nameColor())).orElse(ResearchWidgets.DIAMOND);
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
         int cost = ResearchTableMenu.DISCOVER_COST;
         Component netherite = Component.literal("Netherite").withColor(NETHERITE);
+        Component previousGear = tier.previous().<Component>map(previous -> ResearchWidgets.name(Oad2Items.MATERIALS.get(previous)).copy().withColor(previousColor)).orElse(netherite);
         return List.of(
                 new Section("getting_started", item(Oad2Items.RESEARCH_TABLE), ResearchWidgets.DIAMOND, List.of(
                         text("getting_started.1", netherite, Oad2Chat.name()),
                         text("getting_started.2"),
                         pictures(ResearchPicture.researchTable()),
                         note("getting_started.3", key))),
-                new Section("discovering_ores", item(Items.DIAMOND), ResearchWidgets.DIAMOND, List.of(
+                new Section("discovering_ores", item(previousGem), previousColor, List.of(
                         text("discovering_ores.1", cost),
-                        pictures(ResearchPicture.row(ResearchPicture.slot(Items.DIAMOND, cost), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
-                new Section("finding_ores", item(Oad2Items.ORES.get(first)), color, List.of(
+                        pictures(ResearchPicture.row(ResearchPicture.slot(previousGem, cost), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
+                new Section("finding_ores", item(Oad2Items.ORES.get(tier)), color, List.of(
                         text("finding_ores.1"),
                         text("finding_ores.2"),
-                        pictures(ResearchPicture.row(ResearchPicture.slot(Items.DIAMOND_PICKAXE, 1), ResearchPicture.PLUS,
-                                ResearchPicture.slot(Oad2Items.ORES.get(first), 1), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
-                new Section("upgrading_gear", item(Oad2Items.UPGRADE_TEMPLATES.get(first)), color, List.of(
+                        pictures(ResearchPicture.row(ResearchPicture.slot(pickaxe, 1), ResearchPicture.PLUS,
+                                ResearchPicture.slot(Oad2Items.ORES.get(tier), 1), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
+                new Section("upgrading_gear", item(Oad2Items.UPGRADE_TEMPLATES.get(tier)), color, List.of(
                         text("upgrading_gear.1"),
-                        pictures(ResearchPicture.template(first)),
-                        text("upgrading_gear.2"),
-                        pictures(ResearchPicture.templateCopy(first)),
+                        pictures(ResearchPicture.template(tier)),
+                        note("upgrading_gear.note"),
                         text("upgrading_gear.3"),
-                        pictures(ResearchPicture.smithing(first, "pickaxe")),
-                        text("upgrading_gear.4", netherite))),
+                        pictures(ResearchPicture.smithing(tier, "pickaxe")),
+                        text("upgrading_gear.4", previousGear))),
                 new Section("research", item(gem), color, List.of(
                         text("research.1"),
                         text("research.2"),

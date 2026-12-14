@@ -1,5 +1,6 @@
 package squidsword.oad2.mixin;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -14,6 +15,8 @@ import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import squidsword.oad2.research.Prospector;
+import squidsword.oad2.research.Salvage;
+import squidsword.oad2.registry.Oad2Components;
 import net.minecraft.world.item.enchantment.Enchantment;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -22,7 +25,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import squidsword.oad2.research.Everdraw;
 import squidsword.oad2.research.Limitless;
 import squidsword.oad2.research.Skyborne;
 
@@ -66,9 +71,27 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         ci.cancel();
     }
 
+    /** Salvage: the result carries both inputs' records plus the levels it costs. */
+    @ModifyArg(method = {"createResult", "createResultInternal"}, index = 1,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/ResultContainer;setItem(ILnet/minecraft/world/item/ItemStack;)V"))
+    private ItemStack oad2$recordAnvil(ItemStack result) {
+        if (!result.isEmpty() && !player.hasInfiniteMaterials()) {
+            result.set(Oad2Components.EXPERIENCE_SPENT, Salvage.spent(inputSlots.getItem(0)) + Salvage.spent(inputSlots.getItem(1)));
+            Salvage.record(result, player, cost.get());
+        }
+        return result;
+    }
+
     /** Prospector: Fortune can combine past III, and a Fortune IV book keeps its level. */
     @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
     private int oad2$prospector(Enchantment enchantment, Operation<Integer> original) {
         return Prospector.maxLevel(player, inputSlots.getItem(0), inputSlots.getItem(1), enchantment, original.call(enchantment));
+    }
+
+    /** Everdraw: Infinity and Mending combine on a bow. */
+    @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/enchantment/Enchantment;areCompatible(Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)Z"))
+    private boolean oad2$everdraw(Holder<Enchantment> enchantment, Holder<Enchantment> other, Operation<Boolean> original) {
+        return original.call(enchantment, other) || Everdraw.combines(player, inputSlots.getItem(0), enchantment, other);
     }
 }

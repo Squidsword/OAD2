@@ -1,5 +1,6 @@
 package squidsword.oad2.platform;
 
+import net.neoforged.fml.ModList;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
 import com.mojang.serialization.Codec;
@@ -44,6 +45,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public String getPlatformName() {
 
         return "NeoForge";
+    }
+
+    @Override
+    public boolean isModLoaded(String modId) {
+        return ModList.get().isLoaded(modId);
     }
 
     @Override

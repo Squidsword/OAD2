@@ -1,5 +1,7 @@
 package squidsword.oad2;
 
+import squidsword.oad2.platform.Services;
+import squidsword.oad2.compat.DetailArmorBarCompat;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -26,5 +28,8 @@ public class Oad2FabricClient implements ClientModInitializer {
         KeyMapping researchKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(ResearchKey.NAME, ResearchKey.DEFAULT,
                 KeyMapping.Category.register(ResearchKey.CATEGORY)), KeyMappingContext.IN_GAME);
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> ResearchKey.tick(minecraft, researchKey));
+        if (Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID)) {
+            DetailArmorBarCompat.register();
+        }
     }
 }

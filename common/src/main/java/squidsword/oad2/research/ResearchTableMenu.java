@@ -105,8 +105,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     public static boolean canUpgrade(Oad2Tier tier, ResearchUpgrade upgrade, Player player) {
         ResearchData research = Services.PLATFORM.getResearch(player);
         int level = research.level(tier, upgrade);
-        return research.isDiscovered(tier) && upgrade.appliesTo(tier) && level < upgrade.maxLevel() && canAfford(tier, upgrade.cost(level + 1), player)
-                && hasGemCost(tier, player);
+        return research.isDiscovered(tier) && upgrade.appliesTo(tier) && upgrade.hasGear(player, tier) && level < upgrade.maxLevel()
+                && canAfford(tier, upgrade.cost(level + 1), player) && hasGemCost(tier, player);
     }
 
     @Override

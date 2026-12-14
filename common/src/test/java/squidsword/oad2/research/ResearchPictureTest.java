@@ -30,9 +30,7 @@ class ResearchPictureTest {
     @Test
     void templateGridsMatchTheirRecipes() {
         for (Oad2Tier tier : Oad2Tier.values()) {
-            assertEquals(shaped(tier.id() + "_upgrade_smithing_template"), ResearchPicture.template(tier));
-            assertEquals(shaped(tier.id() + "_upgrade_smithing_template_copy"), ResearchPicture.templateCopy(tier));
-        }
+            assertEquals(shaped(tier.id() + "_upgrade_smithing_template"), ResearchPicture.template(tier));        }
     }
 
     @Test

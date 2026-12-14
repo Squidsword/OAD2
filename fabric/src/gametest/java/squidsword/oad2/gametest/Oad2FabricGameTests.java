@@ -81,6 +81,21 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void worldbreaker(GameTestHelper helper) {
+        ResearchGameTests.worldbreakerMinesBedrock(helper);
+    }
+
+    @GameTest
+    public void everdraw(GameTestHelper helper) {
+        ResearchGameTests.everdrawCombinesInfinityAndMending(helper);
+    }
+
+    @GameTest
+    public void enchantedEfficiency(GameTestHelper helper) {
+        ResearchGameTests.enchantedEfficiencyKeepsItsVanillaLine(helper);
+    }
+
+    @GameTest
     public void undying(GameTestHelper helper) {
         ResearchGameTests.undyingSometimesKeepsTheTotem(helper);
     }
@@ -176,8 +191,13 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void afterglow(GameTestHelper helper) {
-        ResearchGameTests.afterglowDropsAllExperience(helper);
+    public void salvage(GameTestHelper helper) {
+        ResearchGameTests.salvageRefundsSpentExperience(helper);
+    }
+
+    @GameTest
+    public void salvageAnvil(GameTestHelper helper) {
+        ResearchGameTests.salvageRecordsCarryThroughAnvils(helper);
     }
 
     @GameTest
@@ -188,6 +208,31 @@ public class Oad2FabricGameTests {
     @GameTest
     public void upgradeGemCost(GameTestHelper helper) {
         ResearchGameTests.upgradesCostTheTiersOwnGem(helper);
+    }
+
+    @GameTest
+    public void upgradeLockedWithoutGear(GameTestHelper helper) {
+        ResearchGameTests.upgradesStayLockedWithoutTheirGear(helper);
+    }
+
+    @GameTest
+    public void upgradeUnlockedByGear(GameTestHelper helper) {
+        ResearchGameTests.carryingGearUnlocksItsUpgrades(helper);
+    }
+
+    @GameTest
+    public void upgradeUnlockedByHigherTier(GameTestHelper helper) {
+        ResearchGameTests.higherTierGearUnlocksLowerTierUpgrades(helper);
+    }
+
+    @GameTest
+    public void upgradeRelocksWhenStored(GameTestHelper helper) {
+        ResearchGameTests.storingGearRelocksItsUpgrades(helper);
+    }
+
+    @GameTest
+    public void upgradeLockedOnServer(GameTestHelper helper) {
+        ResearchGameTests.tableRejectsLockedUpgrades(helper);
     }
 
     @GameTest
@@ -266,8 +311,28 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void pinkSapphireOre(GameTestHelper helper) {
+        ResearchGameTests.pinkSapphireOreNeedsNetherite(helper);
+    }
+
+    @GameTest
+    public void secondWind(GameTestHelper helper) {
+        ResearchGameTests.secondWindSparesLungeHunger(helper);
+    }
+
+    @GameTest
+    public void moltenEdgeFlame(GameTestHelper helper) {
+        ResearchGameTests.moltenEdgeQuickensFlame(helper);
+    }
+
+    @GameTest
+    public void moltenCrown(GameTestHelper helper) {
+        ResearchGameTests.moltenCrownBreaksFallingBlocks(helper);
+    }
+
+    @GameTest
     public void herder(GameTestHelper helper) {
-        ResearchGameTests.herderTemptsFromTwiceAsFar(helper);
+        ResearchGameTests.herderTemptsFromThriceAsFar(helper);
     }
 
     @GameTest
@@ -278,6 +343,11 @@ public class Oad2FabricGameTests {
     @GameTest
     public void siphonFalloff(GameTestHelper helper) {
         ResearchGameTests.siphonPullFadesOverSixteenBlocks(helper);
+    }
+
+    @GameTest
+    public void templateBases(GameTestHelper helper) {
+        ResearchGameTests.previousTemplatesUpgradeIntoTheNextOne(helper);
     }
 
     @GameTest

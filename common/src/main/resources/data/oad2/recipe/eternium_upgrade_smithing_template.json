@@ -4,7 +4,7 @@
   "key": {
     "#": "#oad2:eternium_tool_materials",
     "C": "minecraft:cobbled_deepslate",
-    "S": "minecraft:netherite_upgrade_smithing_template"
+    "S": "oad2:empyrium_upgrade_smithing_template"
   },
   "pattern": [
     "#S#",
@@ -12,7 +12,7 @@
     "###"
   ],
   "result": {
-    "count": 1,
+    "count": 2,
     "id": "oad2:eternium_upgrade_smithing_template"
   }
 }

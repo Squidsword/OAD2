@@ -56,12 +56,9 @@ sealed interface ResearchPicture {
     }
 
     static Grid template(Oad2Tier tier) {
-        return templateGrid(tier, vanilla("netherite_upgrade_smithing_template"), 1);
-    }
-
-    /** Seven more gems around a template make two. */
-    static Grid templateCopy(Oad2Tier tier) {
-        return templateGrid(tier, templateId(tier), 2);
+        Identifier gem = gem(tier);
+        Identifier previous = tier.previous().map(ResearchPicture::templateId).orElse(vanilla("netherite_upgrade_smithing_template"));
+        return new Grid(List.of(gem, previous, gem, gem, vanilla("cobbled_deepslate"), gem, gem, gem, gem), new Slot(templateId(tier), 2));
     }
 
     static Smithing smithing(Oad2Tier tier, String piece) {
@@ -73,11 +70,6 @@ sealed interface ResearchPicture {
         return Constants.id(tier.id());
     }
 
-    private static Grid templateGrid(Oad2Tier tier, Identifier center, int count) {
-        Identifier gem = gem(tier);
-        return new Grid(List.of(gem, center, gem, gem, vanilla("cobbled_deepslate"), gem, gem, gem, gem),
-                new Slot(templateId(tier), count));
-    }
 
     private static Identifier templateId(Oad2Tier tier) {
         return Constants.id(tier.id() + "_upgrade_smithing_template");

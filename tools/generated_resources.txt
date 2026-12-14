@@ -209,7 +209,6 @@ data/minecraft/tags/block/incorrect_for_stone_tool.json
 data/minecraft/tags/block/incorrect_for_wooden_tool.json
 data/minecraft/tags/block/mineable/axe.json
 data/minecraft/tags/block/mineable/pickaxe.json
-data/minecraft/tags/block/needs_diamond_tool.json
 data/minecraft/tags/item/axes.json
 data/minecraft/tags/item/chest_armor.json
 data/minecraft/tags/item/foot_armor.json
@@ -254,7 +253,6 @@ data/oad2/recipe/aetherite_shovel_smithing.json
 data/oad2/recipe/aetherite_spear_smithing.json
 data/oad2/recipe/aetherite_sword_smithing.json
 data/oad2/recipe/aetherite_upgrade_smithing_template.json
-data/oad2/recipe/aetherite_upgrade_smithing_template_copy.json
 data/oad2/recipe/black_opal_axe_smithing.json
 data/oad2/recipe/black_opal_boots_smithing.json
 data/oad2/recipe/black_opal_chestplate_smithing.json
@@ -266,7 +264,6 @@ data/oad2/recipe/black_opal_shovel_smithing.json
 data/oad2/recipe/black_opal_spear_smithing.json
 data/oad2/recipe/black_opal_sword_smithing.json
 data/oad2/recipe/black_opal_upgrade_smithing_template.json
-data/oad2/recipe/black_opal_upgrade_smithing_template_copy.json
 data/oad2/recipe/empyrium_axe_smithing.json
 data/oad2/recipe/empyrium_boots_smithing.json
 data/oad2/recipe/empyrium_chestplate_smithing.json
@@ -278,7 +275,6 @@ data/oad2/recipe/empyrium_shovel_smithing.json
 data/oad2/recipe/empyrium_spear_smithing.json
 data/oad2/recipe/empyrium_sword_smithing.json
 data/oad2/recipe/empyrium_upgrade_smithing_template.json
-data/oad2/recipe/empyrium_upgrade_smithing_template_copy.json
 data/oad2/recipe/eternium_axe_smithing.json
 data/oad2/recipe/eternium_boots_smithing.json
 data/oad2/recipe/eternium_chestplate_smithing.json
@@ -290,7 +286,6 @@ data/oad2/recipe/eternium_shovel_smithing.json
 data/oad2/recipe/eternium_spear_smithing.json
 data/oad2/recipe/eternium_sword_smithing.json
 data/oad2/recipe/eternium_upgrade_smithing_template.json
-data/oad2/recipe/eternium_upgrade_smithing_template_copy.json
 data/oad2/recipe/mythril_axe_smithing.json
 data/oad2/recipe/mythril_boots_smithing.json
 data/oad2/recipe/mythril_chestplate_smithing.json
@@ -302,7 +297,6 @@ data/oad2/recipe/mythril_shovel_smithing.json
 data/oad2/recipe/mythril_spear_smithing.json
 data/oad2/recipe/mythril_sword_smithing.json
 data/oad2/recipe/mythril_upgrade_smithing_template.json
-data/oad2/recipe/mythril_upgrade_smithing_template_copy.json
 data/oad2/recipe/pink_sapphire_axe_smithing.json
 data/oad2/recipe/pink_sapphire_boots_smithing.json
 data/oad2/recipe/pink_sapphire_chestplate_smithing.json
@@ -314,7 +308,6 @@ data/oad2/recipe/pink_sapphire_shovel_smithing.json
 data/oad2/recipe/pink_sapphire_spear_smithing.json
 data/oad2/recipe/pink_sapphire_sword_smithing.json
 data/oad2/recipe/pink_sapphire_upgrade_smithing_template.json
-data/oad2/recipe/pink_sapphire_upgrade_smithing_template_copy.json
 data/oad2/recipe/research_table.json
 data/oad2/tags/block/incorrect_for_aetherite_tool.json
 data/oad2/tags/block/incorrect_for_black_opal_tool.json
@@ -326,6 +319,7 @@ data/oad2/tags/block/needs_aetherite_tool.json
 data/oad2/tags/block/needs_black_opal_tool.json
 data/oad2/tags/block/needs_empyrium_tool.json
 data/oad2/tags/block/needs_mythril_tool.json
+data/oad2/tags/block/needs_netherite_tool.json
 data/oad2/tags/block/needs_pink_sapphire_tool.json
 data/oad2/tags/item/aetherite_tool_materials.json
 data/oad2/tags/item/black_opal_tool_materials.json
