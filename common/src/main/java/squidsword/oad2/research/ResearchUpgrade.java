@@ -68,10 +68,10 @@ public enum ResearchUpgrade implements StringRepresentable {
             new Effect("combat_damage", 0.5F, false), new Effect("combat_reach", 0.2F, false, 3.0)),
     EXCAVATION(Gear.DIGGING, ResearchSection.WORKMANSHIP, costs(8, 12),
             new Effect("excavation_efficiency", 1, false), new Effect("excavation_reach", 0.2F, false, 4.5)),
-    DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, costs(6, 12), new Effect("damage_reduction", 1, true)),
-    TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, costs(12), new Effect("toughness", 1, false)),
+    DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, costs(8, 12), new Effect("damage_reduction", 1, true)),
+    TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, costs(20), new Effect("toughness", 1, false)),
     CROP_HARVEST(Gear.HOE, ResearchSection.GATHERING, costs(8, 12), new Effect("crop_growth", 8, true), new Effect("experience", 4, true)),
-    BONUS_ORE(Gear.GATHERING, ResearchSection.GATHERING, costs(6, 12), new Effect("bonus_ore", 6, true));
+    BONUS_ORE(Gear.GATHERING, ResearchSection.GATHERING, costs(8, 12), new Effect("bonus_ore", 6, true));
 
     public static final Codec<ResearchUpgrade> CODEC = StringRepresentable.fromEnum(ResearchUpgrade::values);
 
@@ -269,6 +269,12 @@ public enum ResearchUpgrade implements StringRepresentable {
         return Component.translatable("research.oad2.description." + id);
     }
 
+    /** A shorter line for the teaser tab's sneak peek, where one is written. */
+    public Component teaser() {
+        String key = "research.oad2.teaser." + id;
+        return Language.getInstance().has(key) ? Component.translatable(key) : description();
+    }
+
     public ResearchSection section() {
         return section;
     }
@@ -281,12 +287,10 @@ public enum ResearchUpgrade implements StringRepresentable {
         return costs[nextLevel - 1];
     }
 
-    /** Own gems per level: 2 for generic upgrades, and 1, 2 or 4 for Signatures by price. */
-    public int gemCost() {
-        if (onlyAt == null) {
-            return 2;
-        }
-        return costs[0] <= 8 ? 1 : costs[0] <= 20 ? 2 : 4;
+    /** Own gems for this level, by its price: 1 up to 8, 2 up to 12, 4 up to 30, else 6. */
+    public int gemCost(int level) {
+        int cost = cost(level);
+        return cost <= 8 ? 1 : cost <= 12 ? 2 : cost <= 30 ? 4 : 6;
     }
 
     public List<Effect> effects() {

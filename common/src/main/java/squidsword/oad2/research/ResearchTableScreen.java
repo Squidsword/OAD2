@@ -225,7 +225,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Oad2Tier teaser = teaserTier();
         List<Component> lines = new ArrayList<>(List.of(tabName(ResearchTab.TEASER)));
         for (ResearchUpgrade upgrade : ResearchUpgrade.TEASERS.get(teaser)) {
-            lines.add(Component.literal("\u2726 ").append(upgrade.description()).withColor(teaser.researchColor()));
+            lines.add(Component.literal("\u2726 ").append(upgrade.teaser()).withColor(teaser.researchColor()));
         }
         return lines;
     }
@@ -517,9 +517,12 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         tutorial.extract(graphics, mouseX, mouseY);
     }
 
+    /** The teaser's page has no title. How to reach the ore is in its tab's tooltip. */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(font, tabName(tab), titleLabelX, titleLabelY, ResearchWidgets.TEXT, false);
+        if (tab != ResearchTab.TEASER) {
+            graphics.text(font, tabName(tab), titleLabelX, titleLabelY, ResearchWidgets.TEXT, false);
+        }
     }
 
     private void extractScrollbar(GuiGraphicsExtractor graphics, int x, int y, int length, int maxScroll, boolean horizontal) {

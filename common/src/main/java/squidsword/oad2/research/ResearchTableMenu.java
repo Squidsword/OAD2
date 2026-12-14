@@ -105,7 +105,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         ResearchData research = Services.PLATFORM.getResearch(player);
         int level = research.level(tier, upgrade);
         return research.isDiscovered(tier) && upgrade.appliesTo(tier) && upgrade.hasGear(player, tier) && level < upgrade.maxLevel()
-                && canAfford(tier, upgrade.cost(level + 1), player) && hasGemCost(tier, upgrade.gemCost(), player);
+                && canAfford(tier, upgrade.cost(level + 1), player) && hasGemCost(tier, upgrade.gemCost(level + 1), player);
     }
 
     @Override
@@ -119,8 +119,9 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         if (slot >= 0 && slot < TIERS.length * UPGRADES.length) {
             Oad2Tier tier = TIERS[slot / UPGRADES.length];
             ResearchUpgrade upgrade = UPGRADES[slot % UPGRADES.length];
-            return canUpgrade(tier, upgrade, player) && purchase(player, tier, upgrade.cost(Services.PLATFORM.getResearch(player).level(tier, upgrade) + 1),
-                    upgrade.gemCost(), SoundEvents.SMITHING_TABLE_USE, research -> research.upgrade(tier, upgrade));
+            int next = Services.PLATFORM.getResearch(player).level(tier, upgrade) + 1;
+            return canUpgrade(tier, upgrade, player) && purchase(player, tier, upgrade.cost(next), upgrade.gemCost(next), SoundEvents.SMITHING_TABLE_USE,
+                    research -> research.upgrade(tier, upgrade));
         }
         int index = slot - TIERS.length * UPGRADES.length;
         if (index >= 0 && index <= TIERS.length) {

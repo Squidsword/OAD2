@@ -93,10 +93,11 @@ class ResearchDataTest {
 
     @Test
     void signatureGemCostFollowsItsPrice() {
-        assertEquals(1, ResearchUpgrade.TORCHBEARER.gemCost());
-        assertEquals(2, ResearchUpgrade.DEEPDELVE.gemCost());
-        assertEquals(4, ResearchUpgrade.LIMITLESS.gemCost());
-        assertEquals(2, ResearchUpgrade.COMBAT.gemCost());
+        assertEquals(1, ResearchUpgrade.TORCHBEARER.gemCost(1));
+        assertEquals(4, ResearchUpgrade.DEEPDELVE.gemCost(1));
+        assertEquals(6, ResearchUpgrade.LIMITLESS.gemCost(1));
+        assertEquals(1, ResearchUpgrade.COMBAT.gemCost(1));
+        assertEquals(2, ResearchUpgrade.COMBAT.gemCost(2));
     }
 
     @Test

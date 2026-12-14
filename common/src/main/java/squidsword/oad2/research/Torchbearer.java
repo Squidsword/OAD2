@@ -26,7 +26,7 @@ public final class Torchbearer {
         if (!ResearchUpgrade.TORCHBEARER.isActive(player)) {
             return false;
         }
-        ItemStack torch = torch(player.getInventory());
+        ItemStack torch = torch(player);
         if (torch.isEmpty() || !(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) {
             return false;
         }
@@ -47,14 +47,16 @@ public final class Torchbearer {
         }
     }
 
-    private static ItemStack torch(Inventory inventory) {
+    /** A carried torch, or with Everlit a torch from nowhere, so you needn't carry any. */
+    private static ItemStack torch(Player player) {
+        Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (isTorch(stack.getItem())) {
                 return stack;
             }
         }
-        return ItemStack.EMPTY;
+        return ResearchUpgrade.EVERLIT.isActive(player) ? new ItemStack(Items.TORCH) : ItemStack.EMPTY;
     }
 
     /** Plain, soul and copper torches. A wall torch's block gives its standing item. */

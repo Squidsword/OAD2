@@ -407,7 +407,10 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** Middle-clicking with a researched Pink Sapphire pickaxe places a torch from deep in the inventory, for free with Everlit on an Empyrium one; without the research it does nothing. */
+    /**
+     * Middle-clicking with a researched Pink Sapphire pickaxe places a torch from deep in the inventory, for free with Everlit on an Empyrium one, even with no
+     * torches carried. Without the research it does nothing.
+     */
     public static void torchbearerPlacesTorches(GameTestHelper helper) {
         Item pinkSapphire = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE);
         Item empyrium = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.PICKAXE);
@@ -419,6 +422,8 @@ public final class ResearchGameTests {
         helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
         helper.assertValueEqual(torchesLeft(helper, everlit, pinkSapphire), 4, "Everlit with a Pink Sapphire pickaxe");
         helper.assertValueEqual(torchesLeft(helper, everlit, empyrium), 5, "Everlit with an Empyrium pickaxe");
+        helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
+        torchesLeft(helper, everlit, empyrium, 0);
         helper.assertBlockPresent(Blocks.TORCH, BLOCK.above());
         helper.succeed();
     }
@@ -448,10 +453,14 @@ public final class ResearchGameTests {
     }
 
     private static int torchesLeft(GameTestHelper helper, ResearchData research, Item pickaxe) {
+        return torchesLeft(helper, research, pickaxe, 5);
+    }
+
+    private static int torchesLeft(GameTestHelper helper, ResearchData research, Item pickaxe, int carried) {
         helper.setBlock(BLOCK, Blocks.STONE);
         helper.setBlock(BLOCK.above(), Blocks.AIR);
         Player player = player(helper, research, EquipmentSlot.MAINHAND, pickaxe);
-        ItemStack torches = new ItemStack(Items.TORCH, 5);
+        ItemStack torches = new ItemStack(Items.TORCH, carried);
         player.getInventory().setItem(20, torches);
         Vec3 feet = Vec3.atBottomCenterOf(helper.absolutePos(BLOCK.above()));
         player.snapTo(feet.x, feet.y, feet.z, 0, 90);
@@ -1130,7 +1139,7 @@ public final class ResearchGameTests {
         helper.assertFalse(menu.clickMenuButton(player, button), "Upgrade without Pink Sapphire");
         helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), ResearchUpgrade.COMBAT.cost(1), "Diamonds kept");
 
-        player.getInventory().add(new ItemStack(pinkSapphire, ResearchUpgrade.COMBAT.gemCost() - 1));
+        player.getInventory().add(new ItemStack(pinkSapphire, ResearchUpgrade.COMBAT.gemCost(1) - 1));
         helper.assertFalse(menu.clickMenuButton(player, button), "Upgrade one Pink Sapphire short");
         player.getInventory().add(new ItemStack(pinkSapphire));
         helper.assertTrue(menu.clickMenuButton(player, button), "Upgrade with Pink Sapphire");
@@ -1829,7 +1838,7 @@ public final class ResearchGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
         player.getInventory().add(new ItemStack(Items.DIAMOND, ResearchUpgrade.PROSPECTOR.cost(1)));
-        player.getInventory().add(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE), ResearchUpgrade.PROSPECTOR.gemCost()));
+        player.getInventory().add(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE), ResearchUpgrade.PROSPECTOR.gemCost(1)));
         return player;
     }
 
