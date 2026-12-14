@@ -5,6 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -36,7 +37,7 @@ final class ResearchStatsPane {
             int height = cardHeight(card);
             graphics.fill(left, y, left + ResearchTableScreen.VIEW_WIDTH, y + height, ResearchWidgets.CARD);
             if (card.stack().isEmpty()) {
-                graphics.blitSprite(card.emptySprite(), left + 4, y + 4, 16, 16);
+                graphics.blit(left + 4, y + 4, 0, 16, 16, minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(card.emptySprite()));
                 graphics.drawString(font, Component.translatable("research.oad2.stats.none"), left + 24, y + 8, ResearchWidgets.TEXT_DIM, false);
             } else {
                 graphics.renderItem(card.stack(), left + 4, y + 4);

@@ -103,8 +103,9 @@ final class ResearchStats {
             return new ItemStack(tool != null ? Oad2Items.TOOLS.get(TOP).get(tool) : Oad2Items.ARMOR.get(TOP).get(armor));
         }
 
+        /** The vanilla empty-slot icon on the block atlas, like an empty armor slot's. */
         ResourceLocation emptySprite() {
-            return ResourceLocation.withDefaultNamespace("container/slot/" + name().toLowerCase(Locale.ROOT));
+            return ResourceLocation.withDefaultNamespace((armor != null ? "item/empty_armor_slot_" : "item/empty_slot_") + name().toLowerCase(Locale.ROOT));
         }
     }
 

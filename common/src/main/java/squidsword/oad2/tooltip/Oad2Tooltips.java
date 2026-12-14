@@ -40,8 +40,6 @@ public final class Oad2Tooltips {
     private static final int NETHERITE_COLOR = 0x9E8F99;
     private static final int WINGED_COLOR = 0xB4A7D6;
     private static final int LABEL_GRAY = 0xAAAAAA;
-    private static final ResourceLocation ITEMS_ATLAS = ResourceLocation.withDefaultNamespace("items");
-    private static final ResourceLocation GUI_ATLAS = ResourceLocation.withDefaultNamespace("gui");
 
     public static void modify(ItemStack stack, List<Component> lines, Player player) {
         int salvage = Salvage.shownRefund(stack, player);
