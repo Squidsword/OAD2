@@ -247,14 +247,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** A plain "?" at the right of the title row, which opens the Quickstart Guide. */
     private void extractHelpButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int size = font.width("?") + 4;
-        ScreenRectangle help = ResearchWidgets.questionArea(font, leftPos + VIEW_X + VIEW_WIDTH - size + 2, topPos + titleLabelY - 2);
+        ScreenRectangle help = helpArea();
         boolean hovered = help.containsPoint(mouseX, mouseY);
         ResearchWidgets.extractQuestion(graphics, font, help, hovered);
         if (hovered) {
             graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.quickstart"), mouseX, mouseY);
         }
         hotspot(help, () -> openTab(ResearchTab.QUICKSTART));
+    }
+
+    ScreenRectangle helpArea() {
+        return ResearchWidgets.questionArea(font, leftPos + VIEW_X + VIEW_WIDTH - font.width("?") - 2, topPos + titleLabelY - 2);
     }
 
     /** Where the "?" was, a Close back to the Discover tab. */

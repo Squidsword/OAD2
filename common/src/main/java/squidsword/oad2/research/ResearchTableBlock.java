@@ -1,7 +1,9 @@
 package squidsword.oad2.research;
 
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
@@ -19,6 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
+import squidsword.oad2.Constants;
 import squidsword.oad2.registry.Oad2BlockEntities;
 
 public class ResearchTableBlock extends BaseEntityBlock {
@@ -52,10 +55,19 @@ public class ResearchTableBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide()) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            unlock(serverPlayer, "used_table");
             player.openMenu(state.getMenuProvider(level, pos));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Earns "Could There Be More?", which unlocks OAD2: the table's recipe, a table of your own and the R key. */
+    public static void unlock(ServerPlayer player, String criterion) {
+        AdvancementHolder unlock = player.level().getServer().getAdvancements().get(Constants.id("research_table"));
+        if (unlock != null) {
+            player.getAdvancements().award(unlock, criterion);
+        }
     }
 
     @Override

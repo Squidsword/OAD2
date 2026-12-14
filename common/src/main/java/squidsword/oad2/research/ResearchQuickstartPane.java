@@ -23,6 +23,8 @@ final class ResearchQuickstartPane {
     private static final int TEXT_WIDTH = ResearchTableScreen.VIEW_WIDTH - 8;
     private static final int HEADER_HEIGHT = 22;
     private static final int BLOCK_GAP = 5;
+    /** Text lines leave two blank rows under the letters, so pictures sit a pixel higher to look centered. */
+    private static final int PICTURE_PADDING = 10;
     private static final int SECTION_GAP = 6;
 
     /** A section's header icon. */
@@ -86,7 +88,8 @@ final class ResearchQuickstartPane {
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
         int cost = ResearchTableMenu.DISCOVER_COST;
         Component netherite = Component.literal("Netherite").withColor(NETHERITE);
-        Component previousGear = tier.previous().<Component>map(previous -> ResearchWidgets.name(Oad2Items.MATERIALS.get(previous)).copy().withColor(previousColor)).orElse(netherite);
+        Component currentOre = Component.translatable("research.oad2.quickstart.current_ore").withColor(previousColor);
+        Component nextOre = Component.translatable("research.oad2.quickstart.next_ore").withColor(color);
         return List.of(
                 new Section("getting_started", item(Oad2Items.RESEARCH_TABLE), ResearchWidgets.DIAMOND, List.of(
                         text("getting_started.1", netherite, Oad2Chat.name()),
@@ -94,11 +97,11 @@ final class ResearchQuickstartPane {
                         pictures(ResearchPicture.researchTable()),
                         note("getting_started.3", key))),
                 new Section("discovering_ores", item(previousGem), previousColor, List.of(
-                        text("discovering_ores.1", cost),
+                        text("discovering_ores.1", currentOre, cost, nextOre),
                         pictures(ResearchPicture.row(ResearchPicture.slot(previousGem, cost), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
                 new Section("finding_ores", item(Oad2Items.ORES.get(tier)), color, List.of(
-                        text("finding_ores.1"),
-                        text("finding_ores.2"),
+                        text("finding_ores.1", currentOre, nextOre),
+                        text("finding_ores.2", Component.translatable("research.oad2.quickstart.previous_tier").withColor(previousColor)),
                         pictures(ResearchPicture.row(ResearchPicture.slot(pickaxe, 1), ResearchPicture.PLUS,
                                 ResearchPicture.slot(Oad2Items.ORES.get(tier), 1), ResearchPicture.ARROW, ResearchPicture.slot(gem, 1))))),
                 new Section("upgrading_gear", item(Oad2Items.UPGRADE_TEMPLATES.get(tier)), color, List.of(
@@ -107,11 +110,12 @@ final class ResearchQuickstartPane {
                         note("upgrading_gear.note"),
                         text("upgrading_gear.3"),
                         pictures(ResearchPicture.smithing(tier, "pickaxe")),
-                        text("upgrading_gear.4", previousGear))),
+                        note("upgrading_gear.4", Oad2Chat.name(), netherite))),
                 new Section("research", item(gem), color, List.of(
-                        text("research.1"),
-                        text("research.2"),
-                        text("research.3"))),
+                        text("research.1", Component.translatable("research.oad2.quickstart.previous_ore").withColor(previousColor),
+                                Component.translatable("research.oad2.quickstart.ore_itself").withColor(color)),
+                        text("research.2", Component.translatable("research.oad2.section.signature").withColor(color)),
+                        text("research.3", Component.translatable("research.oad2.quickstart.next_ore").withColor(tier.next().map(next -> ResearchWidgets.opaque(next.nameColor())).orElse(ResearchWidgets.TEXT))))),
                 new Section("singularity", (graphics, x, y) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ResearchTableScreen.SINGULARITY_ICON, x, y, 16, 16),
                         ResearchSingularityPane.SINGULARITY_TEXT, List.of(
                         text("singularity.1"),
@@ -133,7 +137,7 @@ final class ResearchQuickstartPane {
                 switch (block) {
                     case Text text -> graphics.textWithWordWrap(font, text.text(), left + 4, y, TEXT_WIDTH, text.color(), false);
                     case Pictures pictures -> ResearchWidgets.extractPictures(graphics, font, pictures.pictures(),
-                            left + (ResearchTableScreen.VIEW_WIDTH - ResearchWidgets.picturesWidth(font, pictures.pictures())) / 2, y);
+                            left + (ResearchTableScreen.VIEW_WIDTH - ResearchWidgets.picturesWidth(font, pictures.pictures())) / 2, y + PICTURE_PADDING - 1);
                 }
                 y += blockHeight(block) + BLOCK_GAP;
             }
@@ -155,7 +159,7 @@ final class ResearchQuickstartPane {
     private int blockHeight(Block block) {
         return switch (block) {
             case Text text -> font.split(text.text(), TEXT_WIDTH).size() * font.lineHeight;
-            case Pictures pictures -> ResearchWidgets.picturesHeight(pictures.pictures());
+            case Pictures pictures -> ResearchWidgets.picturesHeight(pictures.pictures()) + 2 * PICTURE_PADDING;
         };
     }
 

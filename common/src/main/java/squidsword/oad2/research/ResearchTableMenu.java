@@ -104,7 +104,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     public static boolean canUpgrade(Oad2Tier tier, ResearchUpgrade upgrade, Player player) {
         ResearchData research = Services.PLATFORM.getResearch(player);
         int level = research.level(tier, upgrade);
-        return research.isDiscovered(tier) && upgrade.appliesTo(tier) && upgrade.hasGear(player, tier) && level < upgrade.maxLevel()
+        return research.isDiscovered(tier) && upgrade.appliesTo(tier) && (player.hasInfiniteMaterials() || upgrade.hasGear(player, tier)) && level < upgrade.maxLevel()
                 && canAfford(tier, upgrade.cost(level + 1), player) && hasGemCost(tier, upgrade.gemCost(level + 1), player);
     }
 
@@ -187,12 +187,15 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         return has(player, gem(tier), count);
     }
 
+    /** Creative players pay nothing, so every price reads as met. */
     private static boolean has(Player player, Item item, int count) {
-        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), true, count, player.inventoryMenu.getCraftSlots()) >= count;
+        return player.hasInfiniteMaterials() || player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), true, count, player.inventoryMenu.getCraftSlots()) >= count;
     }
 
     private static void take(Player player, Item item, int count) {
-        player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), false, count, player.inventoryMenu.getCraftSlots());
+        if (!player.hasInfiniteMaterials()) {
+            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), false, count, player.inventoryMenu.getCraftSlots());
+        }
     }
 
     @Override

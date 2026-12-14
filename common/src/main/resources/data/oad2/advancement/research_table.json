@@ -10,11 +10,15 @@
           }
         ]
       }
+    },
+    "used_table": {
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "mastered_gear"
+      "mastered_gear",
+      "used_table"
     ]
   ],
   "display": {

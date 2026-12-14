@@ -55,7 +55,6 @@ public enum ResearchUpgrade implements StringRepresentable {
     UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.LEGGINGS, 12),
     QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.LEGGINGS, 12),
     WEIGHTLESS(Oad2Tier.AETHERITE, Gear.LEGGINGS, 30),
-    HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, 12),
     BURROWER(Oad2Tier.MYTHRIL, Gear.LEGGINGS, 12),
     SIPHON(Oad2Tier.PINK_SAPPHIRE, Gear.LEGGINGS, 12),
     RAVENOUS(Oad2Tier.MYTHRIL, Gear.BOOTS, 20),
@@ -208,7 +207,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     public static final Map<Oad2Tier, List<ResearchUpgrade>> TEASERS = Map.of(
             Oad2Tier.PINK_SAPPHIRE, List.of(FORESIGHT, PROSPECTOR),
             Oad2Tier.BLACK_OPAL, List.of(DEEPDELVE, QUICKFIRE),
-            Oad2Tier.MYTHRIL, List.of(SYMBIOSIS, RAVENOUS),
+            Oad2Tier.MYTHRIL, List.of(SYMBIOSIS, KINSHIP),
             Oad2Tier.AETHERITE, List.of(SKYBORNE, FLETCHER),
             Oad2Tier.EMPYRIUM, List.of(EVERLIT, MOLTEN_STRIDE),
             Oad2Tier.ETERNIUM, List.of(WORLDBREAKER, LIMITLESS));

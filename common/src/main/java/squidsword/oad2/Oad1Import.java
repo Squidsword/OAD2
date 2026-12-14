@@ -1,6 +1,5 @@
 package squidsword.oad2;
 
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchData;
+import squidsword.oad2.research.ResearchTableBlock;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -76,10 +76,7 @@ public final class Oad1Import {
         }
         Services.PLATFORM.setResearch(player, research);
         if (player instanceof ServerPlayer serverPlayer) {
-            AdvancementHolder unlock = serverPlayer.level().getServer().getAdvancements().get(Constants.id("research_table"));
-            if (unlock != null) {
-                serverPlayer.getAdvancements().award(unlock, "mastered_gear");
-            }
+            ResearchTableBlock.unlock(serverPlayer, "mastered_gear");
         }
     }
 

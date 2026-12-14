@@ -134,19 +134,21 @@ final class ResearchTutorial {
     private List<Step> firstOpenTutorial() {
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
         Step welcome = new Step(ResearchTab.OVERVIEW, this::viewSpotlight, Component.translatable("research.oad2.tutorial.welcome", Oad2Chat.name()));
+        Step quickstart = new Step(ResearchTab.OVERVIEW, this::helpSpotlight, Component.translatable("research.oad2.tutorial.quickstart"));
         if (screen.research().hasSeen(Oad1Import.IMPORTED)) {
             Oad2Tier next = Arrays.stream(Oad2Tier.values()).filter(screen.research()::isUnlockable).findFirst().orElseThrow();
             return List.of(welcome, new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.imported"),
                     Component.translatable("research.oad2.tutorial.hotkey", key), List.of(ResearchPicture.row(
                     ResearchPicture.slot(Oad2Items.previousMaterial(next), ResearchTableMenu.DISCOVER_COST), ResearchPicture.ARROW,
-                    ResearchPicture.slot(Oad2Items.MATERIALS.get(next), 1)))));
+                    ResearchPicture.slot(Oad2Items.MATERIALS.get(next), 1)))), quickstart);
         }
         return List.of(
                 welcome,
                 new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover"),
                         Component.translatable("research.oad2.tutorial.hotkey", key), List.of(ResearchPicture.row(
                         ResearchPicture.slot(Items.DIAMOND, ResearchTableMenu.DISCOVER_COST), ResearchPicture.ARROW,
-                        ResearchPicture.slot(Oad2Items.MATERIALS.get(Oad2Tier.values()[0]), 1)))));
+                        ResearchPicture.slot(Oad2Items.MATERIALS.get(Oad2Tier.values()[0]), 1)))),
+                quickstart);
     }
 
     private List<ScreenRectangle> viewSpotlight() {
@@ -204,6 +206,11 @@ final class ResearchTutorial {
                 new Step(tab, () -> List.of(tabSpotlight(ResearchTab.SINGULARITY)),
                         Component.translatable("research.oad2.tutorial.singularity", plural(Oad2Items.previousMaterial(tier))),
                         Component.translatable("research.oad2.tutorial.singularity.note")));
+    }
+
+    private List<ScreenRectangle> helpSpotlight() {
+        ScreenRectangle help = screen.helpArea();
+        return List.of(spotlight(help.left(), help.top(), help.width(), help.height()));
     }
 
     private ScreenRectangle tabSpotlight(ResearchTab tab) {

@@ -51,11 +51,6 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
-    public void horsemanshipHappyGhast(GameTestHelper helper) {
-        ResearchGameTests.horsemanshipSpeedsHappyGhasts(helper);
-    }
-
-    @GameTest
     public void torchbearer(GameTestHelper helper) {
         ResearchGameTests.torchbearerPlacesTorches(helper);
     }
@@ -228,6 +223,16 @@ public class Oad2FabricGameTests {
     @GameTest
     public void upgradeGemCost(GameTestHelper helper) {
         ResearchGameTests.upgradesCostTheTiersOwnGem(helper);
+    }
+
+    @GameTest
+    public void upgradeFreeInCreative(GameTestHelper helper) {
+        ResearchGameTests.creativeUpgradesAreFree(helper);
+    }
+
+    @GameTest
+    public void tableUseUnlocksResearch(GameTestHelper helper) {
+        ResearchGameTests.usingATableUnlocksResearch(helper);
     }
 
     @GameTest
