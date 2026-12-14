@@ -151,6 +151,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void burrower(GameTestHelper helper) {
+        ResearchGameTests.burrowerDoublesCrawlSpeed(helper);
+    }
+
+    @GameTest
     public void sleepless(GameTestHelper helper) {
         ResearchGameTests.sleeplessHidesFromPhantoms(helper);
     }

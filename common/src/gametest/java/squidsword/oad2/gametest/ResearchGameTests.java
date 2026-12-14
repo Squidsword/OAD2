@@ -10,6 +10,7 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.enchantment.effects.ApplyExhaustion;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -109,6 +110,7 @@ import squidsword.oad2.registry.Oad2GameRules;
 import net.minecraft.world.level.gamerules.GameRules;
 import squidsword.oad2.research.Defense;
 import squidsword.oad2.research.MoltenEdge;
+import squidsword.oad2.research.Burrower;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchTableMenu;
 import squidsword.oad2.research.Foresight;
@@ -842,6 +844,19 @@ public final class ResearchGameTests {
         anvil.getSlot(1).set(book);
         anvil.createResult();
         helper.assertValueEqual(anvil.getSlot(2).getItem().get(Oad2Components.EXPERIENCE_SPENT), 150, "Anvil result record");
+        helper.succeed();
+    }
+
+    /** Crawling in researched Mythril leggings doubles movement speed. Standing, or without research, it's unchanged. */
+    public static void burrowerDoublesCrawlSpeed(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.LEGGINGS);
+        Player burrower = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.BURROWER), EquipmentSlot.LEGS, leggings);
+        float walking = burrower.getSpeed();
+        burrower.setPose(Pose.SWIMMING);
+        helper.assertValueEqual(burrower.getSpeed(), walking * Burrower.MULTIPLIER, "Crawling with Burrower");
+        Player plain = player(helper, ResearchData.EMPTY, EquipmentSlot.LEGS, leggings);
+        plain.setPose(Pose.SWIMMING);
+        helper.assertValueEqual(plain.getSpeed(), walking, "Crawling without research");
         helper.succeed();
     }
 

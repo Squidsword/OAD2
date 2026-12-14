@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import squidsword.oad2.research.Burrower;
 import squidsword.oad2.research.Salvage;
 import squidsword.oad2.research.MoltenCore;
 import squidsword.oad2.research.Siphon;
@@ -25,6 +26,12 @@ public abstract class PlayerMixin {
     @ModifyVariable(method = "giveExperiencePoints", at = @At("HEAD"), argsOnly = true)
     private int oad2$researchXp(int amount) {
         return Siphon.experience((Player) (Object) this, amount);
+    }
+
+    /** Burrower: crawling moves twice as fast. Vanilla caps the input at walking speed, so this scales the speed itself. */
+    @ModifyReturnValue(method = "getSpeed", at = @At("RETURN"))
+    private float oad2$burrower(float speed) {
+        return Burrower.speed((Player) (Object) this, speed);
     }
 
     /** Molten Core: hunger no longer stops the player sprinting. Vanilla checks this only on the client, which then tells the server. */
