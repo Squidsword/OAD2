@@ -23,7 +23,7 @@ public final class Worldbreaker {
     }
 
     public static void drop(ServerLevel level, BlockPos pos, BlockState state) {
-        if (state.is(Blocks.BEDROCK) && level.getGameRules().get(Oad2GameRules.BEDROCK_DROPS)) {
+        if (state.is(Blocks.BEDROCK) && level.getGameRules().getBoolean(Oad2GameRules.BEDROCK_DROPS)) {
             Block.popResource(level, pos, new ItemStack(Items.BEDROCK));
         }
     }
@@ -31,6 +31,6 @@ public final class Worldbreaker {
     /** The client can't read gamerules, so it assumes breaking is on and the server corrects it. */
     private static boolean breaks(Player player) {
         return ResearchUpgrade.WORLDBREAKER.isActive(player)
-                && (!(player.level() instanceof ServerLevel server) || server.getGameRules().get(Oad2GameRules.BEDROCK_BREAKING));
+                && (!(player.level() instanceof ServerLevel server) || server.getGameRules().getBoolean(Oad2GameRules.BEDROCK_BREAKING));
     }
 }

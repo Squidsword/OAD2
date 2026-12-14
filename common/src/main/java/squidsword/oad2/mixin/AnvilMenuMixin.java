@@ -7,7 +7,6 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ItemCombinerMenu;
-import net.minecraft.world.inventory.ItemCombinerMenuSlotDefinition;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -40,19 +39,19 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     @Final
     private DataSlot cost;
 
-    private AnvilMenuMixin(@Nullable MenuType<?> menuType, int containerId, Inventory inventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition slots) {
-        super(menuType, containerId, inventory, access, slots);
+    private AnvilMenuMixin(@Nullable MenuType<?> menuType, int containerId, Inventory inventory, ContainerLevelAccess access) {
+        super(menuType, containerId, inventory, access);
     }
 
-    /** Limitless: the "Too Expensive!" cap of 40 levels lifts. NeoForge moves the body into createResultInternal. */
-    @ModifyConstant(method = {"createResult", "createResultInternal"}, constant = @Constant(intValue = 40, ordinal = 2))
+    /** Limitless: the "Too Expensive!" cap of 40 levels lifts. */
+    @ModifyConstant(method = "createResult", constant = @Constant(intValue = 40, ordinal = 2))
     private int oad2$limitless(int cap) {
         return Limitless.uncapped(player) ? Integer.MAX_VALUE : cap;
     }
 
-    /** Skyborne: an Elytra combines into the chestplate. Hooked after the body's first line, so NeoForge's createResult wrapper still fires its event. */
-    @Inject(method = {"createResult", "createResultInternal"}, cancellable = true,
-            at = @At(value = "FIELD", target = "Lnet/minecraft/world/inventory/AnvilMenu;onlyRenaming:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+    /** Skyborne: an Elytra combines into the chestplate. Hooked once vanilla has checked the inputs, before NeoForge's AnvilUpdateEvent. */
+    @Inject(method = "createResult", cancellable = true,
+            at = @At(value = "FIELD", target = "Lnet/minecraft/world/inventory/AnvilMenu;repairItemCountCost:I", opcode = Opcodes.PUTFIELD, ordinal = 0, shift = At.Shift.AFTER))
     private void oad2$skyborne(CallbackInfo ci) {
         ItemStack chestplate = inputSlots.getItem(0);
         ItemStack elytra = inputSlots.getItem(1);
@@ -72,7 +71,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     }
 
     /** Salvage: the result carries both inputs' records plus the levels it costs. */
-    @ModifyArg(method = {"createResult", "createResultInternal"}, index = 1,
+    @ModifyArg(method = "createResult", index = 1,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/ResultContainer;setItem(ILnet/minecraft/world/item/ItemStack;)V"))
     private ItemStack oad2$recordAnvil(ItemStack result) {
         if (!result.isEmpty() && !player.hasInfiniteMaterials()) {
@@ -83,13 +82,13 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     }
 
     /** Prospector: Fortune can combine past III, and a Fortune IV book keeps its level. */
-    @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
+    @WrapOperation(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
     private int oad2$prospector(Enchantment enchantment, Operation<Integer> original) {
         return Prospector.maxLevel(player, inputSlots.getItem(0), inputSlots.getItem(1), enchantment, original.call(enchantment));
     }
 
     /** Everdraw: Infinity and Mending combine on a bow. */
-    @WrapOperation(method = {"createResult", "createResultInternal"}, at = @At(value = "INVOKE",
+    @WrapOperation(method = "createResult", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/item/enchantment/Enchantment;areCompatible(Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)Z"))
     private boolean oad2$everdraw(Holder<Enchantment> enchantment, Holder<Enchantment> other, Operation<Boolean> original) {
         return original.call(enchantment, other) || Everdraw.combines(player, inputSlots.getItem(0), enchantment, other);

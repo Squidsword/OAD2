@@ -14,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.level.block.Block;
 import squidsword.oad2.Constants;
+import squidsword.oad2.Oad2ArmorItem;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 
@@ -58,7 +59,7 @@ public final class Oad2Items {
 
             Map<ArmorItem.Type, Item> armor = new EnumMap<>(ArmorItem.Type.class);
             for (ArmorItem.Type type : ARMOR_TYPES) {
-                armor.put(type, item(registrar, tier, tier.id() + "_" + type.getName(), properties -> new ArmorItem(armorMaterial(tier), type, properties),
+                armor.put(type, item(registrar, tier, tier.id() + "_" + type.getName(), properties -> new Oad2ArmorItem(armorMaterial(tier), type, properties),
                         new Item.Properties().durability(type.getDurability(tier.armorDurability())).fireResistant()));
             }
             ARMOR.put(tier, armor);

@@ -1,16 +1,15 @@
 package squidsword.oad2.veins;
 
-import com.mojang.serialization.Codec;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
-import squidsword.oad2.Constants;
 
 /** A random number made once per world and saved with it, so vein layouts can't be worked out from the seed alone. */
 public final class VeinSalt extends SavedData {
 
-    public static final SavedDataType<VeinSalt> TYPE = new SavedDataType<>(Constants.id("vein_salt"), VeinSalt::create,
-            Codec.LONG.fieldOf("salt").xmap(VeinSalt::new, VeinSalt::salt).codec(), null);
+    public static final String NAME = "oad2_vein_salt";
+    public static final SavedData.Factory<VeinSalt> FACTORY = new SavedData.Factory<>(VeinSalt::create, (tag, registries) -> new VeinSalt(tag.getLong("salt")), null);
 
     private final long salt;
 
@@ -26,5 +25,11 @@ public final class VeinSalt extends SavedData {
 
     public long salt() {
         return salt;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putLong("salt", salt);
+        return tag;
     }
 }

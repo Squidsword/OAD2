@@ -287,7 +287,7 @@ final class ResearchStats {
     /** The highest OAD2 tier worn, or plain text for vanilla armor. */
     private int defenseColor() {
         Oad2Tier best = null;
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack piece = player.getItemBySlot(slot);
             Oad2Tier tier = Oad2Items.TIERS.get(piece.getItem());
             if (tier != null && Oad2Bonuses.isArmorIn(piece, slot) && (best == null || tier.ordinal() > best.ordinal())) {

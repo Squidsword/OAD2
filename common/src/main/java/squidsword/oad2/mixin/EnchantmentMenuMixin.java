@@ -81,7 +81,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
         }
         ItemStack item = container.getItem(0);
         access.execute((level, pos) -> {
-            var holders = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).asHolderIdMap();
+            var holders = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).asHolderIdMap();
             for (int option = 0; option < 3; option++) {
                 oad2$secondClue[option] = -1;
                 oad2$secondLevel[option] = -1;
@@ -89,10 +89,10 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
                     continue;
                 }
                 for (EnchantmentInstance instance : getEnchantmentList(level.registryAccess(), item, option, costs[option])) {
-                    int id = holders.getId(instance.enchantment());
+                    int id = holders.getId(instance.enchantment);
                     if (id != enchantClue[option]) {
                         oad2$secondClue[option] = id;
-                        oad2$secondLevel[option] = instance.level();
+                        oad2$secondLevel[option] = instance.level;
                         break;
                     }
                 }

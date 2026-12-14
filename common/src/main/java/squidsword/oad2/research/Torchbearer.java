@@ -12,7 +12,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -20,6 +19,14 @@ import net.minecraft.world.phys.HitResult;
 
 /** Pink Sapphire's signature, with a Pink Sapphire pickaxe or better in hand: middle-clicking places a torch from the inventory. */
 public final class Torchbearer {
+
+    /** The slot a client sends in a pick-item packet to ask the server to place a torch. */
+    public static final int PICK_SLOT = -1;
+
+    /** Whether a middle-click should become a torch, as far as the player's side can tell. */
+    public static boolean wouldPick(Player player) {
+        return ResearchUpgrade.TORCHBEARER.isActive(player) && !torch(player).isEmpty();
+    }
 
     /** Places a torch where the player is looking. Returns whether it took over the pick-block click. */
     public static boolean pick(Player player) {
@@ -32,7 +39,7 @@ public final class Torchbearer {
         }
         BlockPlaceContext context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, torch, hit);
         if (((BlockItem) torch.getItem()).place(context).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+            player.swing(InteractionHand.MAIN_HAND, true);
             playPlaceSound(player, context.getClickedPos());
         }
         return true;
@@ -59,8 +66,8 @@ public final class Torchbearer {
         return ResearchUpgrade.EVERLIT.isActive(player) ? new ItemStack(Items.TORCH) : ItemStack.EMPTY;
     }
 
-    /** Plain, soul and copper torches. A wall torch's block gives its standing item. */
+    /** Plain and soul torches. A wall torch's block gives its standing item. */
     public static boolean isTorch(Item item) {
-        return item == Items.TORCH || item == Items.SOUL_TORCH || item == Items.COPPER_TORCH;
+        return item == Items.TORCH || item == Items.SOUL_TORCH;
     }
 }

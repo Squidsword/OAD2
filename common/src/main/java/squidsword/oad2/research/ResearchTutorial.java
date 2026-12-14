@@ -270,14 +270,14 @@ final class ResearchTutorial {
         int top = window.top() + (window.height() - boxHeight) / 2;
         graphics.fill(left, top, left + ResearchTableScreen.VIEW_WIDTH, top + boxHeight, ResearchWidgets.PANEL_BORDER);
         graphics.fill(left + 1, top + 1, left + ResearchTableScreen.VIEW_WIDTH - 1, top + boxHeight - 1, ResearchWidgets.PANEL);
-        graphics.text(font, title, left + 6, top + 6, ResearchWidgets.DIAMOND, false);
+        graphics.drawString(font, title, left + 6, top + 6, ResearchWidgets.DIAMOND, false);
         for (int i = 0; i < body.size(); i++) {
-            graphics.text(font, body.get(i), left + 6, top + 6 + font.lineHeight + 6 + i * font.lineHeight, ResearchWidgets.TEXT, false);
+            graphics.drawString(font, body.get(i), left + 6, top + 6 + font.lineHeight + 6 + i * font.lineHeight, ResearchWidgets.TEXT, false);
         }
         int closeX = left + ResearchTableScreen.VIEW_WIDTH - 6 - font.width(close);
         int closeY = top + boxHeight - 6 - font.lineHeight;
         boolean hovered = ResearchWidgets.isInside(mouseX, mouseY, closeX - 2, closeY - 2, font.width(close) + 4, font.lineHeight + 2);
-        graphics.text(font, close, closeX, closeY, hovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
+        graphics.drawString(font, close, closeX, closeY, hovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
     }
 
     /** Dims the whole screen around the step's spotlights, outlines them, then draws the callout beside them. */
@@ -285,7 +285,7 @@ final class ResearchTutorial {
         List<ScreenRectangle> holes = current.holes().get();
         fillAround(graphics, new ScreenRectangle(0, 0, screen.width, screen.height), holes, SPOTLIGHT_DIM);
         for (ScreenRectangle hole : holes) {
-            graphics.outline(hole.left(), hole.top(), hole.width(), hole.height(), ResearchWidgets.DIAMOND);
+            graphics.renderOutline(hole.left(), hole.top(), hole.width(), hole.height(), ResearchWidgets.DIAMOND);
         }
 
         Component next = Component.translatable(step == steps.size() - 1 ? "research.oad2.tutorial.done" : "research.oad2.tutorial.next");
@@ -309,7 +309,7 @@ final class ResearchTutorial {
         graphics.fill(box.left(), box.top(), box.right(), box.bottom(), ResearchWidgets.PANEL_BORDER);
         graphics.fill(box.left() + 1, box.top() + 1, box.right() - 1, box.bottom() - 1, ResearchWidgets.PANEL);
         for (int i = 0; i < lines.size(); i++) {
-            graphics.text(font, lines.get(i), box.left() + 6, box.top() + 6 + i * font.lineHeight, ResearchWidgets.TEXT, false);
+            graphics.drawString(font, lines.get(i), box.left() + 6, box.top() + 6 + i * font.lineHeight, ResearchWidgets.TEXT, false);
         }
         if (beside) {
             ResearchWidgets.extractPictures(graphics, font, pictures, box.right() - 6 - pictureWidth,
@@ -318,17 +318,17 @@ final class ResearchTutorial {
             ResearchWidgets.extractPictures(graphics, font, pictures, box.left() + (box.width() - pictureWidth) / 2, box.top() + 6 + lines.size() * font.lineHeight + 2);
         }
         for (int i = 0; i < notes.size(); i++) {
-            graphics.text(font, notes.get(i), box.left() + 6, box.top() + 6 + noteGap + pictureSpace + (lines.size() + i) * font.lineHeight, ResearchWidgets.TEXT_DIM, false);
+            graphics.drawString(font, notes.get(i), box.left() + 6, box.top() + 6 + noteGap + pictureSpace + (lines.size() + i) * font.lineHeight, ResearchWidgets.TEXT_DIM, false);
         }
         int nextX = box.right() - 6 - font.width(next);
         int nextY = box.top() + 6 + noteGap + pictureSpace + buttonGap + (rows - 1) * font.lineHeight;
         boolean hovered = ResearchWidgets.isInside(mouseX, mouseY, nextX - 2, nextY - 2, font.width(next) + 4, font.lineHeight + 2);
-        graphics.text(font, next, nextX, nextY, hovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
+        graphics.drawString(font, next, nextX, nextY, hovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
         Component back = Component.translatable("research.oad2.tutorial.back");
         int backX = box.left() + 6;
         backHovered = step > 0 && ResearchWidgets.isInside(mouseX, mouseY, backX - 2, nextY - 2, font.width(back) + 4, font.lineHeight + 2);
         if (step > 0) {
-            graphics.text(font, back, backX, nextY, backHovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
+            graphics.drawString(font, back, backX, nextY, backHovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
         }
     }
 
@@ -342,7 +342,7 @@ final class ResearchTutorial {
                 int x = Mth.clamp(hole.left() + (hole.width() - viewWidth) / 2, bounds.left(), bounds.right() - viewWidth);
                 for (int y : new int[] {hole.bottom() + CALLOUT_GAP, hole.top() - CALLOUT_GAP - calloutHeight}) {
                     ScreenRectangle callout = new ScreenRectangle(x, y, viewWidth, calloutHeight);
-                    if (bounds.encompasses(callout) && holes.stream().noneMatch(callout::intersects)) {
+                    if (encompasses(bounds, callout) && holes.stream().noneMatch(other -> callout.intersection(other) != null)) {
                         return callout;
                     }
                 }
@@ -379,5 +379,9 @@ final class ResearchTutorial {
 
     private static Component plural(Item item) {
         return Component.literal(ResearchWidgets.name(item).getString().toLowerCase(Locale.ROOT) + "s");
+    }
+
+    private static boolean encompasses(ScreenRectangle outer, ScreenRectangle inner) {
+        return inner.left() >= outer.left() && inner.top() >= outer.top() && inner.right() <= outer.right() && inner.bottom() <= outer.bottom();
     }
 }

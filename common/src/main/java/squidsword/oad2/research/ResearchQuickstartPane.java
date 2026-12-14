@@ -3,7 +3,6 @@ package squidsword.oad2.research;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -116,7 +115,7 @@ final class ResearchQuickstartPane {
                                 Component.translatable("research.oad2.quickstart.ore_itself").withColor(color)),
                         text("research.2", Component.translatable("research.oad2.section.signature").withColor(color)),
                         text("research.3", Component.translatable("research.oad2.quickstart.next_ore").withColor(tier.next().map(next -> ResearchWidgets.opaque(next.nameColor())).orElse(ResearchWidgets.TEXT))))),
-                new Section("singularity", (graphics, x, y) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ResearchTableScreen.SINGULARITY_ICON, x, y, 16, 16),
+                new Section("singularity", (graphics, x, y) -> graphics.blitSprite(ResearchTableScreen.SINGULARITY_ICON, x, y, 16, 16),
                         ResearchSingularityPane.SINGULARITY_TEXT, List.of(
                         text("singularity.1"),
                         text("singularity.2"),
@@ -130,12 +129,12 @@ final class ResearchQuickstartPane {
         for (Section section : visibleSections()) {
             Component title = Component.translatable("research.oad2.quickstart." + section.id());
             section.icon().extract(graphics, left + 2, y);
-            graphics.text(font, title, left + 22, y + 4, section.color(), false);
+            graphics.drawString(font, title, left + 22, y + 4, section.color(), false);
             graphics.fill(left + 24 + font.width(title), y + 8, left + ResearchTableScreen.VIEW_WIDTH, y + 9, ResearchWidgets.PANEL_BORDER);
             y += HEADER_HEIGHT;
             for (Block block : section.blocks()) {
                 switch (block) {
-                    case Text text -> graphics.textWithWordWrap(font, text.text(), left + 4, y, TEXT_WIDTH, text.color(), false);
+                    case Text text -> graphics.drawWordWrap(font, text.text(), left + 4, y, TEXT_WIDTH, text.color());
                     case Pictures pictures -> ResearchWidgets.extractPictures(graphics, font, pictures.pictures(),
                             left + (ResearchTableScreen.VIEW_WIDTH - ResearchWidgets.picturesWidth(font, pictures.pictures())) / 2, y + PICTURE_PADDING - 1);
                 }
@@ -164,7 +163,7 @@ final class ResearchQuickstartPane {
     }
 
     private static Icon item(Item item) {
-        return (graphics, x, y) -> graphics.item(new ItemStack(item), x, y);
+        return (graphics, x, y) -> graphics.renderItem(new ItemStack(item), x, y);
     }
 
     private static Text text(String key, Object... args) {

@@ -48,11 +48,11 @@ final class ResearchWidgets {
     /** The previous material and its count, then a small own gem and its count. A missing one's count turns red. */
     static void extractCostButton(GuiGraphics graphics, Font font, Player player, Oad2Tier tier, int cost, int gemCost, boolean enabled, boolean hovered, int color, int x, int y) {
         extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
-        graphics.item(new ItemStack(Oad2Items.previousMaterial(tier)), x + 3, y + 3);
-        graphics.text(font, String.valueOf(cost), x + 21, y + 7, costColor(enabled, ResearchTableMenu.canAfford(tier, cost, player)), false);
+        graphics.renderItem(new ItemStack(Oad2Items.previousMaterial(tier)), x + 3, y + 3);
+        graphics.drawString(font, String.valueOf(cost), x + 21, y + 7, costColor(enabled, ResearchTableMenu.canAfford(tier, cost, player)), false);
         int gemX = x + UPGRADE_BUTTON_WIDTH - 22;
         extractSmallItem(graphics, Oad2Items.MATERIALS.get(tier), gemX, y + 5);
-        graphics.text(font, String.valueOf(gemCost), gemX + 13, y + 7,
+        graphics.drawString(font, String.valueOf(gemCost), gemX + 13, y + 7,
                 costColor(enabled, ResearchTableMenu.hasGemCost(tier, gemCost, player)), false);
     }
 
@@ -67,15 +67,15 @@ final class ResearchWidgets {
 
     /** The "?" itself, white while hovered. */
     static void extractQuestion(GuiGraphics graphics, Font font, ScreenRectangle area, boolean hovered) {
-        graphics.text(font, "?", area.left() + 2, area.top() + 2, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
+        graphics.drawString(font, "?", area.left() + 2, area.top() + 2, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
     }
 
     static void extractSmallItem(GuiGraphics graphics, Item item, int x, int y) {
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        graphics.pose().scale(GEAR_ICON_SCALE, GEAR_ICON_SCALE);
-        graphics.item(new ItemStack(item), 0, 0);
-        graphics.pose().popMatrix();
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+        graphics.pose().scale(GEAR_ICON_SCALE, GEAR_ICON_SCALE, 1);
+        graphics.renderItem(new ItemStack(item), 0, 0);
+        graphics.pose().popPose();
     }
 
     /** Pictures side by side, PICTURE_GAP apart. */
@@ -133,7 +133,7 @@ final class ResearchWidgets {
 
     private static void extractCell(GuiGraphics graphics, Font font, ResearchPicture.Cell cell, int x, int y) {
         switch (cell) {
-            case ResearchPicture.Glyph(String text) -> graphics.text(font, text, x + 4, y + 5, TEXT_DIM, false);
+            case ResearchPicture.Glyph(String text) -> graphics.drawString(font, text, x + 4, y + 5, TEXT_DIM, false);
             case ResearchPicture.Slot slot -> extractSlot(graphics, font, slot, x, y);
         }
     }
@@ -143,9 +143,9 @@ final class ResearchWidgets {
         graphics.fill(x, y, x + SLOT, y + SLOT, PANEL_BORDER);
         graphics.fill(x, y, x + SLOT - 1, y + SLOT - 1, BUTTON_EDGE);
         graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, LOCKED);
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(slot.item()), slot.count());
-        graphics.item(stack, x + 1, y + 1);
-        graphics.itemDecorations(font, stack, x + 1, y + 1);
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(slot.item()), slot.count());
+        graphics.renderItem(stack, x + 1, y + 1);
+        graphics.renderItemDecorations(font, stack, x + 1, y + 1);
     }
 
     static boolean isInside(int mouseX, int mouseY, int x, int y, int width, int height) {

@@ -1,6 +1,5 @@
 package squidsword.oad2.mixin;
 
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.GrindstoneMenu;
@@ -50,7 +49,7 @@ public abstract class GrindstoneResultSlotMixin {
             return;
         }
         val$access.execute((level, pos) -> {
-            player.getInventory().placeItemBackInInventory(new ItemStack(Items.ELYTRA), Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(new ItemStack(Items.ELYTRA));
             level.levelEvent(1042, pos, 0);
         });
         this$0.getSlot(0).set(ItemStack.EMPTY);

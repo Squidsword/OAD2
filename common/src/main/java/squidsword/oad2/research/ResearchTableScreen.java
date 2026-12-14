@@ -5,9 +5,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -51,7 +48,6 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private boolean wasMaxed;
     /** The stat line under the mouse this frame, shown as a tally tooltip. */
     private StatTally hoveredTally;
-    private ResourceLocation hoveredTallyStyle;
     private final ResearchTierPane tierPane = new ResearchTierPane(this);
     private final ResearchSingularityPane singularityPane = new ResearchSingularityPane(this);
     private final ResearchStatsPane statsPane = new ResearchStatsPane(this);
@@ -69,17 +65,18 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     public ResearchTableScreen(ResearchTableMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3, VIEW_Y + VIEW_HEIGHT + 14);
+        super(menu, inventory, title);
+        imageWidth = VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3;
+        imageHeight = VIEW_Y + VIEW_HEIGHT + 14;
         tutorial.welcome();
     }
 
     @Override
-    public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         if (tutorial.isShowing()) {
             mouseX = -1;
             mouseY = -1;
         }
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
         hoveredTally = null;
         tutorial.clearHoveredGuide();
         hotspots.clear();
@@ -160,9 +157,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, y + TAB_HEIGHT, hovered ? ResearchWidgets.CARD_HOVER : ResearchWidgets.LOCKED);
             extractTabIcon(graphics, tabs.get(i), x + 5, y + 3);
             if (hovered && tabs.get(i) == ResearchTab.TEASER) {
-                graphics.setTooltipForNextFrame(font, teaserLines(), Optional.empty(), mouseX, mouseY, teaserTier().tooltipStyle());
+                ResearchGui.tooltip(graphics, font, teaserLines(), Optional.empty(), mouseX, mouseY);
             } else if (hovered) {
-                graphics.setTooltipForNextFrame(font, tabName(tabs.get(i)), mouseX, mouseY);
+                ResearchGui.tooltip(graphics, font, tabName(tabs.get(i)), mouseX, mouseY);
             }
             ResearchTab target = tabs.get(i);
             hotspot(new ScreenRectangle(x, topPos - TAB_HEIGHT, TAB_WIDTH, TAB_HEIGHT), () -> openTab(target));
@@ -182,11 +179,11 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     private void extractTabIcon(GuiGraphics graphics, ResearchTab tab, int x, int y) {
         if (tab == ResearchTab.TEASER) {
-            graphics.centeredText(font, Component.literal("?"), x + 8, y + 4, ResearchWidgets.opaque(teaserTier().nameColor()));
+            graphics.drawCenteredString(font, Component.literal("?"), x + 8, y + 4, ResearchWidgets.opaque(teaserTier().nameColor()));
         } else if (tab == ResearchTab.SINGULARITY) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SINGULARITY_ICON, x, y, 16, 16);
+            graphics.blitSprite(SINGULARITY_ICON, x, y, 16, 16);
         } else {
-            graphics.item(new ItemStack(tabIcon(tab)), x, y);
+            graphics.renderItem(new ItemStack(tabIcon(tab)), x, y);
         }
     }
 
@@ -251,7 +248,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         boolean hovered = help.containsPoint(mouseX, mouseY);
         ResearchWidgets.extractQuestion(graphics, font, help, hovered);
         if (hovered) {
-            graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.quickstart"), mouseX, mouseY);
+            ResearchGui.tooltip(graphics, font, Component.translatable("research.oad2.quickstart"), mouseX, mouseY);
         }
         hotspot(help, () -> openTab(ResearchTab.QUICKSTART));
     }
@@ -265,7 +262,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Component close = Component.translatable("research.oad2.guide.close");
         int x = leftPos + VIEW_X + VIEW_WIDTH - font.width(close);
         ScreenRectangle area = new ScreenRectangle(x - 2, topPos + titleLabelY - 2, font.width(close) + 4, font.lineHeight + 3);
-        graphics.text(font, close, x, topPos + titleLabelY, area.containsPoint(mouseX, mouseY) ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
+        graphics.drawString(font, close, x, topPos + titleLabelY, area.containsPoint(mouseX, mouseY) ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
         hotspot(area, () -> openTab(ResearchTab.OVERVIEW));
     }
 
@@ -293,7 +290,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             Element element = elements.get(i);
             int x = left + element.x() - scroll;
             if (i > 0) {
-                graphics.centeredText(font, Component.literal("›"), x - CHEVRON_WIDTH / 2, top + VIEW_HEIGHT / 2 - 4, ResearchWidgets.TEXT_DIM);
+                graphics.drawCenteredString(font, Component.literal("›"), x - CHEVRON_WIDTH / 2, top + VIEW_HEIGHT / 2 - 4, ResearchWidgets.TEXT_DIM);
             }
             if (element.discoverButton()) {
                 int buttonY = top + (VIEW_HEIGHT - BUTTON_HEIGHT) / 2;
@@ -311,13 +308,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Item icon = tier == null ? Items.DIAMOND : Oad2Items.MATERIALS.get(tier);
         int color = tier == null ? ResearchWidgets.DIAMOND : ResearchWidgets.opaque(tier.nameColor());
         int top = y + (VIEW_HEIGHT - CARD_CONTENT_HEIGHT) / 2;
-        graphics.item(new ItemStack(icon), x + CARD_WIDTH / 2 - 8, top);
-        graphics.centeredText(font, ResearchWidgets.name(icon), x + CARD_WIDTH / 2, top + 22, color);
+        graphics.renderItem(new ItemStack(icon), x + CARD_WIDTH / 2 - 8, top);
+        graphics.drawCenteredString(font, ResearchWidgets.name(icon), x + CARD_WIDTH / 2, top + 22, color);
         boolean mastered = tier == null || research().isMaxed(tier);
         Component status = mastered
                 ? Component.translatable("research.oad2.mastered")
                 : Component.translatable("research.oad2.progress", progress(tier), totalLevels(tier));
-        graphics.centeredText(font, status, x + CARD_WIDTH / 2, top + 36, mastered ? ResearchWidgets.MASTERED : ResearchWidgets.TEXT_DIM);
+        graphics.drawCenteredString(font, status, x + CARD_WIDTH / 2, top + 36, mastered ? ResearchWidgets.MASTERED : ResearchWidgets.TEXT_DIM);
     }
 
     private int progress(Oad2Tier tier) {
@@ -347,21 +344,21 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         // Glyphs are 7px tall. Two lines sit 11px apart, so the pair is 18px tall.
         if (research().isUnlockable(tier)) {
             int top = y + (BUTTON_HEIGHT - 18) / 2;
-            graphics.centeredText(font, Component.translatable("research.oad2.discover"), x + BUTTON_WIDTH / 2, top, textColor);
-            graphics.centeredText(font, ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), x + BUTTON_WIDTH / 2, top + 11, enabled ? color : ResearchWidgets.TEXT_DIM);
+            graphics.drawCenteredString(font, Component.translatable("research.oad2.discover"), x + BUTTON_WIDTH / 2, top, textColor);
+            graphics.drawCenteredString(font, ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), x + BUTTON_WIDTH / 2, top + 11, enabled ? color : ResearchWidgets.TEXT_DIM);
         } else {
-            graphics.centeredText(font, Component.literal("???"), x + BUTTON_WIDTH / 2, y + (BUTTON_HEIGHT - 7) / 2, ResearchWidgets.TEXT_DIM);
+            graphics.drawCenteredString(font, Component.literal("???"), x + BUTTON_WIDTH / 2, y + (BUTTON_HEIGHT - 7) / 2, ResearchWidgets.TEXT_DIM);
         }
 
         if (!research().isUnlockable(tier)) {
             if (ResearchWidgets.isInside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT)) {
-                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", previousName(tier)), mouseX, mouseY);
+                ResearchGui.tooltip(graphics, font, Component.translatable("research.oad2.master_first", previousName(tier)), mouseX, mouseY);
             }
             return;
         }
         Item cost = Oad2Items.previousMaterial(tier);
-        graphics.item(new ItemStack(cost), x + BUTTON_WIDTH / 2 - 14, y + BUTTON_HEIGHT + 4);
-        graphics.text(font, String.valueOf(ResearchTableMenu.DISCOVER_COST), x + BUTTON_WIDTH / 2 + 4, y + BUTTON_HEIGHT + 8, textColor);
+        graphics.renderItem(new ItemStack(cost), x + BUTTON_WIDTH / 2 - 14, y + BUTTON_HEIGHT + 4);
+        graphics.drawString(font, String.valueOf(ResearchTableMenu.DISCOVER_COST), x + BUTTON_WIDTH / 2 + 4, y + BUTTON_HEIGHT + 8, textColor);
     }
 
     // Panes
@@ -396,34 +393,32 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return tierPane.height(openTier());
     }
 
-    void hoverTally(StatTally tally, ResourceLocation style) {
+    void hoverTally(StatTally tally) {
         hoveredTally = tally;
-        hoveredTallyStyle = style;
     }
 
     void hoverGuide(String key) {
         tutorial.hoverGuide(key);
     }
 
-    /** The tally is a custom tooltip component, so it's drawn here, above everything, instead of through setTooltipForNextFrame. */
+    /** The tally is a custom tooltip component, so it's drawn from its components instead of from text. */
     @Override
-    protected void extractTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderTooltip(graphics, mouseX, mouseY);
         if (hoveredTally != null) {
-            graphics.nextStratum();
-            graphics.tooltip(font, List.of(hoveredTally), mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, hoveredTallyStyle, false);
+            ResearchGui.tooltipComponents(graphics, font, List.of(hoveredTally), mouseX, mouseY);
         }
     }
 
     // Input
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(double clickX, double clickY, int button) {
         if (tutorial.mouseClicked()) {
             return true;
         }
-        int mouseX = (int) event.x();
-        int mouseY = (int) event.y();
+        int mouseX = (int) clickX;
+        int mouseY = (int) clickY;
         draggingView = inView(mouseX, mouseY);
         for (Hotspot hotspot : hotspots) {
             if (hotspot.area().containsPoint(mouseX, mouseY)) {
@@ -431,7 +426,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
                 return true;
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return super.mouseClicked(clickX, clickY, button);
     }
 
     @Override
@@ -445,19 +440,19 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (!draggingView) {
-            return super.mouseDragged(event, dragX, dragY);
+            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         }
         scrollBy((int) -(tab == ResearchTab.OVERVIEW ? dragX : dragY));
         return true;
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
         draggingView = false;
         singularityPane.release();
-        return super.mouseReleased(event);
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     /** Jumps to the lore the moment the last upgrade is bought. */
@@ -510,21 +505,27 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** While a tutorial step or guide shows, nothing under it reacts to the mouse, and it draws above everything. */
     @Override
-    public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        ResearchGui.clear();
         if (!tutorial.isShowing()) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            super.render(graphics, mouseX, mouseY, partialTick);
+            ResearchGui.flush();
             return;
         }
-        super.extractRenderState(graphics, -1, -1, partialTick);
-        graphics.nextStratum();
+        super.render(graphics, -1, -1, partialTick);
+        ResearchGui.clear();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, ResearchGui.OVERLAY_Z);
         tutorial.extract(graphics, mouseX, mouseY);
+        graphics.pose().popPose();
+        ResearchGui.flush();
     }
 
     /** The teaser's page has no title. How to reach the ore is in its tab's tooltip. */
     @Override
-    protected void extractLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (tab != ResearchTab.TEASER) {
-            graphics.text(font, tabName(tab), titleLabelX, titleLabelY, ResearchWidgets.TEXT, false);
+            graphics.drawString(font, tabName(tab), titleLabelX, titleLabelY, ResearchWidgets.TEXT, false);
         }
     }
 

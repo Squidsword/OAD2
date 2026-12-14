@@ -1,5 +1,8 @@
 package squidsword.oad2.research;
 
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.RenderShape;
+
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -27,10 +30,21 @@ import squidsword.oad2.registry.Oad2BlockEntities;
 public class ResearchTableBlock extends BaseEntityBlock {
 
     static final Component TITLE = Component.translatable("container.oad2.research_table");
-    private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 12.0);
+    private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
+    private static final MapCodec<ResearchTableBlock> CODEC = simpleCodec(ResearchTableBlock::new);
 
     public ResearchTableBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override

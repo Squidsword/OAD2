@@ -1,7 +1,6 @@
 package squidsword.oad2.mixin;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.BlockTransformer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -10,7 +9,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.item.HoeItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,11 +20,11 @@ import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchUpgrade;
 
-@Mixin(BlockTransformer.class)
-public abstract class BlockTransformerMixin {
+@Mixin(HoeItem.class)
+public abstract class HoeItemMixin {
 
     /** Harvest: farmland tilled with an OAD2 hoe remembers the tiller's Growth Speed research, capped at the hoe's tier. Wellspring: it starts and stays hydrated. */
-    @Inject(method = "transformBlock(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;", at = @At("RETURN"))
+    @Inject(method = "useOn", at = @At("RETURN"))
     private void oad2$rememberSoil(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
@@ -40,7 +40,7 @@ public abstract class BlockTransformerMixin {
         boolean hydrated = ResearchUpgrade.WELLSPRING.isActive(player);
         Services.PLATFORM.setHydrated(level, pos, hydrated);
         if (hydrated) {
-            level.setBlock(pos, level.getBlockState(pos).setValue(FarmlandBlock.MOISTURE, FarmlandBlock.MAX_MOISTURE), Block.UPDATE_CLIENTS);
+            level.setBlock(pos, level.getBlockState(pos).setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE), Block.UPDATE_CLIENTS);
         }
     }
 }

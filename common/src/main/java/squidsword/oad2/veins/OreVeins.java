@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -208,7 +209,7 @@ public final class OreVeins {
      * would load its chunk, which queues another heal, and so on forever.
      */
     private static void heal(ServerLevel level, LevelChunk chunk) {
-        for (Vein vein : veins(level, chunk.getPos().x(), chunk.getPos().z())) {
+        for (Vein vein : veins(level, chunk.getPos().x, chunk.getPos().z)) {
             if (SHOWN.containsKey(vein.id())) {
                 continue;
             }
@@ -236,9 +237,9 @@ public final class OreVeins {
         Set<Long> discarded = new HashSet<>();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                for (Vein vein : veins(level, chunkPos.x() + dx, chunkPos.z() + dz)) {
+                for (Vein vein : veins(level, chunkPos.x + dx, chunkPos.z + dz)) {
                     for (BlockPos pos : shape(vein.origin(), new XoroshiroRandomSource(vein.shapeSeed()))) {
-                        if (ChunkPos.containing(pos).equals(chunkPos) && touchesAir(level, pos)
+                        if (new ChunkPos(pos).equals(chunkPos) && touchesAir(level, pos)
                                 && new XoroshiroRandomSource(vein.shapeSeed() ^ pos.asLong()).nextFloat() < vein.airDiscard()) {
                             discarded.add(pos.asLong());
                         }
@@ -255,7 +256,7 @@ public final class OreVeins {
 
     /** A faint puff of dust in the tier's color where an exposed vein appears. Veins found by digging toward them appear quietly. */
     private static void dust(ServerLevel level, Shown shown) {
-        DustParticleOptions dust = new DustParticleOptions(shown.tier().nameColor(), 1.0F);
+        DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(shown.tier().nameColor()).toVector3f(), 1.0F);
         for (BlockPos block : shown.blocks().keySet()) {
             level.sendParticles(dust, block.getX() + 0.5, block.getY() + 0.5, block.getZ() + 0.5, 2, 0.35, 0.35, 0.35, 0);
         }
@@ -266,7 +267,7 @@ public final class OreVeins {
     /** The invisible veins in a chunk, copying vanilla diamond's placements at {@link OreLanes#DENSITY} times the density. */
     public static List<Vein> veins(ServerLevel level, int chunkX, int chunkZ) {
         long key = (long) chunkX << 32 | chunkZ & 0xFFFFFFFFL;
-        return CACHE.computeIfAbsent(key, ignored -> generate(level.getDataStorage().computeIfAbsent(VeinSalt.TYPE).salt(), chunkX, chunkZ, level.getMinY()));
+        return CACHE.computeIfAbsent(key, ignored -> generate(level.getDataStorage().computeIfAbsent(VeinSalt.FACTORY, VeinSalt.NAME).salt(), chunkX, chunkZ, level.getMinBuildHeight()));
     }
 
     static List<Vein> generate(long salt, int chunkX, int chunkZ, int bottom) {

@@ -30,12 +30,12 @@ import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Phantom;
-import net.minecraft.world.item.enchantment.effects.ChangeItemDamage;
+import net.minecraft.world.item.enchantment.effects.DamageItem;
 import squidsword.oad2.research.Barbed;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -307,7 +307,7 @@ public final class ResearchGameTests {
 
     /** OAD1's Netherite Opal loads as Black Opal, joining with it maxes Pink Sapphire and Black Opal, and Unbreakable comes off once it's in the inventory. */
     public static void oad1GearImportsResearch(GameTestHelper helper) {
-        Item sword = BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath("oresabovediamonds", "netherite_opal_sword"));
+        Item sword = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("oresabovediamonds", "netherite_opal_sword"));
         helper.assertTrue(sword == Oad2Items.TOOLS.get(Oad2Tier.BLACK_OPAL).get(Oad2ToolType.SWORD), "Netherite Opal Sword aliased to Black Opal");
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack stack = new ItemStack(sword);
@@ -880,7 +880,7 @@ public final class ResearchGameTests {
         ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
         worn.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.THORNS), 3);
         Pig attacker = helper.spawn(EntityTypes.PIG, BLOCK.above());
-        new ChangeItemDamage(LevelBasedValue.constant(2)).apply(helper.getLevel(), 3, new EnchantedItemInUse(worn, EquipmentSlot.CHEST, player), attacker, attacker.position());
+        new DamageItem(LevelBasedValue.constant(2)).apply(helper.getLevel(), 3, new EnchantedItemInUse(worn, EquipmentSlot.CHEST, player), attacker, attacker.position());
         attacker.discard();
         return worn.getDamageValue();
     }
@@ -933,8 +933,8 @@ public final class ResearchGameTests {
     /** Away from water, plain farmland dries out, but dirt tilled with a researched Mythril hoe stays fully wet. */
     public static void wellspringKeepsFarmlandWet(GameTestHelper helper) {
         Item hoe = tool(Oad2Tier.MYTHRIL, Oad2ToolType.HOE);
-        helper.assertTrue(tilledMoisture(helper, ResearchData.EMPTY, hoe) < FarmlandBlock.MAX_MOISTURE, "Farmland without research stayed wet");
-        helper.assertValueEqual(tilledMoisture(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.WELLSPRING), hoe), FarmlandBlock.MAX_MOISTURE, "Moisture with Wellspring");
+        helper.assertTrue(tilledMoisture(helper, ResearchData.EMPTY, hoe) < FarmBlock.MAX_MOISTURE, "Farmland without research stayed wet");
+        helper.assertValueEqual(tilledMoisture(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.WELLSPRING), hoe), FarmBlock.MAX_MOISTURE, "Moisture with Wellspring");
         helper.succeed();
     }
 
@@ -948,7 +948,7 @@ public final class ResearchGameTests {
             helper.getLevel().getBlockState(pos).randomTick(helper.getLevel(), pos, helper.getLevel().getRandom());
         }
         BlockState soil = helper.getLevel().getBlockState(pos);
-        return soil.is(Blocks.FARMLAND) ? soil.getValue(FarmlandBlock.MOISTURE) : -1;
+        return soil.is(Blocks.FARMLAND) ? soil.getValue(FarmBlock.MOISTURE) : -1;
     }
 
     /** Researched Eternium boots raise a player's step height from 0.6 to a full block. */
@@ -1464,7 +1464,7 @@ public final class ResearchGameTests {
         Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.ETERNIUM, Oad2ToolType.HOE));
         BlockPos soil = helper.absolutePos(BLOCK);
         player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(soil), Direction.UP, soil, false)));
-        helper.assertBlockProperty(BLOCK, FarmlandBlock.MOISTURE, 0);
+        helper.assertBlockProperty(BLOCK, FarmBlock.MOISTURE, 0);
         BlockPos crop = soil.above();
         helper.assertTrue(helper.getLevel().getRawBrightness(crop, 0) >= 9, "Too dark for wheat to grow");
 

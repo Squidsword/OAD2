@@ -1,8 +1,1 @@
-{
-  "sources": [
-    {
-      "type": "minecraft:single",
-      "resource": "oad2:entity/research_table_book"
-    }
-  ]
-}
+{"sources":[{"type":"single","resource":"oad2:entity/research_table_book"}]}

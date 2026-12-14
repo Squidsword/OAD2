@@ -3,7 +3,6 @@ package squidsword.oad2.research;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -29,19 +28,19 @@ final class ResearchStatsPane {
     }
 
     void extract(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
-        graphics.item(new ItemStack(ResearchTableScreen.tabIcon(ResearchTab.STATS)), left + 4, top + 4);
-        graphics.text(font, screen.tabName(ResearchTab.STATS), left + 26, top + 8, ResearchWidgets.TEXT, false);
+        graphics.renderItem(new ItemStack(ResearchTableScreen.tabIcon(ResearchTab.STATS)), left + 4, top + 4);
+        graphics.drawString(font, screen.tabName(ResearchTab.STATS), left + 26, top + 8, ResearchWidgets.TEXT, false);
         int y = top + ResearchTableScreen.HEADER_HEIGHT;
         boolean inView = screen.inView(mouseX, mouseY);
         for (ResearchStats.Card card : ResearchStats.cards(minecraft.player)) {
             int height = cardHeight(card);
             graphics.fill(left, y, left + ResearchTableScreen.VIEW_WIDTH, y + height, ResearchWidgets.CARD);
             if (card.stack().isEmpty()) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, card.emptySprite(), left + 4, y + 4, 16, 16);
-                graphics.text(font, Component.translatable("research.oad2.stats.none"), left + 24, y + 8, ResearchWidgets.TEXT_DIM, false);
+                graphics.blitSprite(card.emptySprite(), left + 4, y + 4, 16, 16);
+                graphics.drawString(font, Component.translatable("research.oad2.stats.none"), left + 24, y + 8, ResearchWidgets.TEXT_DIM, false);
             } else {
-                graphics.item(card.stack(), left + 4, y + 4);
-                graphics.text(font, card.title(), left + 24, y + 8, card.tier() == null ? ResearchWidgets.TEXT : ResearchWidgets.opaque(card.tier().nameColor()), false);
+                graphics.renderItem(card.stack(), left + 4, y + 4);
+                graphics.drawString(font, card.title(), left + 24, y + 8, card.tier() == null ? ResearchWidgets.TEXT : ResearchWidgets.opaque(card.tier().nameColor()), false);
             }
             int lineY = y + STAT_CARD_HEADER;
             for (ResearchStats.Line line : card.lines()) {
@@ -52,14 +51,13 @@ final class ResearchStatsPane {
                 List<FormattedCharSequence> parts = font.split(line.text(), ResearchTableScreen.VIEW_WIDTH - 12);
                 boolean hovered = inView && ResearchWidgets.isInside(mouseX, mouseY, left, lineY - 2, ResearchTableScreen.VIEW_WIDTH, parts.size() * STAT_LINE_HEIGHT);
                 if (hovered && line.tally() != null) {
-                    screen.hoverTally(line.tally(), card.tier() == null ? null : card.tier().tooltipStyle());
+                    screen.hoverTally(line.tally());
                 }
                 if (hovered && line.tooltip() != null) {
-                    graphics.setTooltipForNextFrame(font, font.split(line.tooltip(), Integer.MAX_VALUE), mouseX, mouseY,
-                            card.tier() == null ? null : card.tier().tooltipStyle());
+                    ResearchGui.tooltip(graphics, font, font.split(line.tooltip(), Integer.MAX_VALUE), mouseX, mouseY);
                 }
                 for (FormattedCharSequence part : parts) {
-                    graphics.text(font, part, left + 6, lineY, ResearchWidgets.TEXT, false);
+                    graphics.drawString(font, part, left + 6, lineY, ResearchWidgets.TEXT, false);
                     lineY += STAT_LINE_HEIGHT;
                 }
             }

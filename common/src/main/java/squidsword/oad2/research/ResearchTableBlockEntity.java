@@ -32,8 +32,19 @@ public class ResearchTableBlockEntity extends BlockEntity {
             entity.tRot += 0.01F;
             entity.open -= 0.05F;
         }
-        entity.rot = Mth.rotLerpRad(0.2F, entity.rot, entity.tRot);
+        entity.rot = rotLerpRad(0.2F, entity.rot, entity.tRot);
         entity.open = Mth.clamp(entity.open, 0.0F, 1.0F);
         entity.time++;
+    }
+
+    static float rotLerpRad(float delta, float from, float to) {
+        float diff = to - from;
+        while (diff >= (float) Math.PI) {
+            diff -= (float) (Math.PI * 2);
+        }
+        while (diff < (float) -Math.PI) {
+            diff += (float) (Math.PI * 2);
+        }
+        return from + delta * diff;
     }
 }

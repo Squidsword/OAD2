@@ -131,7 +131,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
             }
             access.execute((level, pos) -> {
                 Item gem = gem(tier);
-                int count = player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), false, 1, player.inventoryMenu.getCraftSlots());
+                int count = player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), 1, player.inventoryMenu.getCraftSlots());
                 player.inventoryMenu.broadcastChanges();
                 ResearchData research = Services.PLATFORM.getResearch(player).consume(tier, count);
                 Services.PLATFORM.setResearch(player, research);
@@ -162,7 +162,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     private static int gemCount(Oad2Tier tier, Player player) {
         Item gem = gem(tier);
-        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), true, Integer.MAX_VALUE, player.inventoryMenu.getCraftSlots());
+        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), 0, player.inventoryMenu.getCraftSlots());
     }
 
     private boolean purchase(Player player, Oad2Tier tier, int cost, int gemCost, SoundEvent sound, UnaryOperator<ResearchData> change) {
@@ -189,12 +189,12 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     /** Creative players pay nothing, so every price reads as met. */
     private static boolean has(Player player, Item item, int count) {
-        return player.hasInfiniteMaterials() || player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), true, count, player.inventoryMenu.getCraftSlots()) >= count;
+        return player.hasInfiniteMaterials() || player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), 0, player.inventoryMenu.getCraftSlots()) >= count;
     }
 
     private static void take(Player player, Item item, int count) {
         if (!player.hasInfiniteMaterials()) {
-            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), false, count, player.inventoryMenu.getCraftSlots());
+            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), count, player.inventoryMenu.getCraftSlots());
         }
     }
 

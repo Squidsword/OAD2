@@ -1,12 +1,12 @@
 package squidsword.oad2.mixin;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.Gui;
+import com.mojang.blaze3d.systems.RenderSystem;
 import squidsword.oad2.research.MoltenCrown;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,7 +22,7 @@ import squidsword.oad2.platform.Services;
 import java.util.Arrays;
 import java.util.List;
 
-@Mixin(Hud.class)
+@Mixin(Gui.class)
 public abstract class HudMixin {
 
     @Unique
@@ -38,16 +38,16 @@ public abstract class HudMixin {
     private static final boolean OAD2_DETAIL_ARMOR_BAR = Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID);
 
     /** Molten Crown: a red wash under the HUD while the camera is in lava. */
-    @Inject(method = "extractCameraOverlays", at = @At("HEAD"))
+    @Inject(method = "renderCameraOverlays", at = @At("HEAD"))
     private void oad2$lavaTint(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.gameRenderer.mainCamera().getFluidInCamera() == FogType.LAVA && MoltenCrown.sees(minecraft.getCameraEntity())) {
+        if (minecraft.gameRenderer.getMainCamera().getFluidInCamera() == FogType.LAVA && MoltenCrown.sees(minecraft.getCameraEntity())) {
             graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), MoltenCrown.LAVA_TINT);
         }
     }
 
     /** Armor above vanilla's 20, half an icon per point. On vanilla's grey bar, color alone reads as extra, so it layers over the row from the left. */
-    @Inject(method = "extractArmor", at = @At("RETURN"))
+    @Inject(method = "renderArmor", at = @At("RETURN"))
     private static void oad2$overloadedArmor(GuiGraphics graphics, Player player, int yLineBase, int numHealthRows, int healthRowHeight, int xLeft, CallbackInfo ci) {
         int yLineArmor = yLineBase - (numHealthRows - 1) * healthRowHeight - 10;
         if (OAD2_DETAIL_ARMOR_BAR) {
@@ -57,10 +57,14 @@ public abstract class HudMixin {
             return;
         }
         int overloaded = Math.min(player.getArmorValue() - 20, OAD2_OVERLOADED_TIERS.size());
+        RenderSystem.enableBlend();
         for (int point = 0; point < overloaded; point++) {
             ResourceLocation half = point % 2 == 0 ? OAD2_OVERLOADED_LEFT : OAD2_OVERLOADED_RIGHT;
-            int color = 0xFF000000 | OAD2_OVERLOADED_TIERS.get(point).nameColor();
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, half, xLeft + point / 2 * 8, yLineArmor, 9, 9, color);
+            int color = OAD2_OVERLOADED_TIERS.get(point).nameColor();
+            RenderSystem.setShaderColor((color >> 16 & 0xFF) / 255F, (color >> 8 & 0xFF) / 255F, (color & 0xFF) / 255F, 1F);
+            graphics.blitSprite(half, xLeft + point / 2 * 8, yLineArmor, 9, 9);
         }
+        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+        RenderSystem.disableBlend();
     }
 }

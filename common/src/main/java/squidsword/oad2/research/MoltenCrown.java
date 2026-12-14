@@ -5,7 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 
 /** Empyrium's Signature upgrade, worn with an Empyrium helmet or better: lava's fog thins to a spectator's under a red wash, and falling blocks break on your head. */
 public final class MoltenCrown {
@@ -22,8 +22,8 @@ public final class MoltenCrown {
         if (level.getEntitiesOfClass(Player.class, falling.getBoundingBox(), MoltenCrown::sees).isEmpty()) {
             return false;
         }
-        if (falling.dropItem && level.getGameRules().get(GameRules.ENTITY_DROPS)) {
-            falling.spawnAtLocation(level, state.getBlock());
+        if (falling.dropItem && level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+            falling.spawnAtLocation(state.getBlock());
         }
         falling.discard();
         return true;

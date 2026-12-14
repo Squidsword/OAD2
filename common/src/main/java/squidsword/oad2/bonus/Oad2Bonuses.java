@@ -1,5 +1,6 @@
 package squidsword.oad2.bonus;
 
+import squidsword.oad2.Oad2Inventory;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -13,7 +14,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.ArmorItem;
 import org.jetbrains.annotations.Nullable;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
@@ -61,7 +62,7 @@ public final class Oad2Bonuses {
         ItemStack held = player.getMainHandItem();
         Oad2Tier sword = held.is(ItemTags.SWORDS) ? Oad2Items.TIERS.get(held.getItem()) : null;
         Oad2Tier digger = null;
-        for (ItemStack stack : player.getInventory()) {
+        for (ItemStack stack : Oad2Inventory.stacks(player.getInventory())) {
             Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
             if (tier == null) {
                 continue;
@@ -92,13 +93,11 @@ public final class Oad2Bonuses {
     }
 
     public static EquipmentSlot slotFor(ItemStack stack) {
-        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-        return equippable != null ? equippable.slot() : EquipmentSlot.MAINHAND;
+        return stack.getItem() instanceof ArmorItem armor ? armor.getEquipmentSlot() : EquipmentSlot.MAINHAND;
     }
 
     public static boolean isArmorIn(ItemStack stack, EquipmentSlot slot) {
-        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-        return equippable != null && equippable.slot() == slot && slot.isArmor();
+        return stack.getItem() instanceof ArmorItem armor && armor.getEquipmentSlot() == slot;
     }
 
     private static Map<Holder<Attribute>, Double> researchBonuses(ResearchData research, ItemStack stack, EquipmentSlot slot) {

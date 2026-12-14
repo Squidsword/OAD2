@@ -34,7 +34,7 @@ public final class ResearchCommands {
         dispatcher.register(Commands.literal("oad2")
                 .executes(ResearchCommands::open)
                 .then(Commands.literal("research")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("reset")
                                 .executes(context -> reset(context, List.of(context.getSource().getPlayerOrException())))
                                 .then(Commands.argument("targets", EntityArgument.players())
@@ -52,7 +52,7 @@ public final class ResearchCommands {
                                                 .executes(context -> change(context, research -> research.withMined(tier(context),
                                                         IntegerArgumentType.getInteger(context, "count"))))))))
                 .then(Commands.literal("veins")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             context.getSource().sendSuccess(() -> Oad2Chat.message(Component.literal(OreVeins.describe(player))), false);

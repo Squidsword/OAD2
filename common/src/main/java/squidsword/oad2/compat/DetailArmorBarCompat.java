@@ -7,10 +7,9 @@ import com.redlimerl.detailab.api.render.BarRenderManager.Texture;
 import com.redlimerl.detailab.api.render.TextureOffset;
 import com.redlimerl.detailab.config.DetailArmorBarConfig;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import squidsword.oad2.Constants;
@@ -53,7 +52,7 @@ public final class DetailArmorBarCompat {
         for (ArmorItem.Type type : List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS)) {
             Oad2Tier tier = Oad2Items.TIERS.get(player.getItemBySlot(type.getSlot()).getItem());
             if (tier != null) {
-                points.addAll(Collections.nCopies(tier.armorMaterial().defense().get(type) - ArmorMaterials.NETHERITE.defense().get(type), tier));
+                points.addAll(Collections.nCopies(tier.armorMaterial().defense().get(type) - ArmorMaterials.NETHERITE.value().defense().get(type), tier));
             }
         }
         for (int point = 0; point < points.size(); point += 2) {
@@ -65,7 +64,7 @@ public final class DetailArmorBarCompat {
                 continue;
             }
             if (right == null) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_EMPTY, xo, y, 9, 9);
+                graphics.blitSprite(ARMOR_EMPTY, xo, y, 9, 9);
             } else {
                 icon(graphics, right, 18, xo, y);
             }
@@ -74,7 +73,7 @@ public final class DetailArmorBarCompat {
     }
 
     private static void icon(GuiGraphics graphics, Oad2Tier tier, int column, int x, int y) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, 27 * tier.ordinal() + column, 0, 9, 9, ICONS_WIDTH, 9);
+        graphics.blit(ICONS, x, y, 27 * tier.ordinal() + column, 0, 9, 9, ICONS_WIDTH, 9);
     }
 
     /** Players can turn its overflow back on in its settings, and then it draws armor past 20 instead of OAD2. Versions before 5.3.3 always draw it. */

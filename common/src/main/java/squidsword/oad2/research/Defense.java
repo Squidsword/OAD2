@@ -26,7 +26,7 @@ public record Defense(int armor, float toughness, float protection, double reduc
     /** Protection's points from the worn armor, as vanilla's getDamageProtection sums them. Its condition holds for any hit that armor stops. */
     private static float protection(Player player) {
         float total = 0;
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
             for (Object2IntMap.Entry<Holder<Enchantment>> entry : player.getItemBySlot(slot).getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
                 Enchantment enchantment = entry.getKey().value();
                 if (entry.getKey().is(Enchantments.PROTECTION) && enchantment.matchingSlot(slot)) {

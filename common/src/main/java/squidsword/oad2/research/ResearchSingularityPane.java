@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,13 +38,13 @@ final class ResearchSingularityPane {
     }
 
     void extract(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ResearchTableScreen.SINGULARITY_ICON, left + 4, top + 4, 16, 16);
-        graphics.text(font, Component.translatable("research.oad2.singularity"), left + 26, top + 8, SINGULARITY_TEXT, false);
+        graphics.blitSprite(ResearchTableScreen.SINGULARITY_ICON, left + 4, top + 4, 16, 16);
+        graphics.drawString(font, Component.translatable("research.oad2.singularity"), left + 26, top + 8, SINGULARITY_TEXT, false);
         int y = top + ResearchTableScreen.HEADER_HEIGHT;
-        graphics.textWithWordWrap(font, Component.translatable("research.oad2.singularity.description"), left + 4, y, ResearchTableScreen.VIEW_WIDTH - 8,
-                ResearchWidgets.TEXT_DIM, false);
+        graphics.drawWordWrap(font, Component.translatable("research.oad2.singularity.description"), left + 4, y, ResearchTableScreen.VIEW_WIDTH - 8,
+                ResearchWidgets.TEXT_DIM);
         y += SINGULARITY_INTRO_HEIGHT - 14;
-        graphics.text(font, Component.translatable("research.oad2.singularity.global", PERCENT_FORMAT.format(screen.research().singularityBonus())), left + 4, y,
+        graphics.drawString(font, Component.translatable("research.oad2.singularity.global", PERCENT_FORMAT.format(screen.research().singularityBonus())), left + 4, y,
                 ResearchWidgets.MASTERED, false);
         y += 14;
         for (Oad2Tier tier : rows()) {
@@ -81,12 +80,12 @@ final class ResearchSingularityPane {
         boolean inView = screen.inView(mouseX, mouseY);
         if (!screen.research().isUnveiled(tier)) {
             graphics.fill(left, y, left + ResearchTableScreen.VIEW_WIDTH, y + height, ResearchWidgets.LOCKED);
-            graphics.text(font, Component.literal("???"), left + 24, y + (height - 7) / 2, ResearchWidgets.TEXT_DIM, false);
+            graphics.drawString(font, Component.literal("???"), left + 24, y + (height - 7) / 2, ResearchWidgets.TEXT_DIM, false);
             ResearchWidgets.extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, ResearchWidgets.PANEL_BORDER, false, 6);
             if (inView && ResearchWidgets.isInside(mouseX, mouseY, left, y, ResearchTableScreen.VIEW_WIDTH, height)) {
                 Oad2Tier unveiledBy = ResearchData.unveiledBy(tier);
                 Component label = screen.research().isDiscovered(unveiledBy) ? ResearchWidgets.name(Oad2Items.MATERIALS.get(unveiledBy)) : Component.literal("???");
-                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.master_first", label), mouseX, mouseY);
+                ResearchGui.tooltip(graphics, font, Component.translatable("research.oad2.master_first", label), mouseX, mouseY);
             }
             return;
         }
@@ -94,9 +93,9 @@ final class ResearchSingularityPane {
         int count = screen.research().consumed(tier);
         Item gem = ResearchTableMenu.gem(tier);
         graphics.fill(left, y, left + ResearchTableScreen.VIEW_WIDTH, y + height, ResearchWidgets.CARD);
-        graphics.item(new ItemStack(gem), left + 4, y + 5);
-        graphics.text(font, ResearchWidgets.name(gem), left + 24, y + 4, color, false);
-        graphics.text(font, Component.translatable("research.oad2.singularity.row", count, PERCENT_FORMAT.format(ResearchData.singularityBonus(tier, count))),
+        graphics.renderItem(new ItemStack(gem), left + 4, y + 5);
+        graphics.drawString(font, ResearchWidgets.name(gem), left + 24, y + 4, color, false);
+        graphics.drawString(font, Component.translatable("research.oad2.singularity.row", count, PERCENT_FORMAT.format(ResearchData.singularityBonus(tier, count))),
                 left + 24, y + 14, ResearchWidgets.TEXT_DIM, false);
         int button = ResearchTableMenu.consumeButton(tier);
         screen.viewHotspot(new ScreenRectangle(buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE), () -> {
@@ -109,10 +108,10 @@ final class ResearchSingularityPane {
         boolean enabled = ResearchTableMenu.canConsume(tier, minecraft.player);
         ResearchWidgets.extractButtonFrame(graphics, buttonX, buttonY, CONSUME_BUTTON_SIZE, CONSUME_BUTTON_SIZE, ResearchWidgets.dim(color, 2), enabled,
                 consuming == button ? 3 : hovered && enabled ? 4 : 6);
-        graphics.item(new ItemStack(gem), buttonX + 3, buttonY + 3);
+        graphics.renderItem(new ItemStack(gem), buttonX + 3, buttonY + 3);
         if (hovered) {
-            graphics.setTooltipForNextFrame(font, List.of(ResearchWidgets.name(gem), Component.translatable("research.oad2.singularity.hold")),
-                    Optional.empty(), mouseX, mouseY, tier == null ? null : tier.tooltipStyle());
+            ResearchGui.tooltip(graphics, font, List.of(ResearchWidgets.name(gem), Component.translatable("research.oad2.singularity.hold")),
+                    Optional.empty(), mouseX, mouseY);
         }
     }
 

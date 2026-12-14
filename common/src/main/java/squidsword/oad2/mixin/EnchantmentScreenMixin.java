@@ -26,8 +26,8 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
     }
 
     /** Foresight: the hovered option's tooltip names a second enchantment under vanilla's clue. */
-    @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;setComponentTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"), index = 1)
+    @ModifyArg(method = "render", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;renderComponentTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"), index = 1)
     private List<Component> oad2$foresight(List<Component> texts, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY) {
         Foresight.Clues clues = (Foresight.Clues) menu;
         for (int option = 0; option < 3; option++) {
@@ -35,7 +35,7 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
                 continue;
             }
             int level = clues.oad2$secondLevel(option);
-            return minecraft.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(clues.oad2$secondClue(option)).map(enchantment -> {
+            return minecraft.level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(clues.oad2$secondClue(option)).map(enchantment -> {
                 List<Component> withSecond = new ArrayList<>(texts);
                 withSecond.add(1, Component.translatable("container.enchant.clue", Enchantment.getFullname(enchantment, level)).withStyle(ChatFormatting.WHITE));
                 return withSecond;

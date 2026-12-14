@@ -17,7 +17,7 @@ record StatTally(List<Row> rows, Component sum) implements ClientTooltipComponen
     }
 
     @Override
-    public int getHeight(Font font) {
+    public int getHeight() {
         return rows.size() * LINE + 4 + LINE;
     }
 
@@ -32,15 +32,15 @@ record StatTally(List<Row> rows, Component sum) implements ClientTooltipComponen
     }
 
     @Override
-    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphics graphics) {
-        int right = x + width;
+    public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
+        int right = x + getWidth(font);
         for (Row row : rows) {
-            graphics.text(font, row.label(), x, y, -1, true);
-            graphics.text(font, row.value(), right - font.width(row.value()), y, -1, true);
+            graphics.drawString(font, row.label(), x, y, -1, true);
+            graphics.drawString(font, row.value(), right - font.width(row.value()), y, -1, true);
             y += LINE;
         }
         graphics.fill(right - valueWidth(font), y, right, y + 1, RULE);
         y += 4;
-        graphics.text(font, sum, right - font.width(sum), y, -1, true);
+        graphics.drawString(font, sum, right - font.width(sum), y, -1, true);
     }
 }

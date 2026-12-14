@@ -1,5 +1,6 @@
 package squidsword.oad2.research;
 
+import squidsword.oad2.Oad2Inventory;
 import com.mojang.serialization.Codec;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -253,7 +254,7 @@ public enum ResearchUpgrade implements StringRepresentable {
         if (gear == Gear.NONE) {
             return true;
         }
-        for (ItemStack stack : player.getInventory()) {
+        for (ItemStack stack : Oad2Inventory.stacks(player.getInventory())) {
             if (gear.matches(stack, tier)) {
                 return true;
             }

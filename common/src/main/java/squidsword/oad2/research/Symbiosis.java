@@ -1,5 +1,6 @@
 package squidsword.oad2.research;
 
+import squidsword.oad2.Oad2Inventory;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -55,7 +56,7 @@ public final class Symbiosis {
         ItemStack best = ItemStack.EMPTY;
         Comparator<ItemStack> order = Comparator.comparingInt((ItemStack stack) -> Oad2Items.TIERS.get(stack.getItem()).ordinal())
                 .thenComparingInt(stack -> efficiency(player, stack));
-        for (ItemStack stack : player.getInventory()) {
+        for (ItemStack stack : Oad2Inventory.stacks(player.getInventory())) {
             if (stack.is(kind) && ResearchUpgrade.SYMBIOSIS.meetsGear(stack) && (best.isEmpty() || order.compare(stack, best) > 0)) {
                 best = stack;
             }

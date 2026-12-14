@@ -22,10 +22,4 @@ public abstract class ItemMixin {
         Oad2Tier tier = Oad2Items.TIERS.get((Item) (Object) this);
         return tier == null ? name : name.copy().withColor(tier.nameColor());
     }
-
-    /** Gourmand: food and drinks take less time to finish. */
-    @ModifyExpressionValue(method = "getUseDuration", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/Consumable;consumeTicks()I"))
-    private int oad2$gourmand(int ticks, @Local(argsOnly = true) LivingEntity user) {
-        return Gourmand.consumeTicks(user, ticks);
-    }
 }

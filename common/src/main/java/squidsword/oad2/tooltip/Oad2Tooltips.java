@@ -11,7 +11,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.core.Holder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +27,7 @@ import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchData;
+import squidsword.oad2.research.Skyborne;
 import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Symbiosis;
 import squidsword.oad2.research.Salvage;
@@ -46,7 +46,7 @@ public final class Oad2Tooltips {
     public static void modify(ItemStack stack, List<Component> lines, Player player) {
         int salvage = Salvage.shownRefund(stack, player);
         if (salvage > 0) {
-            lines.add(Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research")))).append(" ")
+            lines.add(Component.literal(" ").append(Component.literal("\u2726")).append(" ")
                     .append(Component.translatable("tooltip.oad2.salvage", salvage).withColor(Oad2Tier.PINK_SAPPHIRE.researchColor())));
         }
         Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
@@ -67,11 +67,11 @@ public final class Oad2Tooltips {
             lines.add(next++, Component.translatable("tooltip.oad2.upgrades", gear).withColor(LABEL_GRAY));
         }
 
-        if (stack.has(DataComponents.GLIDER)) {
+        if (Skyborne.isWinged(stack)) {
             lines.add(next++, Component.translatable("tooltip.oad2.winged").withColor(WINGED_COLOR));
         }
 
-        if (stack.has(DataComponents.DAMAGE_RESISTANT)) {
+        if (stack.has(DataComponents.FIRE_RESISTANT)) {
             lines.add(next, Component.translatable("tooltip.oad2.netherite_infused").withColor(NETHERITE_COLOR));
         }
 
@@ -114,7 +114,7 @@ public final class Oad2Tooltips {
     }
 
     private static Component uniqueLine(Component name, Oad2Tier from) {
-        return Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
+        return Component.literal(" ").append(Component.literal("\u2726"))
                 .append(" ")
                 .append(name.copy().withColor(from.researchColor()));
     }
@@ -142,10 +142,9 @@ public final class Oad2Tooltips {
                 .append(pickaxe);
     }
 
-    /** The crossbow has no plain texture, only its draw states. */
+    /** 1.21.1 text can't show sprites, so items go unpictured. */
     public static Component itemIcon(Item item) {
-        String suffix = item == Items.CROSSBOW ? "_standby" : "";
-        return Component.object(new AtlasSprite(ITEMS_ATLAS, BuiltInRegistries.ITEM.getKey(item).withPath(path -> "item/" + path + suffix)));
+        return Component.empty();
     }
 
     /** A stat amount the way vanilla's attribute lines print it, with a % for percent stats. */
@@ -178,36 +177,7 @@ public final class Oad2Tooltips {
 
     private static Component researchLine(ResearchUpgrade.Effect effect, double value, Oad2Tier tier) {
         String amount = "+" + amount(value, effect.percent());
-        MutableComponent line = Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
-                .append(" ");
+        MutableComponent line = Component.literal(" \u2726 ");
         return line.append(Component.literal(amount + " ").append(effect.statName()).withColor(tier.researchColor()));
-    }
-
-    /** A stat vanilla gear never shows, like mining efficiency or step height: a research-style line, with Mining Efficiency read as Efficiency. */
-    public static ItemAttributeModifiers.Display researched(ItemAttributeModifiers.Display display) {
-        return new ItemAttributeModifiers.Display() {
-            @Override
-            public ItemAttributeModifiers.Display.Type type() {
-                return display.type();
-            }
-
-            @Override
-            public void apply(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier) {
-                Consumer<Component> marked = line -> consumer.accept(Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
-                        .append(" ").append(line));
-                if (attribute.is(Attributes.MINING_EFFICIENCY)) {
-                    marked.accept(Component.translatable("attribute.modifier.plus.0", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(modifier.amount()),
-                            Component.translatable("research.oad2.effect.excavation_efficiency")).withStyle(ChatFormatting.BLUE));
-                } else {
-                    display.apply(line -> marked.accept(trimmed(line)), player, attribute, modifier);
-                }
-            }
-        };
-    }
-
-    /** Vanilla indents base-value lines with a leading space; the research mark replaces it. */
-    private static Component trimmed(Component line) {
-        return line.getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents.LiteralContents literal && literal.text().equals(" ") && !line.getSiblings().isEmpty()
-                ? line.getSiblings().getFirst().copy().withStyle(line.getStyle()) : line;
     }
 }

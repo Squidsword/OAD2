@@ -44,7 +44,6 @@ public class Oad2NeoForge {
             event.register(Registries.BLOCK_ENTITY_TYPE, helper -> Oad2BlockEntities.register(helper::register));
             event.register(Registries.ITEM, helper -> Oad2Items.register(helper::register));
             event.register(Registries.MENU, helper -> Oad2Menus.register(helper::register));
-            event.register(Registries.GAME_RULE, helper -> Oad2GameRules.register(helper::register));
             event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, helper -> {
                 helper.register(Constants.id("research"), NeoForgePlatformHelper.RESEARCH);
                 helper.register(Constants.id("placed_ores"), NeoForgePlatformHelper.PLACED_ORES);
@@ -55,6 +54,7 @@ public class Oad2NeoForge {
             });
             event.register(Registries.CREATIVE_MODE_TAB, helper -> Oad2CreativeTabs.register(helper::register));
         });
+        Oad2GameRules.register();
         Oad1Import.registerAliases(BuiltInRegistries.ITEM::addAlias, BuiltInRegistries.BLOCK::addAlias);
         NeoForge.EVENT_BUS.addListener(LivingEquipmentChangeEvent.class, event -> Oad2Bonuses.onEquipmentChange(event.getEntity(), event.getSlot(), event.getTo()));
         // NeoForge discards getDamageAfterMagicAbsorb's result. Pre sees the same post-armor, pre-absorption damage.

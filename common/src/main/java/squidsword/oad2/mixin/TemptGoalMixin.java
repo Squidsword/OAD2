@@ -1,10 +1,11 @@
 package squidsword.oad2.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,10 +19,10 @@ public abstract class TemptGoalMixin {
     @Final
     protected Mob mob;
 
-    /** Herder: goal-based animals look for food twice as far out. */
-    @ModifyExpressionValue(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
-    private double oad2$herderRange(double range) {
-        return range * Herder.RANGE;
+    /** Herder: goal-based animals look for food thrice as far out. */
+    @ModifyArg(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getNearestPlayer(Lnet/minecraft/world/entity/ai/targeting/TargetingConditions;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/entity/player/Player;"))
+    private TargetingConditions oad2$herderRange(TargetingConditions conditions) {
+        return conditions.copy().range(Herder.VANILLA_RANGE * Herder.RANGE);
     }
 
     @ModifyReturnValue(method = "shouldFollow", at = @At("RETURN"))

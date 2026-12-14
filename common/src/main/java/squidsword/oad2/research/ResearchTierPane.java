@@ -58,22 +58,22 @@ final class ResearchTierPane {
     void extract(GuiGraphics graphics, Oad2Tier tier, int left, int top, int mouseX, int mouseY) {
         Item icon = ResearchTableMenu.gem(tier);
         int color = tier == null ? ResearchWidgets.DIAMOND : ResearchWidgets.opaque(tier.nameColor());
-        graphics.item(new ItemStack(icon), left + 4, top + 4);
-        graphics.text(font, ResearchWidgets.name(icon), left + 26, top + 8, color, false);
+        graphics.renderItem(new ItemStack(icon), left + 4, top + 4);
+        graphics.drawString(font, ResearchWidgets.name(icon), left + 26, top + 8, color, false);
 
         int rowY = top + ResearchTableScreen.HEADER_HEIGHT;
         if (showingLore(tier)) {
-            graphics.text(font, Component.translatable("research.oad2.mastered"), left + 4, rowY, ResearchWidgets.MASTERED, false);
+            graphics.drawString(font, Component.translatable("research.oad2.mastered"), left + 4, rowY, ResearchWidgets.MASTERED, false);
             rowY += 14;
-            graphics.textWithWordWrap(font, lore(tier), left + 4, rowY, ResearchTableScreen.VIEW_WIDTH - 8, ResearchWidgets.TEXT, false);
+            graphics.drawWordWrap(font, lore(tier), left + 4, rowY, ResearchTableScreen.VIEW_WIDTH - 8, ResearchWidgets.TEXT);
             rowY += wrappedHeight(lore(tier)) + 8;
-            graphics.textWithWordWrap(font, masteredInfo(tier), left + 4, rowY, ResearchTableScreen.VIEW_WIDTH - 8, ResearchWidgets.TEXT_DIM, false);
+            graphics.drawWordWrap(font, masteredInfo(tier), left + 4, rowY, ResearchTableScreen.VIEW_WIDTH - 8, ResearchWidgets.TEXT_DIM);
             if (tier != null) {
                 rowY += wrappedHeight(masteredInfo(tier)) + 8;
                 boolean hovered = ResearchWidgets.isInside(mouseX, mouseY, left + 4, rowY, REVIEW_BUTTON_WIDTH, ResearchWidgets.UPGRADE_BUTTON_HEIGHT)
                         && screen.inView(mouseX, mouseY);
                 ResearchWidgets.extractButtonFrame(graphics, left + 4, rowY, REVIEW_BUTTON_WIDTH, ResearchWidgets.UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
-                graphics.centeredText(font, Component.translatable("research.oad2.review"), left + 4 + REVIEW_BUTTON_WIDTH / 2, rowY + 7, 0xFFFFFFFF);
+                graphics.drawCenteredString(font, Component.translatable("research.oad2.review"), left + 4 + REVIEW_BUTTON_WIDTH / 2, rowY + 7, 0xFFFFFFFF);
                 screen.viewHotspot(new ScreenRectangle(left + 4, rowY, REVIEW_BUTTON_WIDTH, ResearchWidgets.UPGRADE_BUTTON_HEIGHT), () -> {
                     REVIEWING.add(tier);
                     screen.scrollToTop();
@@ -85,7 +85,7 @@ final class ResearchTierPane {
                     int hintX = left + REVIEW_BUTTON_WIDTH + 12;
                     int hintWidth = ResearchTableScreen.VIEW_WIDTH - REVIEW_BUTTON_WIDTH - 16;
                     int hintHeight = font.split(hint, hintWidth).size() * font.lineHeight;
-                    graphics.textWithWordWrap(font, hint, hintX, rowY + (ResearchWidgets.UPGRADE_BUTTON_HEIGHT - hintHeight) / 2 + 1, hintWidth, ResearchWidgets.TEXT_DIM, false);
+                    graphics.drawWordWrap(font, hint, hintX, rowY + (ResearchWidgets.UPGRADE_BUTTON_HEIGHT - hintHeight) / 2 + 1, hintWidth, ResearchWidgets.TEXT_DIM);
                 }
             }
             return;
@@ -95,7 +95,7 @@ final class ResearchTierPane {
             boolean hovered = ResearchWidgets.isInside(mouseX, mouseY, buttonX, top + 4, loreButtonWidth(), ResearchWidgets.UPGRADE_BUTTON_HEIGHT)
                     && screen.inView(mouseX, mouseY);
             ResearchWidgets.extractButtonFrame(graphics, buttonX, top + 4, loreButtonWidth(), ResearchWidgets.UPGRADE_BUTTON_HEIGHT, color, true, hovered ? 2 : 3);
-            graphics.centeredText(font, Component.translatable("research.oad2.back_to_lore"), buttonX + loreButtonWidth() / 2, top + 11, 0xFFFFFFFF);
+            graphics.drawCenteredString(font, Component.translatable("research.oad2.back_to_lore"), buttonX + loreButtonWidth() / 2, top + 11, 0xFFFFFFFF);
             screen.viewHotspot(new ScreenRectangle(buttonX, top + 4, loreButtonWidth(), ResearchWidgets.UPGRADE_BUTTON_HEIGHT), () -> {
                 REVIEWING.remove(tier);
                 screen.scrollToTop();
@@ -105,7 +105,7 @@ final class ResearchTierPane {
             int y = top + entry.y();
             switch (entry.kind()) {
                 case SECTION -> {
-                    graphics.text(font, entry.title(), left + 2, y + 5, color, false);
+                    graphics.drawString(font, entry.title(), left + 2, y + 5, color, false);
                     graphics.fill(left + 4 + font.width(entry.title()), y + 9, left + ResearchTableScreen.VIEW_WIDTH, y + 10, ResearchWidgets.PANEL_BORDER);
                 }
                 case UPGRADE -> extractUpgradeRow(graphics, tier, entry.upgrade(), left, y, entry.height(), mouseX, mouseY);
@@ -168,7 +168,7 @@ final class ResearchTierPane {
         boolean hovered = help.containsPoint(mouseX, mouseY) && screen.inView(mouseX, mouseY);
         ResearchWidgets.extractQuestion(graphics, font, help, hovered);
         if (hovered) {
-            graphics.setTooltipForNextFrame(font, font.split(details, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
+            ResearchGui.tooltip(graphics, font, font.split(details, Integer.MAX_VALUE), mouseX, mouseY);
         }
     }
 
@@ -178,7 +178,7 @@ final class ResearchTierPane {
         boolean maxed = level >= max;
         int color = ResearchWidgets.opaque(tier.nameColor());
         graphics.fill(left, y, left + ResearchTableScreen.VIEW_WIDTH, y + height, ResearchWidgets.CARD);
-        graphics.text(font, upgrade.displayName(), left + 6, y + 4, upgrade.onlyAt().map(onlyAt -> ResearchWidgets.opaque(onlyAt.nameColor())).orElse(ResearchWidgets.TEXT), false);
+        graphics.drawString(font, upgrade.displayName(), left + 6, y + 4, upgrade.onlyAt().map(onlyAt -> ResearchWidgets.opaque(onlyAt.nameColor())).orElse(ResearchWidgets.TEXT), false);
         upgrade.details().ifPresent(details -> extractDetails(graphics, tier, upgrade.displayName(), details, left, y, mouseX, mouseY));
 
         // Right column: progress pips sit above the buy button (or MAX), right-aligned.
@@ -201,13 +201,13 @@ final class ResearchTierPane {
         }
         if (!gear.isEmpty() && ResearchWidgets.isInside(mouseX, mouseY, gearX, gearY, gear.size() * GEAR_ICON_STEP, GEAR_ICON_SIZE)
                 && screen.inView(mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(font, AppliesToTooltip.lines(tier, gear), Optional.empty(), mouseX, mouseY, tier.tooltipStyle());
+            ResearchGui.tooltip(graphics, font, AppliesToTooltip.lines(tier, gear), Optional.empty(), mouseX, mouseY);
         }
 
         if (upgrade.effects().isEmpty()) {
             List<FormattedCharSequence> lines = descriptionLines(tier, upgrade);
             for (int i = 0; i < lines.size(); i++) {
-                graphics.text(font, lines.get(i), left + 6, y + 16 + i * 10, maxed ? ResearchWidgets.MASTERED : ResearchWidgets.TEXT_DIM, false);
+                graphics.drawString(font, lines.get(i), left + 6, y + 16 + i * 10, maxed ? ResearchWidgets.MASTERED : ResearchWidgets.TEXT_DIM, false);
             }
         }
         int completed = screen.research().completed(upgrade, tier);
@@ -220,7 +220,7 @@ final class ResearchTierPane {
                 line = line.copy().append(Component.literal(" › ").withColor(ResearchWidgets.TEXT_DIM))
                         .append(Component.literal(format(effect, completed + 1, multiplier)).withColor(color));
             }
-            graphics.text(font, line, left + 6, y + 16 + i * 10, ResearchWidgets.TEXT, false);
+            graphics.drawString(font, line, left + 6, y + 16 + i * 10, ResearchWidgets.TEXT, false);
         }
 
         int buttonY = upgradeButtonY(y, height);
@@ -228,7 +228,7 @@ final class ResearchTierPane {
                 () -> screen.click(ResearchTableMenu.upgradeButton(tier, upgrade)));
         if (maxed) {
             ResearchWidgets.extractButtonFrame(graphics, buttonX, buttonY, ResearchWidgets.UPGRADE_BUTTON_WIDTH, ResearchWidgets.UPGRADE_BUTTON_HEIGHT, ResearchWidgets.MASTERED, true, 4);
-            graphics.centeredText(font, Component.translatable("research.oad2.max"), buttonX + ResearchWidgets.UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, ResearchWidgets.MASTERED);
+            graphics.drawCenteredString(font, Component.translatable("research.oad2.max"), buttonX + ResearchWidgets.UPGRADE_BUTTON_WIDTH / 2, buttonY + 7, ResearchWidgets.MASTERED);
             return;
         }
         boolean enabled = ResearchTableMenu.canUpgrade(tier, upgrade, minecraft.player);
@@ -240,7 +240,7 @@ final class ResearchTierPane {
                     ? Component.translatable("research.oad2.requires_gear", ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), upgrade.gear().displayName())
                     : Component.translatable("research.oad2.requires_untiered_gear", upgrade.gear().displayName()))
                     .withColor(ResearchWidgets.MISSING);
-            graphics.setTooltipForNextFrame(font, font.split(requires, Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
+            ResearchGui.tooltip(graphics, font, font.split(requires, Integer.MAX_VALUE), mouseX, mouseY);
         }
     }
 
@@ -250,14 +250,14 @@ final class ResearchTierPane {
         boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
         Component max = maxed ? Component.translatable("research.oad2.discovery.maxed").withColor(ResearchWidgets.MASTERED) : Component.empty();
         graphics.fill(left, y, left + ResearchTableScreen.VIEW_WIDTH, y + height, ResearchWidgets.CARD);
-        graphics.text(font, discovery.displayName(), left + 6, y + 4, ResearchWidgets.TEXT, false);
+        graphics.drawString(font, discovery.displayName(), left + 6, y + 4, ResearchWidgets.TEXT, false);
         discovery.guide().ifPresent(key -> {
             ScreenRectangle help = ResearchWidgets.questionArea(font, left + 6 + font.width(discovery.displayName()) + 2, y + 2);
             boolean hovered = help.containsPoint(mouseX, mouseY) && screen.inView(mouseX, mouseY);
             ResearchWidgets.extractQuestion(graphics, font, help, hovered);
             if (hovered) {
                 screen.hoverGuide(key);
-                graphics.setTooltipForNextFrame(font, Component.translatable("research.oad2.guide.open"), mouseX, mouseY);
+                ResearchGui.tooltip(graphics, font, Component.translatable("research.oad2.guide.open"), mouseX, mouseY);
             }
         });
         int lineY = y + 16;
@@ -266,22 +266,22 @@ final class ResearchTierPane {
                             ResearchWidgets.name(Items.DIAMOND))
                     .withColor(ResearchWidgets.opaque(tier.nameColor()));
             if (tier.previous().isPresent()) {
-                graphics.text(font, total, left + 6, lineY, ResearchWidgets.TEXT, false);
+                graphics.drawString(font, total, left + 6, lineY, ResearchWidgets.TEXT, false);
                 lineY += 10;
-                graphics.text(font, Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(ResearchDiscovery.rarity(mined)),
+                graphics.drawString(font, Component.translatable("research.oad2.discovery.rarer", RARITY_FORMAT.format(ResearchDiscovery.rarity(mined)),
                         ResearchWidgets.name(Oad2Items.previousMaterial(tier))).withColor(ResearchWidgets.TEXT_DIM).append(max), left + 6, lineY, ResearchWidgets.TEXT, false);
             } else {
-                graphics.text(font, total.copy().append(max), left + 6, lineY, ResearchWidgets.TEXT, false);
+                graphics.drawString(font, total.copy().append(max), left + 6, lineY, ResearchWidgets.TEXT, false);
             }
         } else {
-            graphics.text(font, Component.translatable("research.oad2.discovery.blocks", ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.maxVeinSize(mined))
+            graphics.drawString(font, Component.translatable("research.oad2.discovery.blocks", ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.maxVeinSize(mined))
                     .withColor(ResearchWidgets.opaque(tier.nameColor())).append(max), left + 6, lineY, ResearchWidgets.TEXT, false);
         }
         Component detail = Component.translatable("research.oad2.discovery.mined", mined, ResearchWidgets.name(previousOre(tier)));
         if (discovery == ResearchDiscovery.VEIN_SIZE && next > 0) {
             detail = detail.copy().append(Component.translatable("research.oad2.discovery.next_at", next));
         }
-        graphics.text(font, detail, left + 6, lineY + 10, maxed ? ResearchWidgets.MASTERED : ResearchWidgets.TEXT_DIM, false);
+        graphics.drawString(font, detail, left + 6, lineY + 10, maxed ? ResearchWidgets.MASTERED : ResearchWidgets.TEXT_DIM, false);
     }
 
     private static int discoveryHeight(Oad2Tier tier, ResearchDiscovery discovery) {

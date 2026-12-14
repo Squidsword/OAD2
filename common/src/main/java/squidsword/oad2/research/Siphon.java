@@ -1,5 +1,6 @@
 package squidsword.oad2.research;
 
+import squidsword.oad2.Oad2Inventory;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +30,7 @@ public final class Siphon {
     /** Harvest's experience percent, from the best OAD2 hoe the player carries. */
     private static double harvestBonus(Player player) {
         Oad2Tier best = null;
-        for (ItemStack stack : player.getInventory()) {
+        for (ItemStack stack : Oad2Inventory.stacks(player.getInventory())) {
             Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
             if (tier != null && stack.is(ItemTags.HOES) && (best == null || tier.ordinal() > best.ordinal())) {
                 best = tier;

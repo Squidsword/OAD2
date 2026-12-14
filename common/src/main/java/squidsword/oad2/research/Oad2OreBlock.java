@@ -17,7 +17,7 @@ public class Oad2OreBlock extends DropExperienceBlock {
     private final Oad2Tier tier;
 
     public Oad2OreBlock(Oad2Tier tier, IntProvider experience, Properties properties) {
-        super(experience, properties.pushReaction(PushReaction.IMMOVEABLE));
+        super(experience, properties.pushReaction(PushReaction.BLOCK));
         this.tier = tier;
     }
 
@@ -31,8 +31,8 @@ public class Oad2OreBlock extends DropExperienceBlock {
             return super.getDestroyProgress(state, player, level, pos);
         }
         if (!player.level().isClientSide()) {
-            player.sendOverlayMessage(Component.translatable("research.oad2.undiscovered_ore",
-                    Component.translatable(getDescriptionId())));
+            player.displayClientMessage(Component.translatable("research.oad2.undiscovered_ore",
+                    Component.translatable(getDescriptionId())), true);
         }
         return 0;
     }
