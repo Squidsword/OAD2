@@ -52,6 +52,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("prospector", ResearchGameTests::prospectorCombinesFortuneFour),
             Map.entry("mined_natural_only", ResearchGameTests::miningCountsOnlyNaturalOre),
             Map.entry("silk_touch_loop", ResearchGameTests::silkTouchLoopCountsOnce),
+            Map.entry("pushed_placed_ore", ResearchGameTests::pushedPlacedOreStaysPlaced),
             Map.entry("barbed", ResearchGameTests::barbedSharpensThorns),
             Map.entry("afterglow", ResearchGameTests::afterglowDropsAllExperience),
             Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),

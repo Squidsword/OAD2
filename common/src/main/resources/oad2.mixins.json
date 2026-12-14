@@ -33,6 +33,7 @@
     "LivingEntityMixin",
     "MountMixin",
     "PhantomTargetMixin",
+    "PistonBaseBlockMixin",
     "PlayerMixin",
     "ProjectileWeaponItemMixin",
     "RunAroundLikeCrazyGoalMixin",

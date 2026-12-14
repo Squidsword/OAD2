@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import squidsword.oad2.research.Prospector;
@@ -770,6 +771,24 @@ public final class ResearchGameTests {
         helper.assertValueEqual(mined(player), 1, "Mined after a Silk Touch place-and-break loop");
         player.connection.disconnect(Component.empty());
         helper.succeed();
+    }
+
+    /** A piston pushing placed ore one block over must not launder it into natural ore. */
+    @SuppressWarnings("removal")
+    public static void pushedPlacedOreStaysPlaced(GameTestHelper helper) {
+        ServerPlayer player = miner(helper, false);
+        BlockPos piston = BLOCK.west();
+        helper.setBlock(piston, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST));
+        placeOre(helper, player, Blocks.DIAMOND_ORE);
+        helper.setBlock(piston.below(), Blocks.REDSTONE_BLOCK);
+        helper.runAfterDelay(10, () -> {
+            helper.assertBlockPresent(Blocks.DIAMOND_ORE, BLOCK.east());
+            BlockPos pushed = helper.absolutePos(BLOCK.east());
+            player.gameMode.destroyBlock(pushed);
+            helper.assertValueEqual(mined(player), 0, "Mined after breaking placed ore a piston pushed");
+            player.connection.disconnect(Component.empty());
+            helper.succeed();
+        });
     }
 
     @SuppressWarnings("removal")

@@ -1,6 +1,7 @@
 package squidsword.oad2.research;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -81,6 +82,19 @@ public final class ResearchMining {
         if (!level.isClientSide() && isTracked(state)) {
             Services.PLATFORM.setPlayerPlaced(level, pos, true);
         }
+    }
+
+    /** A piston carries the placed mark along with the blocks it moves, so pushing placed ore can't launder it into natural ore. */
+    public static void onPistonMoved(Level level, List<BlockPos> moved, Direction direction) {
+        if (level.isClientSide()) {
+            return;
+        }
+        List<BlockPos> placed = moved.stream().filter(pos -> Services.PLATFORM.isPlayerPlaced(level, pos)).map(pos -> pos.relative(direction)).toList();
+        for (BlockPos pos : moved) {
+            Services.PLATFORM.setPlayerPlaced(level, pos, false);
+            Services.PLATFORM.setPlayerPlaced(level, pos.relative(direction), false);
+        }
+        placed.forEach(pos -> Services.PLATFORM.setPlayerPlaced(level, pos, true));
     }
 
     /**

@@ -165,6 +165,11 @@ public class Oad2FabricGameTests {
         ResearchGameTests.silkTouchLoopCountsOnce(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void pushedPlacedOre(GameTestHelper helper) {
+        ResearchGameTests.pushedPlacedOreStaysPlaced(helper);
+    }
+
     @GameTest
     public void barbed(GameTestHelper helper) {
         ResearchGameTests.barbedSharpensThorns(helper);
