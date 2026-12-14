@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ final class ResearchTierPane {
         this.font = screen.font();
     }
 
-    void extract(GuiGraphicsExtractor graphics, Oad2Tier tier, int left, int top, int mouseX, int mouseY) {
+    void extract(GuiGraphics graphics, Oad2Tier tier, int left, int top, int mouseX, int mouseY) {
         Item icon = ResearchTableMenu.gem(tier);
         int color = tier == null ? ResearchWidgets.DIAMOND : ResearchWidgets.opaque(tier.nameColor());
         graphics.item(new ItemStack(icon), left + 4, top + 4);
@@ -163,7 +163,7 @@ final class ResearchTierPane {
     }
 
     /** A dim "?" after a card's title whose tooltip holds the details lines. */
-    private void extractDetails(GuiGraphicsExtractor graphics, Oad2Tier tier, Component title, Component details, int left, int y, int mouseX, int mouseY) {
+    private void extractDetails(GuiGraphics graphics, Oad2Tier tier, Component title, Component details, int left, int y, int mouseX, int mouseY) {
         ScreenRectangle help = ResearchWidgets.questionArea(font, left + 6 + font.width(title) + 2, y + 2);
         boolean hovered = help.containsPoint(mouseX, mouseY) && screen.inView(mouseX, mouseY);
         ResearchWidgets.extractQuestion(graphics, font, help, hovered);
@@ -172,7 +172,7 @@ final class ResearchTierPane {
         }
     }
 
-    private void extractUpgradeRow(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchUpgrade upgrade, int left, int y, int height, int mouseX, int mouseY) {
+    private void extractUpgradeRow(GuiGraphics graphics, Oad2Tier tier, ResearchUpgrade upgrade, int left, int y, int height, int mouseX, int mouseY) {
         int level = screen.research().level(tier, upgrade);
         int max = upgrade.maxLevel();
         boolean maxed = level >= max;
@@ -244,7 +244,7 @@ final class ResearchTierPane {
         }
     }
 
-    private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height, int mouseX, int mouseY) {
+    private void extractDiscovery(GuiGraphics graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height, int mouseX, int mouseY) {
         int mined = screen.research().mined(tier);
         int next = ResearchDiscovery.nextVeinStep(mined);
         boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;

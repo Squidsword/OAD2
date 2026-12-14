@@ -2,19 +2,17 @@ package squidsword.oad2;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.equipment.ArmorMaterial;
-import net.minecraft.world.item.equipment.ArmorMaterials;
-import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.crafting.Ingredient;
 
 import net.minecraft.world.level.block.Block;
 
@@ -35,6 +33,8 @@ public enum Oad2Tier implements StringRepresentable {
     /** Effective armor cap: 23 points is 92% reduction, exactly what full Eternium reaches. Vanilla's is 20 (80%). */
     public static final float ARMOR_CAP = 23;
 
+    private static final int NETHERITE_ARMOR_DURABILITY = 37;
+
     public static final Codec<Oad2Tier> CODEC = StringRepresentable.fromEnum(Oad2Tier::values);
 
     private final String id;
@@ -43,6 +43,7 @@ public enum Oad2Tier implements StringRepresentable {
     private final int researchColor;
     private final String numeral;
     private final ArmorMaterial armorMaterial;
+    private final int armorDurability;
     private final ToolMaterial toolMaterial;
     private final IntProvider oreExperience;
 
@@ -54,15 +55,16 @@ public enum Oad2Tier implements StringRepresentable {
         this.numeral = numeral;
         this.oreExperience = oreExperience;
         int level = ordinal() + 1;
+        this.armorDurability = durability(NETHERITE_ARMOR_DURABILITY, level);
+        TagKey<Item> armorRepair = TagKey.create(Registries.ITEM, Constants.id("repairs_" + id + "_armor"));
         this.armorMaterial = new ArmorMaterial(
-                durability(ArmorMaterials.NETHERITE.durability(), level),
                 defense(ordinal()),
                 enchantability,
                 SoundEvents.ARMOR_EQUIP_DIAMOND,
+                () -> Ingredient.of(armorRepair),
+                List.of(new ArmorMaterial.Layer(Constants.id(id))),
                 toughness(ordinal()),
-                ArmorMaterials.NETHERITE.knockbackResistance() + knockbackResistance,
-                TagKey.create(Registries.ITEM, Constants.id("repairs_" + id + "_armor")),
-                ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id(id)));
+                ArmorMaterials.NETHERITE.value().knockbackResistance() + knockbackResistance);
 
         float toolSpeed = ToolMaterial.NETHERITE.speed() + 2 * level;
         float attackBonus = ToolMaterial.NETHERITE.attackDamageBonus() + level;
@@ -81,17 +83,17 @@ public enum Oad2Tier implements StringRepresentable {
      * chestplate, then leggings, then helmet. The order lives here, not in a static field, because enum constants are built before
      * the enum's static fields are set.
      */
-    private static Map<ArmorType, Integer> defense(int tier) {
-        List<ArmorType> order = List.of(ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.HELMET);
-        Map<ArmorType, Integer> defense = new EnumMap<>(ArmorMaterials.NETHERITE.defense());
-        for (ArmorType type : order.subList(0, (tier + 1) / 2)) {
+    private static Map<ArmorItem.Type, Integer> defense(int tier) {
+        List<ArmorItem.Type> order = List.of(ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.HELMET);
+        Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorMaterials.NETHERITE.value().defense());
+        for (ArmorItem.Type type : order.subList(0, (tier + 1) / 2)) {
             defense.merge(type, 1, Integer::sum);
         }
         return defense;
     }
 
     private static float toughness(int tier) {
-        return ArmorMaterials.NETHERITE.toughness() + (tier + 2) / 2;
+        return ArmorMaterials.NETHERITE.value().toughness() + (tier + 2) / 2;
     }
 
     public String id() {
@@ -119,7 +121,7 @@ public enum Oad2Tier implements StringRepresentable {
         return numeral;
     }
 
-    public Identifier tooltipStyle() {
+    public ResourceLocation tooltipStyle() {
         return Constants.id(id);
     }
 
@@ -133,11 +135,16 @@ public enum Oad2Tier implements StringRepresentable {
 
     /** Armor points a full set has past vanilla's cap of 20. */
     public int overloadedArmor() {
-        return Arrays.stream(ArmorType.values()).filter(type -> type != ArmorType.BODY).mapToInt(type -> armorMaterial.defense().get(type)).sum() - 20;
+        return Arrays.stream(ArmorItem.Type.values()).filter(type -> type != ArmorItem.Type.BODY).mapToInt(type -> armorMaterial.defense().get(type)).sum() - 20;
     }
 
     public ArmorMaterial armorMaterial() {
         return armorMaterial;
+    }
+
+    /** The base each armor piece's durability scales from, like vanilla's 37 for Netherite. */
+    public int armorDurability() {
+        return armorDurability;
     }
 
     public ToolMaterial toolMaterial() {

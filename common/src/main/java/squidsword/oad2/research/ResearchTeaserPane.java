@@ -1,7 +1,7 @@
 package squidsword.oad2.research;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
@@ -22,7 +22,7 @@ final class ResearchTeaserPane {
         this.font = screen.font();
     }
 
-    void extract(GuiGraphicsExtractor graphics, Oad2Tier tier, int left, int top) {
+    void extract(GuiGraphics graphics, Oad2Tier tier, int left, int top) {
         int color = ResearchWidgets.opaque(tier.nameColor());
         graphics.text(font, Component.literal("???"), left + 4, top + 8, color, false);
 

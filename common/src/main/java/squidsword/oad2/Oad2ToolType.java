@@ -1,49 +1,36 @@
 package squidsword.oad2;
 
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
 
 import java.util.function.BiFunction;
 
 public enum Oad2ToolType {
-    SWORD("sword", (properties, material) -> properties.sword(material, 3.0F, -2.4F)),
-    SHOVEL("shovel", (properties, material) -> digger(properties, material, Item.Properties::shovel, 1.5F, -3.0F)),
-    PICKAXE("pickaxe", (properties, material) -> digger(properties, material, Item.Properties::pickaxe, 1.0F, -2.8F)),
-    AXE("axe", (properties, material) -> digger(properties, material, Item.Properties::axe, 5.0F, -3.0F)),
+    SWORD("sword", (material, properties) -> new SwordItem(material, properties.attributes(SwordItem.createAttributes(material, 3, -2.4F)))),
+    SHOVEL("shovel", (material, properties) -> new ShovelItem(material, properties.attributes(DiggerItem.createAttributes(material, 1.5F, -3.0F)))),
+    PICKAXE("pickaxe", (material, properties) -> new PickaxeItem(material, properties.attributes(DiggerItem.createAttributes(material, 1.0F, -2.8F)))),
+    AXE("axe", (material, properties) -> new AxeItem(material, properties.attributes(DiggerItem.createAttributes(material, 5.0F, -3.0F)))),
     /** Hoes have no damage of their own, so they keep only Netherite's +1. */
-    HOE("hoe", (properties, material) -> digger(properties, material, Item.Properties::hoe, 1 - material.attackDamageBonus(), 0.0F)),
-    SPEAR("spear", (properties, material) -> properties.spear(material, 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F));
+    HOE("hoe", (material, properties) -> new HoeItem(material, properties.attributes(DiggerItem.createAttributes(material, 1 - material.attackDamageBonus(), 0.0F))));
 
     private final String id;
-    private final BiFunction<Item.Properties, ToolMaterial, Item.Properties> properties;
+    private final BiFunction<ToolMaterial, Item.Properties, Item> factory;
 
-    Oad2ToolType(String id, BiFunction<Item.Properties, ToolMaterial, Item.Properties> properties) {
+    Oad2ToolType(String id, BiFunction<ToolMaterial, Item.Properties, Item> factory) {
         this.id = id;
-        this.properties = properties;
+        this.factory = factory;
     }
 
     public String id() {
         return id;
     }
 
-    public Item.Properties properties(ToolMaterial material) {
-        return properties.apply(new Item.Properties(), material);
-    }
-
-    /** Vanilla's tool attributes. Netherite's mining speed lives in the tier's tool material. */
-    private static Item.Properties digger(Item.Properties properties, ToolMaterial material, ToolProperties tool, float attackDamage, float attackSpeed) {
-        return tool.properties(properties, material, attackDamage, attackSpeed).attributes(ItemAttributeModifiers.builder()
-                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, attackDamage + material.attackDamageBonus(), AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.MAINHAND)
-                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .build());
-    }
-
-    private interface ToolProperties {
-        Item.Properties properties(Item.Properties properties, ToolMaterial material, float attackDamage, float attackSpeed);
+    public Item create(ToolMaterial material, Item.Properties properties) {
+        return factory.apply(material, properties);
     }
 }

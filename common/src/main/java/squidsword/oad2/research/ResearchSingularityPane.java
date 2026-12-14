@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -38,7 +38,7 @@ final class ResearchSingularityPane {
         this.font = screen.font();
     }
 
-    void extract(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+    void extract(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ResearchTableScreen.SINGULARITY_ICON, left + 4, top + 4, 16, 16);
         graphics.text(font, Component.translatable("research.oad2.singularity"), left + 26, top + 8, SINGULARITY_TEXT, false);
         int y = top + ResearchTableScreen.HEADER_HEIGHT;
@@ -74,7 +74,7 @@ final class ResearchSingularityPane {
     }
 
     /** Diamond is null. Rows stay hidden as ??? until the tier that unveils them is mastered. */
-    private void extractRow(GuiGraphicsExtractor graphics, Oad2Tier tier, int left, int y, int mouseX, int mouseY) {
+    private void extractRow(GuiGraphics graphics, Oad2Tier tier, int left, int y, int mouseX, int mouseY) {
         int height = SINGULARITY_ROW_HEIGHT - 2;
         int buttonX = left + ResearchTableScreen.VIEW_WIDTH - CONSUME_BUTTON_SIZE - 4;
         int buttonY = y + (height - CONSUME_BUTTON_SIZE) / 2;

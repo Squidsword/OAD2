@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -28,7 +28,7 @@ final class ResearchStatsPane {
         this.font = screen.font();
     }
 
-    void extract(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+    void extract(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
         graphics.item(new ItemStack(ResearchTableScreen.tabIcon(ResearchTab.STATS)), left + 4, top + 4);
         graphics.text(font, screen.tabName(ResearchTab.STATS), left + 26, top + 8, ResearchWidgets.TEXT, false);
         int y = top + ResearchTableScreen.HEADER_HEIGHT;

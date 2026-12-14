@@ -15,8 +15,8 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
@@ -51,15 +51,15 @@ import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.animal.cow.Cow;
-import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.SensorType;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -77,7 +77,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import squidsword.oad2.Oad1Import;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -94,7 +94,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.Ignite;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -232,7 +232,7 @@ public final class ResearchGameTests {
         new ThrownEnderpearl(EntityTypes.ENDER_PEARL, helper.getLevel());
         ResearchData voidstep = research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.VOIDSTEP);
         for (Oad2Tier tier : Oad2Tier.values()) {
-            Item boots = Oad2Items.ARMOR.get(tier).get(ArmorType.BOOTS);
+            Item boots = Oad2Items.ARMOR.get(tier).get(ArmorItem.Type.BOOTS);
             boolean expected = tier.ordinal() >= Oad2Tier.BLACK_OPAL.ordinal();
             helper.assertValueEqual(Voidstep.protects(player(helper, voidstep, EquipmentSlot.FEET, boots)), expected, tier.id() + " boots with Voidstep");
             helper.assertFalse(Voidstep.protects(player(helper, ResearchData.EMPTY, EquipmentSlot.FEET, boots)), tier.id() + " boots without research");
@@ -243,10 +243,10 @@ public final class ResearchGameTests {
     /** Repairing a sword whose prior work costs 39 levels is "Too Expensive!", unless Limitless is researched under Eternium leggings. */
     public static void limitlessLiftsTheAnvilCap(GameTestHelper helper) {
         ResearchData limitless = research(Oad2Tier.ETERNIUM, ResearchUpgrade.LIMITLESS);
-        Item eternium = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.LEGGINGS);
+        Item eternium = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.LEGGINGS);
         helper.assertFalse(anvilRepairs(helper, ResearchData.EMPTY, eternium, Oad2Tier.EMPYRIUM), "Repair without research");
         helper.assertTrue(anvilRepairs(helper, limitless, eternium, Oad2Tier.EMPYRIUM), "Empyrium sword repair with Limitless");
-        helper.assertFalse(anvilRepairs(helper, limitless, Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS), Oad2Tier.EMPYRIUM),
+        helper.assertFalse(anvilRepairs(helper, limitless, Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.LEGGINGS), Oad2Tier.EMPYRIUM),
                 "Limitless under Empyrium leggings");
         helper.succeed();
     }
@@ -307,7 +307,7 @@ public final class ResearchGameTests {
 
     /** OAD1's Netherite Opal loads as Black Opal, joining with it maxes Pink Sapphire and Black Opal, and Unbreakable comes off once it's in the inventory. */
     public static void oad1GearImportsResearch(GameTestHelper helper) {
-        Item sword = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("oresabovediamonds", "netherite_opal_sword"));
+        Item sword = BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath("oresabovediamonds", "netherite_opal_sword"));
         helper.assertTrue(sword == Oad2Items.TOOLS.get(Oad2Tier.BLACK_OPAL).get(Oad2ToolType.SWORD), "Netherite Opal Sword aliased to Black Opal");
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack stack = new ItemStack(sword);
@@ -327,13 +327,13 @@ public final class ResearchGameTests {
     /** An Elytra combines into a researched Aetherite chestplate or better at an anvil, adding the glider; a winged chestplate can't take another. */
     public static void skyborneCombinesAnElytra(GameTestHelper helper) {
         ResearchData skyborne = research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE);
-        ItemStack aetherite = anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE)));
+        ItemStack aetherite = anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE)));
         helper.assertTrue(aetherite.has(DataComponents.GLIDER), "Aetherite chestplate with Skyborne");
-        helper.assertTrue(anvilWithElytra(helper, ResearchData.EMPTY, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE))).isEmpty(),
+        helper.assertTrue(anvilWithElytra(helper, ResearchData.EMPTY, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE))).isEmpty(),
                 "Aetherite chestplate without research");
-        helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.CHESTPLATE))).has(DataComponents.GLIDER),
+        helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.CHESTPLATE))).has(DataComponents.GLIDER),
                 "Empyrium chestplate with Skyborne");
-        helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE))).isEmpty(),
+        helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.CHESTPLATE))).isEmpty(),
                 "Mythril chestplate with Skyborne");
         helper.assertTrue(anvilWithElytra(helper, skyborne, aetherite).isEmpty(), "Already winged chestplate");
         helper.succeed();
@@ -352,7 +352,7 @@ public final class ResearchGameTests {
     /** A grindstone splits the Elytra back out of a winged chestplate, keeping its enchantments, name and damage. */
     public static void skyborneSplitsAtAGrindstone(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ItemStack chestplate = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE));
+        ItemStack chestplate = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE));
         chestplate.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), 4);
         chestplate.set(DataComponents.CUSTOM_NAME, Component.literal("Wings"));
         chestplate.setDamageValue(10);
@@ -373,7 +373,7 @@ public final class ResearchGameTests {
     /** Smithing a winged Aetherite chestplate up to Empyrium shows Empyrium's wings. */
     public static void skyborneTierUpsKeepTheirWings(GameTestHelper helper) {
         ItemStack winged = anvilWithElytra(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE),
-                new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE)));
+                new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE)));
         SmithingMenu smithing = new SmithingMenu(0, helper.makeMockPlayer(GameType.SURVIVAL).getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
         smithing.getSlot(0).set(new ItemStack(Oad2Items.UPGRADE_TEMPLATES.get(Oad2Tier.EMPYRIUM)));
         smithing.getSlot(1).set(winged);
@@ -448,7 +448,7 @@ public final class ResearchGameTests {
 
     /** Raw iron placed through the furnace screen by a researched player in Black Opal leggings takes 143 ticks instead of 200. */
     public static void quickfireSpeedsSmelting(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorItem.Type.LEGGINGS);
         helper.assertValueEqual(cookTime(helper, ResearchData.EMPTY, leggings), 200, "Unresearched smelt time");
         helper.assertValueEqual(cookTime(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.QUICKFIRE), leggings), Quickfire.cookTime(200), "Quickfire smelt time");
         helper.succeed();
@@ -487,7 +487,7 @@ public final class ResearchGameTests {
     }
 
     private static Foresight.Clues enchant(GameTestHelper helper, BlockPos table, ResearchData research, Item item) {
-        Player player = player(helper, research, EquipmentSlot.HEAD, Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.HELMET));
+        Player player = player(helper, research, EquipmentSlot.HEAD, Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.HELMET));
         EnchantmentMenu menu = new EnchantmentMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(table)));
         menu.getSlot(0).set(new ItemStack(item));
         return (Foresight.Clues) menu;
@@ -495,7 +495,7 @@ public final class ResearchGameTests {
 
     /** Coal placed through the furnace screen by a researched player in a Pink Sapphire chestplate burns 2240 ticks instead of 1600. */
     public static void everburnLengthensFuel(GameTestHelper helper) {
-        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.CHESTPLATE);
         helper.assertValueEqual(burnTime(helper, ResearchData.EMPTY, chestplate), 1600, "Unresearched coal burn time");
         helper.assertValueEqual(burnTime(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.EVERBURN), chestplate), 2240, "Everburn coal burn time");
         helper.succeed();
@@ -538,7 +538,7 @@ public final class ResearchGameTests {
         helper.setBlock(BLOCK, Blocks.FARMLAND);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.BOOTS)));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.BOOTS)));
         Entity lander = player;
         if (mounted) {
             lander = helper.spawn(EntityTypes.PIG, BLOCK.above());
@@ -609,7 +609,7 @@ public final class ResearchGameTests {
 
     /** Research Damage Reduction, 0.5% a level, counts once per OAD2 armor piece worn. */
     public static void damageReductionSoftensHits(GameTestHelper helper) {
-        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.CHESTPLATE);
         ResearchData research = ResearchData.EMPTY.upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.DAMAGE_REDUCTION)
                 .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.DAMAGE_REDUCTION);
         float base = damageTaken(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.CHEST, chestplate));
@@ -623,7 +623,7 @@ public final class ResearchGameTests {
     /** A fireball blast pushes an unprotected player, and leaves one with Empyrium leggings and the upgrade standing still. */
     @SuppressWarnings("removal")
     public static void unshakenIgnoresFireballBlasts(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.LEGGINGS);
         double base = fireballPush(helper, ResearchData.EMPTY, leggings);
         double researched = fireballPush(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.UNSHAKEN), leggings);
 
@@ -655,8 +655,8 @@ public final class ResearchGameTests {
     /** A totem always saves the player. The upgrade only decides whether it's used up, which happens with probability 1 - SAVE_CHANCE. */
     public static void undyingSometimesKeepsTheTotem(GameTestHelper helper) {
         GameTestStats stats = new GameTestStats(helper);
-        Item eternium = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.CHESTPLATE);
-        Item mythril = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE);
+        Item eternium = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.CHESTPLATE);
+        Item mythril = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.CHESTPLATE);
 
         helper.assertValueEqual(totemsKept(helper, stats, ResearchData.EMPTY, eternium, 50), 0, "totems kept without research");
         helper.assertValueEqual(totemsKept(helper, stats, research(Oad2Tier.ETERNIUM, ResearchUpgrade.UNDYING), mythril, 50), 0,
@@ -684,11 +684,11 @@ public final class ResearchGameTests {
     /** Vanilla stops sprinting at 6 food. Molten Core under an Empyrium chestplate lowers that to 2, so 3 food still sprints. */
     public static void moltenCoreSprintsWhileHungry(GameTestHelper helper) {
         ResearchData moltenCore = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_CORE);
-        Item empyrium = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.CHESTPLATE);
+        Item empyrium = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.CHESTPLATE);
         helper.assertFalse(sprints(helper, ResearchData.EMPTY, empyrium, 3), "Sprint at 3 food without research");
         helper.assertTrue(sprints(helper, moltenCore, empyrium, 3), "Sprint at 3 food with Molten Core");
         helper.assertFalse(sprints(helper, moltenCore, empyrium, 2), "Sprint at 2 food with Molten Core");
-        helper.assertFalse(sprints(helper, moltenCore, Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.CHESTPLATE), 3),
+        helper.assertFalse(sprints(helper, moltenCore, Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE), 3),
                 "Molten Core under an Aetherite chestplate");
         helper.succeed();
     }
@@ -753,7 +753,7 @@ public final class ResearchGameTests {
 
     /** Ten experience points become twelve in researched Pink Sapphire leggings. */
     public static void siphonBoostsExperience(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.LEGGINGS);
         helper.assertValueEqual(experienceFrom(helper, ResearchData.EMPTY, leggings, 10), 10, "Experience without research");
         helper.assertValueEqual(experienceFrom(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings, 10), 12, "Experience with Siphon");
         helper.succeed();
@@ -761,7 +761,7 @@ public final class ResearchGameTests {
 
     /** Two Harvest levels add 8% while a Pink Sapphire hoe is carried, multiplying with Siphon's 20%: 125 points become 135, or 162 with both. */
     public static void harvestMultipliesWithSiphon(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.LEGGINGS);
         ResearchData harvest = ResearchData.EMPTY.upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.CROP_HARVEST).upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.CROP_HARVEST);
         helper.assertValueEqual(harvestExperience(helper, harvest, leggings, false), 125, "Harvest without a hoe");
         helper.assertValueEqual(harvestExperience(helper, harvest, leggings, true), 135, "Harvest with a hoe");
@@ -786,7 +786,7 @@ public final class ResearchGameTests {
 
     /** Three enchanting levels at level 30 record 306 points. Vanilla pays Sharpness I's 1; researched Pink Sapphire boots add 60% of the record. */
     public static void salvageRefundsSpentExperience(GameTestHelper helper) {
-        Item boots = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS);
+        Item boots = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.BOOTS);
         helper.assertValueEqual(groundExperience(helper, ResearchData.EMPTY, boots), 1, "Grindstone experience without research");
         helper.assertValueEqual(groundExperience(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SALVAGE), boots), 185, "Grindstone experience with Salvage");
         helper.succeed();
@@ -836,7 +836,7 @@ public final class ResearchGameTests {
 
     /** Crawling in researched Mythril leggings doubles movement speed. Standing, or without research, it's unchanged. */
     public static void burrowerDoublesCrawlSpeed(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.LEGGINGS);
         Player burrower = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.BURROWER), EquipmentSlot.LEGS, leggings);
         float walking = burrower.getSpeed();
         burrower.setPose(Pose.SWIMMING);
@@ -849,7 +849,7 @@ public final class ResearchGameTests {
 
     /** Off the ground, stone mines 5x slower, unless researched Aetherite leggings are worn. */
     public static void weightlessMinesInTheAir(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.LEGGINGS);
         helper.assertValueEqual(airborneSpeedRatio(helper, ResearchData.EMPTY, leggings), 5.0F, "Ground to air speed without research");
         helper.assertValueEqual(airborneSpeedRatio(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.WEIGHTLESS), leggings), 1.0F, "Ground to air speed with Weightless");
         helper.succeed();
@@ -866,7 +866,7 @@ public final class ResearchGameTests {
 
     /** Thorns from a researched Black Opal chestplate deals double damage and leaves the armor unworn. */
     public static void barbedSharpensThorns(GameTestHelper helper) {
-        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.CHESTPLATE);
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorItem.Type.CHESTPLATE);
         helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, chestplate), 2.0F, "Thorns without research");
         float barbed = thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate);
         helper.assertTrue(Math.abs(barbed - 2.0F * Barbed.DAMAGE) < 1e-4, "Thorns with Barbed dealt " + barbed);
@@ -898,7 +898,7 @@ public final class ResearchGameTests {
     /** A phantom overhead picks a plain player as its target, but passes over one in a researched Black Opal helmet. */
     @SuppressWarnings("removal")
     public static void sleeplessHidesFromPhantoms(GameTestHelper helper) {
-        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.HELMET);
+        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorItem.Type.HELMET);
         helper.assertTrue(phantomTargets(helper, ResearchData.EMPTY, helmet), "A phantom ignored a plain player");
         helper.assertFalse(phantomTargets(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.SLEEPLESS), helmet), "A phantom targeted a Sleepless player");
         helper.succeed();
@@ -953,7 +953,7 @@ public final class ResearchGameTests {
 
     /** Researched Eternium boots raise a player's step height from 0.6 to a full block. */
     public static void everstrideStepsUpBlocks(GameTestHelper helper) {
-        Item boots = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.BOOTS);
+        Item boots = Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.BOOTS);
         helper.assertValueEqual(stepHeight(helper, ResearchData.EMPTY, boots), 0.6, "Step height without research");
         helper.assertValueEqual(stepHeight(helper, research(Oad2Tier.ETERNIUM, ResearchUpgrade.EVERSTRIDE), boots), 1.0, "Step height with Everstride");
         helper.succeed();
@@ -1048,7 +1048,7 @@ public final class ResearchGameTests {
 
     /** Bread, milk and potions take 32 ticks to finish, or 23 under a researched Pink Sapphire chestplate. */
     public static void gourmandSpeedsEating(GameTestHelper helper) {
-        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.CHESTPLATE);
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.CHESTPLATE);
         Player base = player(helper, ResearchData.EMPTY, EquipmentSlot.CHEST, chestplate);
         Player gourmand = player(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.GOURMAND), EquipmentSlot.CHEST, chestplate);
         for (Item item : List.of(Items.BREAD, Items.MILK_BUCKET, Items.POTION)) {
@@ -1061,7 +1061,7 @@ public final class ResearchGameTests {
     /** An orb 10 blocks away sits still for a plain player, and drifts toward one in researched Pink Sapphire leggings. */
     @SuppressWarnings("removal")
     public static void siphonPullsOrbsFromFurther(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.LEGGINGS);
         double base = orbPull(helper, ResearchData.EMPTY, leggings);
         double pull = orbPull(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings);
         helper.assertTrue(base == 0, "An orb was pulled " + base + " toward a plain player");
@@ -1173,7 +1173,7 @@ public final class ResearchGameTests {
     public static void higherTierGearUnlocksLowerTierUpgrades(GameTestHelper helper) {
         Player player = canAffordProspector(helper);
         player.getInventory().add(new ItemStack(tool(Oad2Tier.ETERNIUM, Oad2ToolType.PICKAXE)));
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.HELMET)));
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.HELMET)));
         helper.assertTrue(ResearchTableMenu.canUpgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR, player), "Prospector with an Eternium pickaxe");
         helper.assertTrue(ResearchUpgrade.FORESIGHT.hasGear(player, Oad2Tier.PINK_SAPPHIRE), "Foresight with an Eternium helmet");
         helper.succeed();
@@ -1312,8 +1312,8 @@ public final class ResearchGameTests {
     }
 
     private static Player chestAndBoots(GameTestHelper helper, ResearchData research) {
-        Player player = player(helper, research, EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.CHESTPLATE));
-        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.BOOTS)));
+        Player player = player(helper, research, EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.CHESTPLATE));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.BOOTS)));
         equip(player);
         return player;
     }
@@ -1402,7 +1402,7 @@ public final class ResearchGameTests {
 
     /** Burns, wither and poison re-send a hurt player's velocity, which cuts sprint momentum, and a blaze's fireball knocks them back. Unshaken under Empyrium leggings stops both. */
     public static void unshakenKeepsMomentumThroughFire(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.LEGGINGS);
         ResearchData unshaken = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.UNSHAKEN);
         var sources = helper.getLevel().damageSources();
         for (DamageSource source : List.of(sources.onFire(), sources.wither(), sources.magic(), sources.starve())) {
@@ -1483,7 +1483,7 @@ public final class ResearchGameTests {
 
     /** With Kinship every wolf takes the first bone; vanilla tames one in three. */
     public static void kinshipBefriendsOnTheFirstTry(GameTestHelper helper) {
-        Player player = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP), EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE));
+        Player player = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP), EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.CHESTPLATE));
         for (int i = 0; i < 20; i++) {
             Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, BLOCK.above());
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE));
@@ -1541,7 +1541,7 @@ public final class ResearchGameTests {
     }
 
     private static float lavaStride(GameTestHelper helper, ResearchData research) {
-        ItemStack boots = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorType.BOOTS));
+        ItemStack boots = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.BOOTS));
         boots.enchant(enchantment(helper, Enchantments.DEPTH_STRIDER), 3);
         Player player = player(helper, research, EquipmentSlot.FEET, Items.AIR);
         player.setItemSlot(EquipmentSlot.FEET, boots);
@@ -1624,7 +1624,7 @@ public final class ResearchGameTests {
         helper.setBlock(BLOCK, Blocks.AIR);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.HELMET)));
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.HELMET)));
         player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(BLOCK)));
         FallingBlockEntity gravel = FallingBlockEntity.fall(helper.getLevel(), helper.absolutePos(BLOCK.above(3)), Blocks.GRAVEL.defaultBlockState());
         for (int tick = 0; tick < 40 && gravel.isAlive(); tick++) {
@@ -1654,7 +1654,7 @@ public final class ResearchGameTests {
     private static ServerPlayer tempter(GameTestHelper helper, ResearchData research, Mob animal, double distance) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research);
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.HELMET)));
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.HELMET)));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
         player.snapTo(animal.position().add(distance, 0, 0));
         return player;
@@ -1670,7 +1670,7 @@ public final class ResearchGameTests {
     }
 
     private static float petDamage(GameTestHelper helper, ResearchData research, boolean byOwner) {
-        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.CHESTPLATE);
+        Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.CHESTPLATE);
         Player owner = player(helper, research, EquipmentSlot.CHEST, chestplate);
         Player attacker = byOwner ? owner : player(helper, research, EquipmentSlot.CHEST, chestplate);
         Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, BLOCK.above());
@@ -1694,7 +1694,7 @@ public final class ResearchGameTests {
     private static int mended(GameTestHelper helper, ResearchData research) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research);
-        ItemStack helmet = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorType.HELMET));
+        ItemStack helmet = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.HELMET));
         helmet.enchant(enchantment(helper, Enchantments.MENDING), 1);
         helmet.setDamageValue(100);
         player.setItemSlot(EquipmentSlot.HEAD, helmet);
@@ -1706,7 +1706,7 @@ public final class ResearchGameTests {
     /** Siphon's pull fades over 16 blocks instead of 8: at 10 blocks it's (1 - d / 16)^2 * 0.1 toward the player, and at 17 there's none. */
     @SuppressWarnings("removal")
     public static void siphonPullFadesOverSixteenBlocks(GameTestHelper helper) {
-        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorItem.Type.LEGGINGS);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(leggings));

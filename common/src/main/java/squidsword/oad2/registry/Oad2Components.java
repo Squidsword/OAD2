@@ -3,7 +3,7 @@ package squidsword.oad2.registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import squidsword.oad2.Constants;
 
@@ -22,7 +22,7 @@ public final class Oad2Components {
             .networkSynchronized(ByteBufCodecs.VAR_INT)
             .build();
 
-    public static void register(BiConsumer<Identifier, DataComponentType<?>> registrar) {
+    public static void register(BiConsumer<ResourceLocation, DataComponentType<?>> registrar) {
         registrar.accept(Constants.id("netherite_infused"), NETHERITE_INFUSED);
         registrar.accept(Constants.id("experience_spent"), EXPERIENCE_SPENT);
     }

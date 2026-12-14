@@ -3,7 +3,7 @@ package squidsword.oad2.tooltip;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -12,7 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -40,8 +40,8 @@ public final class Oad2Tooltips {
     private static final int NETHERITE_COLOR = 0x9E8F99;
     private static final int WINGED_COLOR = 0xB4A7D6;
     private static final int LABEL_GRAY = 0xAAAAAA;
-    private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
-    private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
+    private static final ResourceLocation ITEMS_ATLAS = ResourceLocation.withDefaultNamespace("items");
+    private static final ResourceLocation GUI_ATLAS = ResourceLocation.withDefaultNamespace("gui");
 
     public static void modify(ItemStack stack, List<Component> lines, Player player) {
         int salvage = Salvage.shownRefund(stack, player);
@@ -158,7 +158,7 @@ public final class Oad2Tooltips {
         if (Oad2Bonuses.slotFor(stack).isArmor()) {
             return List.of(ResearchUpgrade.TOUGHNESS, ResearchUpgrade.DAMAGE_REDUCTION);
         }
-        if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS)) {
+        if (stack.is(ItemTags.SWORDS)) {
             return List.of(ResearchUpgrade.COMBAT);
         }
         if (stack.is(ItemTags.AXES)) {

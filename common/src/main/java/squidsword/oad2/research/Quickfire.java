@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Black Opal's Signature upgrade, worn with Black Opal leggings or better: items you place in a furnace smelt 40% faster.

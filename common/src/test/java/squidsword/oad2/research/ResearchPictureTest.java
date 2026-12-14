@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import squidsword.oad2.McBootstrap;
@@ -38,7 +38,7 @@ class ResearchPictureTest {
         for (Oad2Tier tier : Oad2Tier.values()) {
             JsonObject recipe = recipe(tier.id() + "_pickaxe_smithing");
             assertEquals(new ResearchPicture.Smithing(ingredient(recipe.get("template").getAsString()), ingredient(recipe.get("base").getAsString()),
-                    ingredient(recipe.get("addition").getAsString()), Identifier.parse(recipe.getAsJsonObject("result").get("id").getAsString())),
+                    ingredient(recipe.get("addition").getAsString()), ResourceLocation.parse(recipe.getAsJsonObject("result").get("id").getAsString())),
                     ResearchPicture.smithing(tier, "pickaxe"));
         }
     }
@@ -46,26 +46,26 @@ class ResearchPictureTest {
     /** A shaped recipe as a grid, each key swapped for its item. */
     private static ResearchPicture.Grid shaped(String name) {
         JsonObject recipe = recipe(name);
-        List<Identifier> slots = new ArrayList<>();
+        List<ResourceLocation> slots = new ArrayList<>();
         for (var row : recipe.getAsJsonArray("pattern")) {
             for (char key : row.getAsString().toCharArray()) {
                 slots.add(ingredient(recipe.getAsJsonObject("key").get(String.valueOf(key)).getAsString()));
             }
         }
         JsonObject result = recipe.getAsJsonObject("result");
-        return new ResearchPicture.Grid(slots, new ResearchPicture.Slot(Identifier.parse(result.get("id").getAsString()),
+        return new ResearchPicture.Grid(slots, new ResearchPicture.Slot(ResourceLocation.parse(result.get("id").getAsString()),
                 result.has("count") ? result.get("count").getAsInt() : 1));
     }
 
     /** An item, or the only item in a tag. */
-    private static Identifier ingredient(String ingredient) {
+    private static ResourceLocation ingredient(String ingredient) {
         if (!ingredient.startsWith("#")) {
-            return Identifier.parse(ingredient);
+            return ResourceLocation.parse(ingredient);
         }
-        Identifier tag = Identifier.parse(ingredient.substring(1));
+        ResourceLocation tag = ResourceLocation.parse(ingredient.substring(1));
         var values = read("data/" + tag.getNamespace() + "/tags/item/" + tag.getPath() + ".json").getAsJsonArray("values");
         assertEquals(1, values.size(), ingredient);
-        return Identifier.parse(values.get(0).getAsString());
+        return ResourceLocation.parse(values.get(0).getAsString());
     }
 
     private static JsonObject recipe(String name) {

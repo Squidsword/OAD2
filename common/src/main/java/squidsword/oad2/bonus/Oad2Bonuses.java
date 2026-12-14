@@ -2,7 +2,7 @@ package squidsword.oad2.bonus;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -14,7 +14,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
@@ -33,7 +33,7 @@ public final class Oad2Bonuses {
 
     private static final List<Holder<Attribute>> ATTRIBUTES = List.of(
             Attributes.ARMOR_TOUGHNESS, Attributes.ATTACK_DAMAGE, Attributes.MINING_EFFICIENCY, Attributes.STEP_HEIGHT);
-    private static final Identifier REACH_ID = Constants.id("research/reach");
+    private static final ResourceLocation REACH_ID = Constants.id("research/reach");
 
     /** Research upgrades that grant an attribute, shown inside the item's vanilla attribute lines. */
     public static final Set<ResearchUpgrade> ATTRIBUTE_RESEARCH = Set.of(ResearchUpgrade.COMBAT, ResearchUpgrade.EXCAVATION, ResearchUpgrade.TOUGHNESS);
@@ -55,11 +55,11 @@ public final class Oad2Bonuses {
         refreshReach(player);
     }
 
-    /** Attack reach comes from the held sword or spear. Mining reach comes from the best digging tool carried anywhere in the inventory. */
+    /** Attack reach comes from the held sword. Mining reach comes from the best digging tool carried anywhere in the inventory. */
     public static void refreshReach(Player player) {
         ResearchData research = Services.PLATFORM.getResearch(player);
         ItemStack held = player.getMainHandItem();
-        Oad2Tier sword = held.is(ItemTags.SWORDS) || held.is(ItemTags.SPEARS) ? Oad2Items.TIERS.get(held.getItem()) : null;
+        Oad2Tier sword = held.is(ItemTags.SWORDS) ? Oad2Items.TIERS.get(held.getItem()) : null;
         Oad2Tier digger = null;
         for (ItemStack stack : player.getInventory()) {
             Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
@@ -72,15 +72,6 @@ public final class Oad2Bonuses {
         }
         setReach(player, Attributes.ENTITY_INTERACTION_RANGE, sword == null ? 0 : research.value(ResearchUpgrade.COMBAT, 1, sword));
         setReach(player, Attributes.BLOCK_INTERACTION_RANGE, digger == null ? 0 : research.value(ResearchUpgrade.EXCAVATION, 1, digger));
-    }
-
-    /** Spears aim with their own attack range instead of the attribute, so a held OAD2 spear takes the same reach bonus. */
-    public static float spearReach(Entity entity) {
-        if (!(entity instanceof Player player) || !player.getActiveItem().is(ItemTags.SPEARS) || !Oad2Items.TIERS.containsKey(player.getActiveItem().getItem())) {
-            return 0;
-        }
-        AttributeModifier reach = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE).getModifier(REACH_ID);
-        return reach == null ? 0 : (float) reach.amount();
     }
 
     private static void setReach(Player player, Holder<Attribute> attribute, double amount) {
@@ -117,7 +108,7 @@ public final class Oad2Bonuses {
             return bonuses;
         }
         if (slot == EquipmentSlot.MAINHAND) {
-            if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS)) {
+            if (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) {
                 bonuses.put(Attributes.ATTACK_DAMAGE, research.value(ResearchUpgrade.COMBAT, 0, tier));
             }
             if (stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS)) {
@@ -134,7 +125,7 @@ public final class Oad2Bonuses {
     }
 
     private static void apply(Player player, EquipmentSlot slot, Map<Holder<Attribute>, Double> bonuses) {
-        Identifier id = Constants.id("research/" + slot.getSerializedName());
+        ResourceLocation id = Constants.id("research/" + slot.getSerializedName());
         for (Holder<Attribute> attribute : ATTRIBUTES) {
             AttributeInstance instance = player.getAttribute(attribute);
             instance.removeModifier(id);

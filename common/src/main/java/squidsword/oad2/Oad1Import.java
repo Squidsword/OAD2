@@ -1,7 +1,7 @@
 package squidsword.oad2;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +23,7 @@ public final class Oad1Import {
     private static final List<String> GEAR = List.of("sword", "shovel", "pickaxe", "axe", "hoe", "helmet", "chestplate", "leggings", "boots");
 
     /** Amethyst is Pink Sapphire, and Netherite Opal is Black Opal. Nether and End ores become the plain ore. */
-    public static void registerAliases(BiConsumer<Identifier, Identifier> items, BiConsumer<Identifier, Identifier> blocks) {
+    public static void registerAliases(BiConsumer<ResourceLocation, ResourceLocation> items, BiConsumer<ResourceLocation, ResourceLocation> blocks) {
         for (String[] gem : new String[][] {{"amethyst", "pink_sapphire"}, {"black_opal", "black_opal"}}) {
             String from = gem[0];
             String to = gem[1];
@@ -33,19 +33,19 @@ public final class Oad1Import {
             alias(items, blocks, "deepslate_" + from + "_ore", "deepslate_" + to + "_ore");
             alias(items, blocks, "nether_" + from + "_ore", to + "_ore");
             alias(items, blocks, "end_" + from + "_ore", to + "_ore");
-            items.accept(Identifier.fromNamespaceAndPath(NAMESPACE, from), Constants.id(to));
+            items.accept(ResourceLocation.fromNamespaceAndPath(NAMESPACE, from), Constants.id(to));
             for (String piece : GEAR) {
-                items.accept(Identifier.fromNamespaceAndPath(NAMESPACE, from + "_" + piece), Constants.id(to + "_" + piece));
+                items.accept(ResourceLocation.fromNamespaceAndPath(NAMESPACE, from + "_" + piece), Constants.id(to + "_" + piece));
             }
         }
         for (String piece : GEAR) {
-            items.accept(Identifier.fromNamespaceAndPath(NAMESPACE, "netherite_opal_" + piece), Constants.id("black_opal_" + piece));
+            items.accept(ResourceLocation.fromNamespaceAndPath(NAMESPACE, "netherite_opal_" + piece), Constants.id("black_opal_" + piece));
         }
     }
 
-    private static void alias(BiConsumer<Identifier, Identifier> items, BiConsumer<Identifier, Identifier> blocks, String from, String to) {
-        items.accept(Identifier.fromNamespaceAndPath(NAMESPACE, from), Constants.id(to));
-        blocks.accept(Identifier.fromNamespaceAndPath(NAMESPACE, from), Constants.id(to));
+    private static void alias(BiConsumer<ResourceLocation, ResourceLocation> items, BiConsumer<ResourceLocation, ResourceLocation> blocks, String from, String to) {
+        items.accept(ResourceLocation.fromNamespaceAndPath(NAMESPACE, from), Constants.id(to));
+        blocks.accept(ResourceLocation.fromNamespaceAndPath(NAMESPACE, from), Constants.id(to));
     }
 
     /**

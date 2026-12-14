@@ -4,7 +4,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;

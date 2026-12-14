@@ -23,7 +23,7 @@ dependencies {
     compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.3'))
 
     // Detail Armor Bar's API, for tier icons when it's installed
-    compileOnly('maven.modrinth:detail-armor-bar-reconstructed:kKis7mrk') { transitive = false }
+    compileOnly('maven.modrinth:detail-armor-bar-reconstructed:PyPjybBB') { transitive = false }
 
     testImplementation(platform('org.junit:junit-bom:5.14.4'))
     testImplementation('org.junit.jupiter:junit-jupiter')
@@ -86,3 +86,5 @@ sourceSets.configureEach {
         }
     }
 }
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '5000'] }

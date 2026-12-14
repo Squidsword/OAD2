@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -30,7 +30,7 @@ final class ResearchQuickstartPane {
     /** A section's header icon. */
     @FunctionalInterface
     private interface Icon {
-        void extract(GuiGraphicsExtractor graphics, int x, int y);
+        void extract(GuiGraphics graphics, int x, int y);
     }
 
     /** An icon and a title in the section's color over its blocks. The title is research.oad2.quickstart.<id>. */
@@ -125,7 +125,7 @@ final class ResearchQuickstartPane {
                         text("stats.1"))));
     }
 
-    void extract(GuiGraphicsExtractor graphics, int left, int top) {
+    void extract(GuiGraphics graphics, int left, int top) {
         int y = top + 4;
         for (Section section : visibleSections()) {
             Component title = Component.translatable("research.oad2.quickstart." + section.id());

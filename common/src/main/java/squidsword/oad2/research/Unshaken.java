@@ -4,7 +4,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.hurtingprojectile.Fireball;
+import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.entity.player.Player;
 
 /** Empyrium's Signature upgrade: while wearing Empyrium leggings or better, damage over time (burning, poison, wither, drowning, starvation) and fireball blasts neither knock you back nor reset your momentum. */

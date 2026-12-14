@@ -3,7 +3,7 @@ package squidsword.oad2.research;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import squidsword.oad2.registry.Oad2Components;
 
 /** Pink Sapphire's Signature upgrade, worn with Pink Sapphire boots or better: grindstones give back 60% of the experience spent on an item. */

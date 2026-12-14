@@ -40,7 +40,7 @@ neoForge {
 }
 
 dependencies {
-    compileOnly('maven.modrinth:detail-armor-bar-reconstructed:zHPoTe12') { transitive = false }
+    compileOnly('maven.modrinth:detail-armor-bar-reconstructed:PyPjybBB') { transitive = false }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }

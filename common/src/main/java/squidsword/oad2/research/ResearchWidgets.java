@@ -1,7 +1,7 @@
 package squidsword.oad2.research;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -39,14 +39,14 @@ final class ResearchWidgets {
     }
 
     /** A dark outer edge, a 1px frame in the ore's color (grey when disabled), then the fill. */
-    static void extractButtonFrame(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color, boolean enabled, int fillDivisor) {
+    static void extractButtonFrame(GuiGraphics graphics, int x, int y, int width, int height, int color, boolean enabled, int fillDivisor) {
         graphics.fill(x, y, x + width, y + height, BUTTON_EDGE);
         graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, enabled ? color : PANEL_BORDER);
         graphics.fill(x + 2, y + 2, x + width - 2, y + height - 2, enabled ? dim(color, fillDivisor) : LOCKED);
     }
 
     /** The previous material and its count, then a small own gem and its count. A missing one's count turns red. */
-    static void extractCostButton(GuiGraphicsExtractor graphics, Font font, Player player, Oad2Tier tier, int cost, int gemCost, boolean enabled, boolean hovered, int color, int x, int y) {
+    static void extractCostButton(GuiGraphics graphics, Font font, Player player, Oad2Tier tier, int cost, int gemCost, boolean enabled, boolean hovered, int color, int x, int y) {
         extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
         graphics.item(new ItemStack(Oad2Items.previousMaterial(tier)), x + 3, y + 3);
         graphics.text(font, String.valueOf(cost), x + 21, y + 7, costColor(enabled, ResearchTableMenu.canAfford(tier, cost, player)), false);
@@ -66,11 +66,11 @@ final class ResearchWidgets {
     }
 
     /** The "?" itself, white while hovered. */
-    static void extractQuestion(GuiGraphicsExtractor graphics, Font font, ScreenRectangle area, boolean hovered) {
+    static void extractQuestion(GuiGraphics graphics, Font font, ScreenRectangle area, boolean hovered) {
         graphics.text(font, "?", area.left() + 2, area.top() + 2, hovered ? 0xFFFFFFFF : TEXT_DIM, false);
     }
 
-    static void extractSmallItem(GuiGraphicsExtractor graphics, Item item, int x, int y) {
+    static void extractSmallItem(GuiGraphics graphics, Item item, int x, int y) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(GEAR_ICON_SCALE, GEAR_ICON_SCALE);
@@ -88,7 +88,7 @@ final class ResearchWidgets {
     }
 
     /** Pictures side by side from x, each centered on the tallest. */
-    static void extractPictures(GuiGraphicsExtractor graphics, Font font, List<ResearchPicture> pictures, int x, int y) {
+    static void extractPictures(GuiGraphics graphics, Font font, List<ResearchPicture> pictures, int x, int y) {
         int height = picturesHeight(pictures);
         for (ResearchPicture picture : pictures) {
             extractPicture(graphics, font, picture, x, y + (height - pictureHeight(picture)) / 2);
@@ -108,7 +108,7 @@ final class ResearchWidgets {
         return picture instanceof ResearchPicture.Grid ? 3 * SLOT : SLOT;
     }
 
-    private static void extractPicture(GuiGraphicsExtractor graphics, Font font, ResearchPicture picture, int x, int y) {
+    private static void extractPicture(GuiGraphics graphics, Font font, ResearchPicture picture, int x, int y) {
         switch (picture) {
             case ResearchPicture.Row row -> {
                 for (ResearchPicture.Cell cell : row.cells()) {
@@ -131,7 +131,7 @@ final class ResearchWidgets {
         return cell instanceof ResearchPicture.Glyph(String text) ? font.width(text) + 8 : SLOT;
     }
 
-    private static void extractCell(GuiGraphicsExtractor graphics, Font font, ResearchPicture.Cell cell, int x, int y) {
+    private static void extractCell(GuiGraphics graphics, Font font, ResearchPicture.Cell cell, int x, int y) {
         switch (cell) {
             case ResearchPicture.Glyph(String text) -> graphics.text(font, text, x + 4, y + 5, TEXT_DIM, false);
             case ResearchPicture.Slot slot -> extractSlot(graphics, font, slot, x, y);
@@ -139,7 +139,7 @@ final class ResearchWidgets {
     }
 
     /** A dark inset square, shaded like a vanilla inventory slot, holding the item and its count. */
-    private static void extractSlot(GuiGraphicsExtractor graphics, Font font, ResearchPicture.Slot slot, int x, int y) {
+    private static void extractSlot(GuiGraphics graphics, Font font, ResearchPicture.Slot slot, int x, int y) {
         graphics.fill(x, y, x + SLOT, y + SLOT, PANEL_BORDER);
         graphics.fill(x, y, x + SLOT - 1, y + SLOT - 1, BUTTON_EDGE);
         graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, LOCKED);

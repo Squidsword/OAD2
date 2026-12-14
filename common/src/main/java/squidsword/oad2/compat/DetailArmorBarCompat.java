@@ -6,12 +6,12 @@ import com.redlimerl.detailab.api.render.ArmorBarRenderManager;
 import com.redlimerl.detailab.api.render.BarRenderManager.Texture;
 import com.redlimerl.detailab.api.render.TextureOffset;
 import com.redlimerl.detailab.config.DetailArmorBarConfig;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.equipment.ArmorMaterials;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
@@ -25,9 +25,9 @@ import java.util.List;
 public final class DetailArmorBarCompat {
 
     public static final String MOD_ID = "detailabreconst";
-    private static final Identifier ICONS = Constants.id("textures/gui/armor_bar.png");
-    private static final Identifier OUTLINES = Identifier.fromNamespaceAndPath("detailab", "textures/armor_bar.png");
-    private static final Identifier ARMOR_EMPTY = Identifier.withDefaultNamespace("hud/armor_empty");
+    private static final ResourceLocation ICONS = Constants.id("textures/gui/armor_bar.png");
+    private static final ResourceLocation OUTLINES = ResourceLocation.fromNamespaceAndPath("detailab", "textures/armor_bar.png");
+    private static final ResourceLocation ARMOR_EMPTY = ResourceLocation.withDefaultNamespace("hud/armor_empty");
     /** Each tier's icons sit side by side: full, left half, right half. */
     private static final int ICONS_WIDTH = 27 * Oad2Tier.values().length;
     /** Its own overflow setting, added in 5.3.3. Older versions always stack armor past 20 into the bar. */
@@ -48,9 +48,9 @@ public final class DetailArmorBarCompat {
     }
 
     /** Armor past 20 in a row above the bar, each point in the icon of the piece that adds it, like Detail Armor Bar's own row. */
-    public static void extractOverloaded(GuiGraphicsExtractor graphics, Player player, int x, int y) {
+    public static void extractOverloaded(GuiGraphics graphics, Player player, int x, int y) {
         List<Oad2Tier> points = new ArrayList<>();
-        for (ArmorType type : List.of(ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS)) {
+        for (ArmorItem.Type type : List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS)) {
             Oad2Tier tier = Oad2Items.TIERS.get(player.getItemBySlot(type.getSlot()).getItem());
             if (tier != null) {
                 points.addAll(Collections.nCopies(tier.armorMaterial().defense().get(type) - ArmorMaterials.NETHERITE.defense().get(type), tier));
@@ -73,7 +73,7 @@ public final class DetailArmorBarCompat {
         }
     }
 
-    private static void icon(GuiGraphicsExtractor graphics, Oad2Tier tier, int column, int x, int y) {
+    private static void icon(GuiGraphics graphics, Oad2Tier tier, int column, int x, int y) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, 27 * tier.ordinal() + column, 0, 9, 9, ICONS_WIDTH, 9);
     }
 

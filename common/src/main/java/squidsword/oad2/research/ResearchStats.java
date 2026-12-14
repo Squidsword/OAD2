@@ -5,7 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.CombatRules;
@@ -21,7 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
@@ -73,15 +73,15 @@ final class ResearchStats {
     }
 
     private enum Piece {
-        SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS, Stat.DAMAGE, Stat.ATTACK_REACH), SPEAR(Oad2ToolType.SPEAR, ItemTags.SPEARS, Stat.DAMAGE, Stat.ATTACK_REACH),
+        SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS, Stat.DAMAGE, Stat.ATTACK_REACH),
         AXE(Oad2ToolType.AXE, ItemTags.AXES, Stat.DAMAGE, Stat.BLOCK_REACH, Stat.EXTRA_DROP),
         PICKAXE(Oad2ToolType.PICKAXE, ItemTags.PICKAXES, Stat.EFFICIENCY, Stat.BLOCK_REACH, Stat.EXTRA_DROP),
         SHOVEL(Oad2ToolType.SHOVEL, ItemTags.SHOVELS, Stat.EFFICIENCY, Stat.BLOCK_REACH), HOE(Oad2ToolType.HOE, ItemTags.HOES, Stat.GROWTH, Stat.EXPERIENCE),
-        HELMET(ArmorType.HELMET), CHESTPLATE(ArmorType.CHESTPLATE), LEGGINGS(ArmorType.LEGGINGS), BOOTS(ArmorType.BOOTS);
+        HELMET(ArmorItem.Type.HELMET), CHESTPLATE(ArmorItem.Type.CHESTPLATE), LEGGINGS(ArmorItem.Type.LEGGINGS), BOOTS(ArmorItem.Type.BOOTS);
 
         private final Oad2ToolType tool;
         private final TagKey<Item> tag;
-        private final ArmorType armor;
+        private final ArmorItem.Type armor;
         private final List<Stat> stats;
 
         Piece(Oad2ToolType tool, TagKey<Item> tag, Stat... stats) {
@@ -91,7 +91,7 @@ final class ResearchStats {
             this.stats = List.of(stats);
         }
 
-        Piece(ArmorType armor) {
+        Piece(ArmorItem.Type armor) {
             this.tool = null;
             this.tag = null;
             this.armor = armor;
@@ -103,13 +103,13 @@ final class ResearchStats {
             return new ItemStack(tool != null ? Oad2Items.TOOLS.get(TOP).get(tool) : Oad2Items.ARMOR.get(TOP).get(armor));
         }
 
-        Identifier emptySprite() {
-            return Identifier.withDefaultNamespace("container/slot/" + name().toLowerCase(Locale.ROOT));
+        ResourceLocation emptySprite() {
+            return ResourceLocation.withDefaultNamespace("container/slot/" + name().toLowerCase(Locale.ROOT));
         }
     }
 
     /** An empty stack means the player has none of this piece. */
-    record Card(ItemStack stack, Identifier emptySprite, Component title, List<Line> lines) {
+    record Card(ItemStack stack, ResourceLocation emptySprite, Component title, List<Line> lines) {
 
         Oad2Tier tier() {
             return Oad2Items.TIERS.get(stack.getItem());

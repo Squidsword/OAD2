@@ -1,7 +1,7 @@
 package squidsword.oad2.research;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
@@ -19,11 +19,11 @@ sealed interface ResearchPicture {
     }
 
     /** A 3×3 crafting grid, row by row, then an arrow and the result. */
-    record Grid(List<Identifier> slots, Slot result) implements ResearchPicture {
+    record Grid(List<ResourceLocation> slots, Slot result) implements ResearchPicture {
     }
 
     /** A smithing table's template, base and addition, then an arrow and the result. */
-    record Smithing(Identifier template, Identifier base, Identifier addition, Identifier result) implements ResearchPicture {
+    record Smithing(ResourceLocation template, ResourceLocation base, ResourceLocation addition, ResourceLocation result) implements ResearchPicture {
 
         Row row() {
             return new Row(List.of(new Slot(template, 1), new Slot(base, 1), new Slot(addition, 1), ARROW, new Slot(result, 1)));
@@ -33,7 +33,7 @@ sealed interface ResearchPicture {
     sealed interface Cell {
     }
 
-    record Slot(Identifier item, int count) implements Cell {
+    record Slot(ResourceLocation item, int count) implements Cell {
     }
 
     record Glyph(String text) implements Cell {
@@ -48,34 +48,34 @@ sealed interface ResearchPicture {
     }
 
     static Grid researchTable() {
-        Identifier book = vanilla("book");
-        Identifier diamond = vanilla("diamond");
-        Identifier deepslate = vanilla("cobbled_deepslate");
+        ResourceLocation book = vanilla("book");
+        ResourceLocation diamond = vanilla("diamond");
+        ResourceLocation deepslate = vanilla("cobbled_deepslate");
         return new Grid(List.of(book, book, book, diamond, vanilla("crafting_table"), diamond, deepslate, deepslate, deepslate),
                 new Slot(Constants.id("research_table"), 1));
     }
 
     static Grid template(Oad2Tier tier) {
-        Identifier gem = gem(tier);
-        Identifier previous = tier.previous().map(ResearchPicture::templateId).orElse(vanilla("netherite_upgrade_smithing_template"));
+        ResourceLocation gem = gem(tier);
+        ResourceLocation previous = tier.previous().map(ResearchPicture::templateId).orElse(vanilla("netherite_upgrade_smithing_template"));
         return new Grid(List.of(gem, previous, gem, gem, vanilla("cobbled_deepslate"), gem, gem, gem, gem), new Slot(templateId(tier), 2));
     }
 
     static Smithing smithing(Oad2Tier tier, String piece) {
-        Identifier base = tier.previous().map(previous -> Constants.id(previous.id() + "_" + piece)).orElse(vanilla("netherite_" + piece));
+        ResourceLocation base = tier.previous().map(previous -> Constants.id(previous.id() + "_" + piece)).orElse(vanilla("netherite_" + piece));
         return new Smithing(templateId(tier), base, gem(tier), Constants.id(tier.id() + "_" + piece));
     }
 
-    static Identifier gem(Oad2Tier tier) {
+    static ResourceLocation gem(Oad2Tier tier) {
         return Constants.id(tier.id());
     }
 
 
-    private static Identifier templateId(Oad2Tier tier) {
+    private static ResourceLocation templateId(Oad2Tier tier) {
         return Constants.id(tier.id() + "_upgrade_smithing_template");
     }
 
-    private static Identifier vanilla(String path) {
-        return Identifier.withDefaultNamespace(path);
+    private static ResourceLocation vanilla(String path) {
+        return ResourceLocation.withDefaultNamespace(path);
     }
 }

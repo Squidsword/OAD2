@@ -2,14 +2,14 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -43,7 +43,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private static final int TAB_HEIGHT = 22;
     static final int HEADER_HEIGHT = 30;
     private static final int SCROLLBAR = 3;
-    static final Identifier SINGULARITY_ICON = Constants.id("icon/singularity");
+    static final ResourceLocation SINGULARITY_ICON = Constants.id("icon/singularity");
 
     private ResearchTab tab = ResearchTab.OVERVIEW;
     private int scroll;
@@ -51,7 +51,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     private boolean wasMaxed;
     /** The stat line under the mouse this frame, shown as a tally tooltip. */
     private StatTally hoveredTally;
-    private Identifier hoveredTallyStyle;
+    private ResourceLocation hoveredTallyStyle;
     private final ResearchTierPane tierPane = new ResearchTierPane(this);
     private final ResearchSingularityPane singularityPane = new ResearchSingularityPane(this);
     private final ResearchStatsPane statsPane = new ResearchStatsPane(this);
@@ -74,7 +74,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (tutorial.isShowing()) {
             mouseX = -1;
             mouseY = -1;
@@ -150,7 +150,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return openTier() != null;
     }
 
-    private void extractTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractTabs(GuiGraphics graphics, int mouseX, int mouseY) {
         List<ResearchTab> tabs = tabs();
         for (int i = 0; i < tabs.size(); i++) {
             int x = tabX(i);
@@ -170,7 +170,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     /** The guide shows under the Discover tab it opened from. */
-    private void extractSelectedTab(GuiGraphicsExtractor graphics) {
+    private void extractSelectedTab(GuiGraphics graphics) {
         ResearchTab selected = tab == ResearchTab.QUICKSTART ? ResearchTab.OVERVIEW : tab;
         int i = tabs().indexOf(selected);
         int x = tabX(i);
@@ -180,7 +180,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         extractTabIcon(graphics, selected, x + 5, y + 3);
     }
 
-    private void extractTabIcon(GuiGraphicsExtractor graphics, ResearchTab tab, int x, int y) {
+    private void extractTabIcon(GuiGraphics graphics, ResearchTab tab, int x, int y) {
         if (tab == ResearchTab.TEASER) {
             graphics.centeredText(font, Component.literal("?"), x + 8, y + 4, ResearchWidgets.opaque(teaserTier().nameColor()));
         } else if (tab == ResearchTab.SINGULARITY) {
@@ -246,7 +246,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     /** A plain "?" at the right of the title row, which opens the Quickstart Guide. */
-    private void extractHelpButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractHelpButton(GuiGraphics graphics, int mouseX, int mouseY) {
         ScreenRectangle help = helpArea();
         boolean hovered = help.containsPoint(mouseX, mouseY);
         ResearchWidgets.extractQuestion(graphics, font, help, hovered);
@@ -261,7 +261,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     }
 
     /** Where the "?" was, a Close back to the Discover tab. */
-    private void extractCloseButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractCloseButton(GuiGraphics graphics, int mouseX, int mouseY) {
         Component close = Component.translatable("research.oad2.guide.close");
         int x = leftPos + VIEW_X + VIEW_WIDTH - font.width(close);
         ScreenRectangle area = new ScreenRectangle(x - 2, topPos + titleLabelY - 2, font.width(close) + 4, font.lineHeight + 3);
@@ -287,7 +287,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return elements;
     }
 
-    private void extractOverview(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+    private void extractOverview(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
         List<Element> elements = overview();
         for (int i = 0; i < elements.size(); i++) {
             Element element = elements.get(i);
@@ -306,7 +306,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
     }
 
-    private void extractCard(GuiGraphicsExtractor graphics, Oad2Tier tier, int x, int y, boolean hovered) {
+    private void extractCard(GuiGraphics graphics, Oad2Tier tier, int x, int y, boolean hovered) {
         graphics.fill(x, y, x + CARD_WIDTH, y + VIEW_HEIGHT, hovered ? ResearchWidgets.CARD_HOVER : ResearchWidgets.CARD);
         Item icon = tier == null ? Items.DIAMOND : Oad2Items.MATERIALS.get(tier);
         int color = tier == null ? ResearchWidgets.DIAMOND : ResearchWidgets.opaque(tier.nameColor());
@@ -338,7 +338,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return total;
     }
 
-    private void extractDiscoverButton(GuiGraphicsExtractor graphics, Oad2Tier tier, int x, int y, int mouseX, int mouseY) {
+    private void extractDiscoverButton(GuiGraphics graphics, Oad2Tier tier, int x, int y, int mouseX, int mouseY) {
         boolean enabled = ResearchTableMenu.canDiscover(tier, minecraft.player);
         boolean hovered = enabled && ResearchWidgets.isInside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
         int color = ResearchWidgets.opaque(tier.nameColor());
@@ -366,7 +366,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     // Panes
 
-    private void extractPane(GuiGraphicsExtractor graphics, int left, int top, int mouseX, int mouseY) {
+    private void extractPane(GuiGraphics graphics, int left, int top, int mouseX, int mouseY) {
         if (tab == ResearchTab.SINGULARITY) {
             singularityPane.extract(graphics, left, top, mouseX, mouseY);
         } else if (tab == ResearchTab.STATS) {
@@ -396,7 +396,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         return tierPane.height(openTier());
     }
 
-    void hoverTally(StatTally tally, Identifier style) {
+    void hoverTally(StatTally tally, ResourceLocation style) {
         hoveredTally = tally;
         hoveredTallyStyle = style;
     }
@@ -407,7 +407,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** The tally is a custom tooltip component, so it's drawn here, above everything, instead of through setTooltipForNextFrame. */
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         super.extractTooltip(graphics, mouseX, mouseY);
         if (hoveredTally != null) {
             graphics.nextStratum();
@@ -510,7 +510,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** While a tutorial step or guide shows, nothing under it reacts to the mouse, and it draws above everything. */
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (!tutorial.isShowing()) {
             super.extractRenderState(graphics, mouseX, mouseY, partialTick);
             return;
@@ -522,13 +522,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** The teaser's page has no title. How to reach the ore is in its tab's tooltip. */
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (tab != ResearchTab.TEASER) {
             graphics.text(font, tabName(tab), titleLabelX, titleLabelY, ResearchWidgets.TEXT, false);
         }
     }
 
-    private void extractScrollbar(GuiGraphicsExtractor graphics, int x, int y, int length, int maxScroll, boolean horizontal) {
+    private void extractScrollbar(GuiGraphics graphics, int x, int y, int length, int maxScroll, boolean horizontal) {
         if (maxScroll == 0) {
             return;
         }

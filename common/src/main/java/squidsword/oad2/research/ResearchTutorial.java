@@ -2,7 +2,7 @@ package squidsword.oad2.research;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -123,7 +123,7 @@ final class ResearchTutorial {
         return false;
     }
 
-    void extract(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    void extract(GuiGraphics graphics, int mouseX, int mouseY) {
         if (guide != null) {
             extractGuide(graphics, mouseX, mouseY);
         } else {
@@ -258,7 +258,7 @@ final class ResearchTutorial {
     }
 
     /** A page over the dimmed screen with a title, wrapped paragraphs and a Close. */
-    private void extractGuide(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void extractGuide(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.fill(0, 0, screen.width, screen.height, SPOTLIGHT_DIM);
         int textWidth = ResearchTableScreen.VIEW_WIDTH - 12;
         Component title = Component.translatable(guide + ".title");
@@ -281,7 +281,7 @@ final class ResearchTutorial {
     }
 
     /** Dims the whole screen around the step's spotlights, outlines them, then draws the callout beside them. */
-    private void extractTutorial(GuiGraphicsExtractor graphics, Step current, int mouseX, int mouseY) {
+    private void extractTutorial(GuiGraphics graphics, Step current, int mouseX, int mouseY) {
         List<ScreenRectangle> holes = current.holes().get();
         fillAround(graphics, new ScreenRectangle(0, 0, screen.width, screen.height), holes, SPOTLIGHT_DIM);
         for (ScreenRectangle hole : holes) {
@@ -352,7 +352,7 @@ final class ResearchTutorial {
     }
 
     /** Fills the area band by band, skipping the holes that span each band. */
-    private static void fillAround(GuiGraphicsExtractor graphics, ScreenRectangle area, List<ScreenRectangle> holes, int color) {
+    private static void fillAround(GuiGraphics graphics, ScreenRectangle area, List<ScreenRectangle> holes, int color) {
         List<ScreenRectangle> sorted = holes.stream().sorted(Comparator.comparingInt(ScreenRectangle::left)).toList();
         TreeSet<Integer> edges = new TreeSet<>(List.of(area.bottom()));
         for (ScreenRectangle hole : holes) {

@@ -3,7 +3,7 @@ package squidsword.oad2.research;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -28,7 +28,7 @@ import java.util.Optional;
 /** Everything that happens when a player breaks a block: Discovery counting, Yield and Excavation. */
 public final class ResearchMining {
 
-    private static final TagKey<net.minecraft.world.level.block.Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
+    private static final TagKey<net.minecraft.world.level.block.Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
 
     /** The tier whose Discovery this ore feeds: Diamond Ore feeds Pink Sapphire, Pink Sapphire Ore feeds Black Opal, and so on. */
     public static Optional<Oad2Tier> feeds(BlockState state) {

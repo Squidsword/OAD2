@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import squidsword.oad2.platform.Services;
 
 /** Empyrium's pickaxe signature, with an Empyrium pickaxe or better carried: torches gain Infinity. Placing one is free, and it drops nothing back. */

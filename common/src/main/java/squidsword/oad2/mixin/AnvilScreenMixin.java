@@ -3,7 +3,7 @@ package squidsword.oad2.mixin;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AnvilMenu;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,7 +14,7 @@ import squidsword.oad2.research.Limitless;
 @Mixin(AnvilScreen.class)
 public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> {
 
-    private AnvilScreenMixin(AnvilMenu menu, Inventory inventory, Component title, Identifier background) {
+    private AnvilScreenMixin(AnvilMenu menu, Inventory inventory, Component title, ResourceLocation background) {
         super(menu, inventory, title, background);
     }
 

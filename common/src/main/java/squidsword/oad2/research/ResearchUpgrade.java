@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.ArmorItem;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
@@ -27,7 +27,6 @@ import java.util.Optional;
 /** Declared in the order the research pane lists them: Signature uniques by gear, then the generic sections. Saved by lowercase name. */
 public enum ResearchUpgrade implements StringRepresentable {
     MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.ARSENAL, 12),
-    SECOND_WIND(Oad2Tier.MYTHRIL, Gear.SPEAR, 12),
     FLETCHER(Oad2Tier.AETHERITE, Gear.BOW, 20),
     MARKSMAN(Oad2Tier.AETHERITE, Gear.RANGED, 20),
     EVERDRAW(Oad2Tier.ETERNIUM, Gear.BOW, 20),
@@ -76,16 +75,15 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     /** The gear an upgrade works through, shown as icons on its research row. */
     public enum Gear {
-        NONE, WEAPONS, ARSENAL, SPEAR, BOW, RANGED, PICKAXE, PICKAXE_CARRIED, PICKAXE_OR_SHOVEL, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
+        NONE, WEAPONS, ARSENAL, BOW, RANGED, PICKAXE, PICKAXE_CARRIED, PICKAXE_OR_SHOVEL, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
 
         public List<Item> items(Oad2Tier tier) {
             Map<Oad2ToolType, Item> tools = Oad2Items.TOOLS.get(tier);
-            Map<ArmorType, Item> armor = Oad2Items.ARMOR.get(tier);
+            Map<ArmorItem.Type, Item> armor = Oad2Items.ARMOR.get(tier);
             return switch (this) {
                 case NONE -> List.of();
-                case WEAPONS -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SPEAR));
-                case ARSENAL -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SPEAR), Items.BOW);
-                case SPEAR -> List.of(tools.get(Oad2ToolType.SPEAR));
+                case WEAPONS -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE));
+                case ARSENAL -> List.of(tools.get(Oad2ToolType.SWORD), tools.get(Oad2ToolType.AXE), Items.BOW);
                 case BOW -> List.of(Items.BOW);
                 case RANGED -> List.of(Items.BOW, Items.CROSSBOW);
                 case PICKAXE, PICKAXE_CARRIED -> List.of(tools.get(Oad2ToolType.PICKAXE));
@@ -93,11 +91,11 @@ public enum ResearchUpgrade implements StringRepresentable {
                 case DIGGING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SHOVEL));
                 case GATHERING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE));
                 case HOE -> List.of(tools.get(Oad2ToolType.HOE));
-                case ARMOR -> List.of(armor.get(ArmorType.HELMET), armor.get(ArmorType.CHESTPLATE), armor.get(ArmorType.LEGGINGS), armor.get(ArmorType.BOOTS));
-                case HELMET -> List.of(armor.get(ArmorType.HELMET));
-                case CHESTPLATE -> List.of(armor.get(ArmorType.CHESTPLATE));
-                case LEGGINGS -> List.of(armor.get(ArmorType.LEGGINGS));
-                case BOOTS -> List.of(armor.get(ArmorType.BOOTS));
+                case ARMOR -> List.of(armor.get(ArmorItem.Type.HELMET), armor.get(ArmorItem.Type.CHESTPLATE), armor.get(ArmorItem.Type.LEGGINGS), armor.get(ArmorItem.Type.BOOTS));
+                case HELMET -> List.of(armor.get(ArmorItem.Type.HELMET));
+                case CHESTPLATE -> List.of(armor.get(ArmorItem.Type.CHESTPLATE));
+                case LEGGINGS -> List.of(armor.get(ArmorItem.Type.LEGGINGS));
+                case BOOTS -> List.of(armor.get(ArmorItem.Type.BOOTS));
             };
         }
 
@@ -118,8 +116,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             return switch (this) {
                 case NONE -> false;
                 case BOW, RANGED -> false;
-                case WEAPONS, ARSENAL -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS);
-                case SPEAR -> stack.is(ItemTags.SPEARS);
+                case WEAPONS, ARSENAL -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES);
                 case PICKAXE, PICKAXE_CARRIED -> stack.is(ItemTags.PICKAXES);
                 case PICKAXE_OR_SHOVEL -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS);
                 case DIGGING -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SHOVELS);
@@ -236,7 +233,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             case LEGGINGS -> meetsGear(player.getItemBySlot(EquipmentSlot.LEGS));
             case BOOTS -> meetsGear(player.getItemBySlot(EquipmentSlot.FEET));
             case PICKAXE_CARRIED -> player.getInventory().contains(this::meetsGear);
-            case WEAPONS, ARSENAL, SPEAR, PICKAXE, PICKAXE_OR_SHOVEL, HOE -> meetsGear(player.getMainHandItem());
+            case WEAPONS, ARSENAL, PICKAXE, PICKAXE_OR_SHOVEL, HOE -> meetsGear(player.getMainHandItem());
             default -> true;
         };
     }

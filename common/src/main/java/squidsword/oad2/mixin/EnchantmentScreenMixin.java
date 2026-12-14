@@ -27,7 +27,7 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 
     /** Foresight: the hovered option's tooltip names a second enchantment under vanilla's clue. */
     @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setComponentTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"), index = 1)
+            target = "Lnet/minecraft/client/gui/GuiGraphics;setComponentTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V"), index = 1)
     private List<Component> oad2$foresight(List<Component> texts, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY) {
         Foresight.Clues clues = (Foresight.Clues) menu;
         for (int option = 0; option < 3; option++) {

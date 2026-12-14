@@ -1,7 +1,7 @@
 package squidsword.oad2.research;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 
@@ -32,7 +32,7 @@ record StatTally(List<Row> rows, Component sum) implements ClientTooltipComponen
     }
 
     @Override
-    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
+    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphics graphics) {
         int right = x + width;
         for (Row row : rows) {
             graphics.text(font, row.label(), x, y, -1, true);

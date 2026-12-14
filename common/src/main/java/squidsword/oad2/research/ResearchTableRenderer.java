@@ -16,7 +16,7 @@ import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 import squidsword.oad2.Constants;
 
 public class ResearchTableRenderer implements BlockEntityRenderer<ResearchTableBlockEntity, EnchantTableRenderState> {
