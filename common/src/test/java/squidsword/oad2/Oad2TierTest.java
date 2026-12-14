@@ -18,6 +18,6 @@ class Oad2TierTest {
     @Test
     void durabilityGrowsFromNetherite() {
         assertArrayEquals(new int[]{2437, 2925, 3510, 4211, 5054, 6065}, Arrays.stream(Oad2Tier.values()).mapToInt(tier -> tier.toolMaterial().durability()).toArray());
-        assertArrayEquals(new int[]{44, 53, 64, 77, 92, 110}, Arrays.stream(Oad2Tier.values()).mapToInt(tier -> tier.armorMaterial().durability()).toArray());
+        assertArrayEquals(new int[]{44, 53, 64, 77, 92, 110}, Arrays.stream(Oad2Tier.values()).mapToInt(tier -> tier.armorDurability()).toArray());
     }
 }

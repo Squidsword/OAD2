@@ -1,6 +1,7 @@
 package squidsword.oad2.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,8 +13,7 @@ import squidsword.oad2.research.Unshaken;
 public abstract class GameRendererMixin {
 
     /** Unshaken: burn ticks tilt the camera at a fifth of the usual strength. */
-    @ModifyExpressionValue(method = "bobHurt", at = @At(value = "FIELD",
-            target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;damageTiltStrength:D"))
+    @ModifyConstant(method = "bobHurt", constant = @Constant(doubleValue = 14.0))
     private double oad2$softenFireTilt(double strength) {
         var player = Minecraft.getInstance().player;
         DamageSource last = player == null ? null : player.getLastDamageSource();

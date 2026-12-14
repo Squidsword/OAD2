@@ -37,8 +37,8 @@ class ResearchPictureTest {
     void smithingRowsMatchTheirRecipes() {
         for (Oad2Tier tier : Oad2Tier.values()) {
             JsonObject recipe = recipe(tier.id() + "_pickaxe_smithing");
-            assertEquals(new ResearchPicture.Smithing(ingredient(recipe.get("template").getAsString()), ingredient(recipe.get("base").getAsString()),
-                    ingredient(recipe.get("addition").getAsString()), ResourceLocation.parse(recipe.getAsJsonObject("result").get("id").getAsString())),
+            assertEquals(new ResearchPicture.Smithing(ingredient(recipe.getAsJsonObject("template")), ingredient(recipe.getAsJsonObject("base")),
+                    ingredient(recipe.getAsJsonObject("addition")), ResourceLocation.parse(recipe.getAsJsonObject("result").get("id").getAsString())),
                     ResearchPicture.smithing(tier, "pickaxe"));
         }
     }
@@ -49,7 +49,7 @@ class ResearchPictureTest {
         List<ResourceLocation> slots = new ArrayList<>();
         for (var row : recipe.getAsJsonArray("pattern")) {
             for (char key : row.getAsString().toCharArray()) {
-                slots.add(ingredient(recipe.getAsJsonObject("key").get(String.valueOf(key)).getAsString()));
+                slots.add(ingredient(recipe.getAsJsonObject("key").getAsJsonObject(String.valueOf(key))));
             }
         }
         JsonObject result = recipe.getAsJsonObject("result");
@@ -58,13 +58,13 @@ class ResearchPictureTest {
     }
 
     /** An item, or the only item in a tag. */
-    private static ResourceLocation ingredient(String ingredient) {
-        if (!ingredient.startsWith("#")) {
-            return ResourceLocation.parse(ingredient);
+    private static ResourceLocation ingredient(JsonObject ingredient) {
+        if (ingredient.has("item")) {
+            return ResourceLocation.parse(ingredient.get("item").getAsString());
         }
-        ResourceLocation tag = ResourceLocation.parse(ingredient.substring(1));
+        ResourceLocation tag = ResourceLocation.parse(ingredient.get("tag").getAsString());
         var values = read("data/" + tag.getNamespace() + "/tags/item/" + tag.getPath() + ".json").getAsJsonArray("values");
-        assertEquals(1, values.size(), ingredient);
+        assertEquals(1, values.size(), tag.toString());
         return ResourceLocation.parse(values.get(0).getAsString());
     }
 

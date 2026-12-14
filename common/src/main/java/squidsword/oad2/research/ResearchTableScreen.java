@@ -68,6 +68,8 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         super(menu, inventory, title);
         imageWidth = VIEW_WIDTH + 2 * VIEW_X + SCROLLBAR + 3;
         imageHeight = VIEW_Y + VIEW_HEIGHT + 14;
+        minecraft = minecraft();
+        font = font();
         tutorial.welcome();
     }
 
@@ -544,12 +546,13 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
     }
 
+    // 1.21.1 only sets minecraft and font in init(), after the panes are built
     Minecraft minecraft() {
-        return minecraft;
+        return Minecraft.getInstance();
     }
 
     Font font() {
-        return font;
+        return minecraft().font;
     }
 
     ScreenRectangle window() {

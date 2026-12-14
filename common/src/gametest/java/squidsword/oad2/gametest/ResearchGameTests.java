@@ -359,6 +359,7 @@ public final class ResearchGameTests {
         chestplate.set(DataComponents.CUSTOM_NAME, Component.literal("Wings"));
         chestplate.setDamageValue(10);
         GrindstoneMenu grindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        player.containerMenu = grindstone;
         grindstone.getSlot(1).set(anvilWithElytra(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE), chestplate));
         ItemStack split = grindstone.getSlot(2).getItem();
         helper.assertFalse(Skyborne.isWinged(split), "Split chestplate glides");
@@ -792,6 +793,7 @@ public final class ResearchGameTests {
         sword.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SHARPNESS), 1);
         player.onEnchantmentPerformed(sword, 3);
         GrindstoneMenu grindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        player.containerMenu = grindstone;
         grindstone.getSlot(0).set(sword);
         ItemStack result = grindstone.getSlot(2).getItem();
         helper.assertFalse(result.has(Oad2Components.EXPERIENCE_SPENT), "Ground sword keeps its record");

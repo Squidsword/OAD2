@@ -1,0 +1,97 @@
+package squidsword.oad2.gametest;
+
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
+import squidsword.oad2.Constants;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/** Every GameTest, named once. Each loader hands them to its GameTest registry from a generator. */
+public final class Oad2GameTests {
+
+    private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.ofEntries(
+            Map.entry("deepdelve", ResearchGameTests::deepdelveMinesDeepslateTwiceAsFast),
+            Map.entry("symbiosis", ResearchGameTests::symbiosisSharesPickaxeAndShovel),
+            Map.entry("molten_edge", ResearchGameTests::moltenEdgeQuickensFireAspect),
+            Map.entry("undying", ResearchGameTests::undyingSometimesKeepsTheTotem),
+            Map.entry("voidstep", ResearchGameTests::voidstepCushionsEnderPearls),
+            Map.entry("limitless", ResearchGameTests::limitlessLiftsTheAnvilCap),
+            Map.entry("torchbearer", ResearchGameTests::torchbearerPlacesTorches),
+            Map.entry("everlit", ResearchGameTests::everlitTorchesGainInfinity),
+            Map.entry("oad1_import", ResearchGameTests::oad1GearImportsResearch),
+            Map.entry("skyborne", ResearchGameTests::skyborneCombinesAnElytra),
+            Map.entry("skyborne_grindstone", ResearchGameTests::skyborneSplitsAtAGrindstone),
+            Map.entry("skyborne_tier_up", ResearchGameTests::skyborneTierUpsKeepTheirWings),
+            Map.entry("quickfire", ResearchGameTests::quickfireSpeedsSmelting),
+            Map.entry("damage_reduction", ResearchGameTests::damageReductionSoftensHits),
+            Map.entry("unshaken", ResearchGameTests::unshakenIgnoresFireballBlasts),
+            Map.entry("foresight", ResearchGameTests::foresightRevealsASecondEnchantment),
+            Map.entry("everburn", ResearchGameTests::everburnLengthensFuel),
+            Map.entry("soft_landing", ResearchGameTests::softLandingSparesFarmland),
+            Map.entry("fletcher", ResearchGameTests::fletcherExtendsInfinity),
+            Map.entry("worldbreaker", ResearchGameTests::worldbreakerMinesBedrock),
+            Map.entry("everdraw", ResearchGameTests::everdrawCombinesInfinityAndMending),
+            Map.entry("enchanted_efficiency", ResearchGameTests::enchantedEfficiencyKeepsItsVanillaLine),
+            Map.entry("molten_core", ResearchGameTests::moltenCoreSprintsWhileHungry),
+            Map.entry("gourmand", ResearchGameTests::gourmandSpeedsEating),
+            Map.entry("siphon", ResearchGameTests::siphonPullsOrbsFromFurther),
+            Map.entry("siphon_experience", ResearchGameTests::siphonBoostsExperience),
+            Map.entry("harvest_experience", ResearchGameTests::harvestMultipliesWithSiphon),
+            Map.entry("weightless", ResearchGameTests::weightlessMinesInTheAir),
+            Map.entry("burrower", ResearchGameTests::burrowerDoublesCrawlSpeed),
+            Map.entry("sleepless", ResearchGameTests::sleeplessHidesFromPhantoms),
+            Map.entry("wellspring", ResearchGameTests::wellspringKeepsFarmlandWet),
+            Map.entry("everstride", ResearchGameTests::everstrideStepsUpBlocks),
+            Map.entry("toughness_past_twenty", ResearchGameTests::toughnessResearchCountsOnFullEternium),
+            Map.entry("maxed_matchup", ResearchGameTests::maxedSwordAgainstMaxedArmor),
+            Map.entry("total_defense", ResearchGameTests::totalDefenseMatchesTheDamagePipeline),
+            Map.entry("prospector", ResearchGameTests::prospectorCombinesFortuneFour),
+            Map.entry("mined_natural_only", ResearchGameTests::miningCountsOnlyNaturalOre),
+            Map.entry("silk_touch_loop", ResearchGameTests::silkTouchLoopCountsOnce),
+            Map.entry("pushed_placed_ore", ResearchGameTests::pushedPlacedOreStaysPlaced),
+            Map.entry("barbed", ResearchGameTests::barbedSharpensThorns),
+            Map.entry("salvage", ResearchGameTests::salvageRefundsSpentExperience),
+            Map.entry("salvage_anvil", ResearchGameTests::salvageRecordsCarryThroughAnvils),
+            Map.entry("upgrade_gem_cost", ResearchGameTests::upgradesCostTheTiersOwnGem),
+            Map.entry("upgrade_free_in_creative", ResearchGameTests::creativeUpgradesAreFree),
+            Map.entry("table_use_unlocks_research", ResearchGameTests::usingATableUnlocksResearch),
+            Map.entry("upgrade_locked_without_gear", ResearchGameTests::upgradesStayLockedWithoutTheirGear),
+            Map.entry("upgrade_unlocked_by_gear", ResearchGameTests::carryingGearUnlocksItsUpgrades),
+            Map.entry("upgrade_unlocked_by_higher_tier", ResearchGameTests::higherTierGearUnlocksLowerTierUpgrades),
+            Map.entry("upgrade_relocks_when_stored", ResearchGameTests::storingGearRelocksItsUpgrades),
+            Map.entry("upgrade_locked_on_server", ResearchGameTests::tableRejectsLockedUpgrades),
+            Map.entry("tutorials_seen", ResearchGameTests::tutorialButtonsMarkEachTutorialSeen),
+            Map.entry("maxed_sword", ResearchGameTests::maxedEterniumSwordHitsForTwentyThree),
+            Map.entry("combat_tier_cap", ResearchGameTests::combatResearchStopsAtTheWeaponsTier),
+            Map.entry("netherite_built_in", ResearchGameTests::netheriteBonusesAreBuiltIn),
+            Map.entry("armor_cap", ResearchGameTests::armorCapRisesToTwentyThree),
+            Map.entry("toughness", ResearchGameTests::toughnessResearchHardensArmor),
+            Map.entry("final_damage_reduction", ResearchGameTests::finalDamageReductionAddsUpAndSkipsTheSingularity),
+            Map.entry("carried_reach", ResearchGameTests::reachFollowsHeldWeaponAndCarriedTools),
+            Map.entry("unshaken_momentum", ResearchGameTests::unshakenKeepsMomentumThroughFire),
+            Map.entry("bonus_ore", ResearchGameTests::bonusOreSometimesDropsAnother),
+            Map.entry("harvest", ResearchGameTests::harvestResearchSpeedsGrowth),
+            Map.entry("kinship", ResearchGameTests::kinshipBefriendsOnTheFirstTry),
+            Map.entry("kinship_pets", ResearchGameTests::kinshipSparesYourPets),
+            Map.entry("marksman", ResearchGameTests::marksmanDrawsFaster),
+            Map.entry("molten_stride", ResearchGameTests::moltenStrideSwimsLava),
+            Map.entry("pink_sapphire_ore", ResearchGameTests::pinkSapphireOreNeedsNetherite),
+            Map.entry("molten_edge_flame", ResearchGameTests::moltenEdgeQuickensFlame),
+            Map.entry("molten_crown", ResearchGameTests::moltenCrownBreaksFallingBlocks),
+            Map.entry("herder", ResearchGameTests::herderTemptsFromThriceAsFar),
+            Map.entry("prismatic_mending", ResearchGameTests::prismaticMendingDoublesRepair),
+            Map.entry("siphon_falloff", ResearchGameTests::siphonPullFadesOverSixteenBlocks),
+            Map.entry("template_bases", ResearchGameTests::previousTemplatesUpgradeIntoTheNextOne),
+            Map.entry("vein_sizes", OreVeinGameTests::veinSizesSpreadUpToTheResearchedMax),
+            Map.entry("air_discard", OreVeinGameTests::airDiscardLeavesExposedBlocksStone));
+
+    private Oad2GameTests() {
+    }
+
+    public static Collection<TestFunction> tests(String structure) {
+        return TESTS.entrySet().stream().map(test -> new TestFunction(Constants.MOD_ID, Constants.MOD_ID + "." + test.getKey(),
+                structure, 100, 0, true, test.getValue())).toList();
+    }
+}
