@@ -18,7 +18,7 @@ import squidsword.oad2.research.Siphon;
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 
-    /** Siphon: more experience. */
+    /** Siphon and Harvest: more experience. */
     @ModifyVariable(method = "giveExperiencePoints", at = @At("HEAD"), argsOnly = true)
     private int oad2$researchXp(int amount) {
         return Siphon.experience((Player) (Object) this, amount);

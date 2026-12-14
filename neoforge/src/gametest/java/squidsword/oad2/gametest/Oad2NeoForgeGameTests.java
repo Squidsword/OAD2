@@ -46,6 +46,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("gourmand", ResearchGameTests::gourmandSpeedsEating),
             Map.entry("siphon", ResearchGameTests::siphonPullsOrbsFromFurther),
             Map.entry("siphon_experience", ResearchGameTests::siphonBoostsExperience),
+            Map.entry("harvest_experience", ResearchGameTests::harvestMultipliesWithSiphon),
             Map.entry("weightless", ResearchGameTests::weightlessMinesInTheAir),
             Map.entry("sleepless", ResearchGameTests::sleeplessHidesFromPhantoms),
             Map.entry("wellspring", ResearchGameTests::wellspringKeepsFarmlandWet),

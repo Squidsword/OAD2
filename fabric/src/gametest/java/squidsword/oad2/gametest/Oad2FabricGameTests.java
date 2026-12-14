@@ -136,6 +136,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void harvestExperience(GameTestHelper helper) {
+        ResearchGameTests.harvestMultipliesWithSiphon(helper);
+    }
+
+    @GameTest
     public void weightless(GameTestHelper helper) {
         ResearchGameTests.weightlessMinesInTheAir(helper);
     }

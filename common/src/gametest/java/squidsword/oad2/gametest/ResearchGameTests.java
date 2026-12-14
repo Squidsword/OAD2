@@ -722,6 +722,25 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
+    /** Two Harvest levels add 8% while a Pink Sapphire hoe is carried, multiplying with Siphon's 20%: 125 points become 135, or 162 with both. */
+    public static void harvestMultipliesWithSiphon(GameTestHelper helper) {
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
+        ResearchData harvest = ResearchData.EMPTY.upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.CROP_HARVEST).upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.CROP_HARVEST);
+        helper.assertValueEqual(harvestExperience(helper, harvest, leggings, false), 125, "Harvest without a hoe");
+        helper.assertValueEqual(harvestExperience(helper, harvest, leggings, true), 135, "Harvest with a hoe");
+        helper.assertValueEqual(harvestExperience(helper, harvest.upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings, true), 162, "Harvest and Siphon");
+        helper.succeed();
+    }
+
+    private static int harvestExperience(GameTestHelper helper, ResearchData research, Item leggings, boolean hoe) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+        if (hoe) {
+            player.getInventory().add(new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.HOE)));
+        }
+        player.giveExperiencePoints(125);
+        return player.totalExperience;
+    }
+
     private static int experienceFrom(GameTestHelper helper, ResearchData research, Item leggings, int points) {
         Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
         player.giveExperiencePoints(points);
@@ -1035,7 +1054,7 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** An upgrade costs its previous material plus one of the tier's own gem: without the gem nothing is taken, with it both are. */
+    /** An upgrade costs its previous material plus its gem cost in the tier's own gem: one short and nothing is taken, with them both are. */
     public static void upgradesCostTheTiersOwnGem(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
@@ -1048,6 +1067,8 @@ public final class ResearchGameTests {
         helper.assertFalse(menu.clickMenuButton(player, button), "Upgrade without Pink Sapphire");
         helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), ResearchUpgrade.COMBAT.cost(1), "Diamonds kept");
 
+        player.getInventory().add(new ItemStack(pinkSapphire, ResearchUpgrade.COMBAT.gemCost() - 1));
+        helper.assertFalse(menu.clickMenuButton(player, button), "Upgrade one Pink Sapphire short");
         player.getInventory().add(new ItemStack(pinkSapphire));
         helper.assertTrue(menu.clickMenuButton(player, button), "Upgrade with Pink Sapphire");
         helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 0, "Diamonds taken");
@@ -1745,7 +1766,7 @@ public final class ResearchGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
         player.getInventory().add(new ItemStack(Items.DIAMOND, ResearchUpgrade.PROSPECTOR.cost(1)));
-        player.getInventory().add(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE)));
+        player.getInventory().add(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE), ResearchUpgrade.PROSPECTOR.gemCost()));
         return player;
     }
 

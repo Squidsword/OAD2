@@ -48,7 +48,7 @@ final class ResearchStats {
     private enum Stat {
         DAMAGE(ResearchUpgrade.COMBAT, 0), ATTACK_REACH(ResearchUpgrade.COMBAT, 1), EFFICIENCY(ResearchUpgrade.EXCAVATION, 0),
         BLOCK_REACH(ResearchUpgrade.EXCAVATION, 1), EXTRA_DROP(ResearchUpgrade.BONUS_ORE, 0), ARMOR(null, 0), TOUGHNESS(ResearchUpgrade.TOUGHNESS, 0),
-        DAMAGE_REDUCTION(ResearchUpgrade.DAMAGE_REDUCTION, 0), GROWTH(ResearchUpgrade.CROP_HARVEST, 0);
+        DAMAGE_REDUCTION(ResearchUpgrade.DAMAGE_REDUCTION, 0), GROWTH(ResearchUpgrade.CROP_HARVEST, 0), EXPERIENCE(ResearchUpgrade.CROP_HARVEST, 1);
 
         private final ResearchUpgrade upgrade;
         private final int effect;
@@ -76,7 +76,7 @@ final class ResearchStats {
         SWORD(Oad2ToolType.SWORD, ItemTags.SWORDS, Stat.DAMAGE, Stat.ATTACK_REACH), SPEAR(Oad2ToolType.SPEAR, ItemTags.SPEARS, Stat.DAMAGE, Stat.ATTACK_REACH),
         AXE(Oad2ToolType.AXE, ItemTags.AXES, Stat.DAMAGE, Stat.BLOCK_REACH, Stat.EXTRA_DROP),
         PICKAXE(Oad2ToolType.PICKAXE, ItemTags.PICKAXES, Stat.EFFICIENCY, Stat.BLOCK_REACH, Stat.EXTRA_DROP),
-        SHOVEL(Oad2ToolType.SHOVEL, ItemTags.SHOVELS, Stat.EFFICIENCY, Stat.BLOCK_REACH), HOE(Oad2ToolType.HOE, ItemTags.HOES, Stat.GROWTH),
+        SHOVEL(Oad2ToolType.SHOVEL, ItemTags.SHOVELS, Stat.EFFICIENCY, Stat.BLOCK_REACH), HOE(Oad2ToolType.HOE, ItemTags.HOES, Stat.GROWTH, Stat.EXPERIENCE),
         HELMET(ArmorType.HELMET), CHESTPLATE(ArmorType.CHESTPLATE), LEGGINGS(ArmorType.LEGGINGS), BOOTS(ArmorType.BOOTS);
 
         private final Oad2ToolType tool;
@@ -304,7 +304,7 @@ final class ResearchStats {
             case ARMOR -> attribute(stack, Attributes.ARMOR);
             case TOUGHNESS -> attribute(stack, Attributes.ARMOR_TOUGHNESS);
             case ATTACK_REACH, BLOCK_REACH -> stat.effect().base();
-            case EXTRA_DROP, DAMAGE_REDUCTION, GROWTH -> 0;
+            case EXTRA_DROP, DAMAGE_REDUCTION, GROWTH, EXPERIENCE -> 0;
         };
     }
 
@@ -315,7 +315,7 @@ final class ResearchStats {
             case EFFICIENCY -> Attributes.MINING_EFFICIENCY;
             case ARMOR -> Attributes.ARMOR;
             case TOUGHNESS -> Attributes.ARMOR_TOUGHNESS;
-            case ATTACK_REACH, BLOCK_REACH, EXTRA_DROP, DAMAGE_REDUCTION, GROWTH -> null;
+            case ATTACK_REACH, BLOCK_REACH, EXTRA_DROP, DAMAGE_REDUCTION, GROWTH, EXPERIENCE -> null;
         };
         if (attribute == null) {
             return 0;
@@ -334,7 +334,7 @@ final class ResearchStats {
             case DAMAGE -> attributeName(Attributes.ATTACK_DAMAGE);
             case ARMOR -> attributeName(Attributes.ARMOR);
             case TOUGHNESS -> attributeName(Attributes.ARMOR_TOUGHNESS);
-            case EFFICIENCY, ATTACK_REACH, BLOCK_REACH, EXTRA_DROP, DAMAGE_REDUCTION, GROWTH -> stat.effect().statName();
+            case EFFICIENCY, ATTACK_REACH, BLOCK_REACH, EXTRA_DROP, DAMAGE_REDUCTION, GROWTH, EXPERIENCE -> stat.effect().statName();
         };
     }
 

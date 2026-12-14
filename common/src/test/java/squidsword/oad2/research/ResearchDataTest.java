@@ -85,10 +85,18 @@ class ResearchDataTest {
     }
 
     @Test
-    void costScalesWithTheNextLevel() {
-        assertEquals(12, ResearchUpgrade.COMBAT.cost(1));
-        assertEquals(24, ResearchUpgrade.COMBAT.cost(2));
-        assertEquals(24, ResearchUpgrade.DEEPDELVE.cost(1));
+    void eachLevelHasItsOwnPrice() {
+        assertEquals(8, ResearchUpgrade.COMBAT.cost(1));
+        assertEquals(12, ResearchUpgrade.COMBAT.cost(2));
+        assertEquals(2, ResearchUpgrade.COMBAT.maxLevel());
+    }
+
+    @Test
+    void signatureGemCostFollowsItsPrice() {
+        assertEquals(1, ResearchUpgrade.TORCHBEARER.gemCost());
+        assertEquals(2, ResearchUpgrade.DEEPDELVE.gemCost());
+        assertEquals(4, ResearchUpgrade.LIMITLESS.gemCost());
+        assertEquals(2, ResearchUpgrade.COMBAT.gemCost());
     }
 
     @Test

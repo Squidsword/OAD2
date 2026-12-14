@@ -234,7 +234,7 @@ final class ResearchTierPane {
         boolean enabled = ResearchTableMenu.canUpgrade(tier, upgrade, minecraft.player);
         boolean over = ResearchWidgets.isInside(mouseX, mouseY, buttonX, buttonY, ResearchWidgets.UPGRADE_BUTTON_WIDTH, ResearchWidgets.UPGRADE_BUTTON_HEIGHT)
                 && screen.inView(mouseX, mouseY);
-        ResearchWidgets.extractCostButton(graphics, font, minecraft.player, tier, upgrade.cost(level + 1), enabled, enabled && over, color, buttonX, buttonY);
+        ResearchWidgets.extractCostButton(graphics, font, minecraft.player, tier, upgrade.cost(level + 1), upgrade.gemCost(), enabled, enabled && over, color, buttonX, buttonY);
         if (over && !upgrade.hasGear(minecraft.player, tier)) {
             Component requires = (upgrade.gear().tiered()
                     ? Component.translatable("research.oad2.requires_gear", ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), upgrade.gear().displayName())

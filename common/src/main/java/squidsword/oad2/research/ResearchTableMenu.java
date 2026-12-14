@@ -28,7 +28,6 @@ public class ResearchTableMenu extends AbstractContainerMenu {
 
     public static final int DISCOVER_COST = 24;
     /** Every upgrade also takes one of the tier's own gem, so a tier can't be maxed without finding its ore. */
-    public static final int GEM_COST = 1;
     /** Holding the consume button can fire several clicks a tick, so the chime is spaced out. */
     private static final int CONSUME_SOUND_TICKS = 4;
     /** A consume this long after the last one counts as a fresh click rather than part of a hold. */
@@ -106,7 +105,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         ResearchData research = Services.PLATFORM.getResearch(player);
         int level = research.level(tier, upgrade);
         return research.isDiscovered(tier) && upgrade.appliesTo(tier) && upgrade.hasGear(player, tier) && level < upgrade.maxLevel()
-                && canAfford(tier, upgrade.cost(level + 1), player) && hasGemCost(tier, player);
+                && canAfford(tier, upgrade.cost(level + 1), player) && hasGemCost(tier, upgrade.gemCost(), player);
     }
 
     @Override
@@ -121,7 +120,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
             Oad2Tier tier = TIERS[slot / UPGRADES.length];
             ResearchUpgrade upgrade = UPGRADES[slot % UPGRADES.length];
             return canUpgrade(tier, upgrade, player) && purchase(player, tier, upgrade.cost(Services.PLATFORM.getResearch(player).level(tier, upgrade) + 1),
-                    GEM_COST, SoundEvents.SMITHING_TABLE_USE, research -> research.upgrade(tier, upgrade));
+                    upgrade.gemCost(), SoundEvents.SMITHING_TABLE_USE, research -> research.upgrade(tier, upgrade));
         }
         int index = slot - TIERS.length * UPGRADES.length;
         if (index >= 0 && index <= TIERS.length) {
@@ -183,8 +182,8 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         return has(player, Oad2Items.previousMaterial(tier), cost);
     }
 
-    public static boolean hasGemCost(Oad2Tier tier, Player player) {
-        return has(player, gem(tier), GEM_COST);
+    public static boolean hasGemCost(Oad2Tier tier, int count, Player player) {
+        return has(player, gem(tier), count);
     }
 
     private static boolean has(Player player, Item item, int count) {

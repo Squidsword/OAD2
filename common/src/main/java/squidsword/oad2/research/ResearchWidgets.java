@@ -46,14 +46,14 @@ final class ResearchWidgets {
     }
 
     /** The previous material and its count, then a small own gem and its count. A missing one's count turns red. */
-    static void extractCostButton(GuiGraphicsExtractor graphics, Font font, Player player, Oad2Tier tier, int cost, boolean enabled, boolean hovered, int color, int x, int y) {
+    static void extractCostButton(GuiGraphicsExtractor graphics, Font font, Player player, Oad2Tier tier, int cost, int gemCost, boolean enabled, boolean hovered, int color, int x, int y) {
         extractButtonFrame(graphics, x, y, UPGRADE_BUTTON_WIDTH, UPGRADE_BUTTON_HEIGHT, color, enabled, hovered ? 2 : 3);
         graphics.item(new ItemStack(Oad2Items.previousMaterial(tier)), x + 3, y + 3);
         graphics.text(font, String.valueOf(cost), x + 21, y + 7, costColor(enabled, ResearchTableMenu.canAfford(tier, cost, player)), false);
         int gemX = x + UPGRADE_BUTTON_WIDTH - 22;
         extractSmallItem(graphics, Oad2Items.MATERIALS.get(tier), gemX, y + 5);
-        graphics.text(font, String.valueOf(ResearchTableMenu.GEM_COST), gemX + 13, y + 7,
-                costColor(enabled, ResearchTableMenu.hasGemCost(tier, player)), false);
+        graphics.text(font, String.valueOf(gemCost), gemX + 13, y + 7,
+                costColor(enabled, ResearchTableMenu.hasGemCost(tier, gemCost, player)), false);
     }
 
     private static int costColor(boolean enabled, boolean has) {
