@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "oad2:empyrium"
+    "#": {
+      "item": "oad2:empyrium"
+    }
   },
   "pattern": [
     "###",

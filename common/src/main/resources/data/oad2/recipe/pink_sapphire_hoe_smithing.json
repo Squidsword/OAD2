@@ -1,8 +1,14 @@
 {
   "type": "minecraft:smithing_transform",
-  "template": "oad2:pink_sapphire_upgrade_smithing_template",
-  "base": "minecraft:netherite_hoe",
-  "addition": "#oad2:pink_sapphire_tool_materials",
+  "template": {
+    "item": "oad2:pink_sapphire_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "minecraft:netherite_hoe"
+  },
+  "addition": {
+    "tag": "oad2:pink_sapphire_tool_materials"
+  },
   "result": {
     "id": "oad2:pink_sapphire_hoe"
   }

@@ -19,7 +19,7 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> {
     }
 
     /** Limitless: show the real cost instead of "Too Expensive!". */
-    @ModifyConstant(method = "extractLabels", constant = @Constant(intValue = 40))
+    @ModifyConstant(method = "renderLabels", constant = @Constant(intValue = 40))
     private int oad2$limitless(int cap) {
         return Limitless.uncapped(minecraft.player) ? Integer.MAX_VALUE : cap;
     }

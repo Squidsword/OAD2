@@ -24,7 +24,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -72,16 +71,11 @@ public final class Oad2Items {
             .toList();
 
     /** Registered by each loader before items, so the armor can hold it. */
-    public static final Map<Oad2Tier, Holder<ArmorMaterial>> ARMOR_MATERIALS = new EnumMap<>(Oad2Tier.class);
-
-    public static void registerArmorMaterials(BiFunction<ResourceLocation, ArmorMaterial, Holder<ArmorMaterial>> registrar) {
-        for (Oad2Tier tier : Oad2Tier.values()) {
-            ARMOR_MATERIALS.put(tier, registrar.apply(Constants.id(tier.id()), tier.armorMaterial()));
-        }
-    }
+    /** Direct holders, since the armor material registry fills after items. ArmorItem never looks a material up by id. */
+    private static final Map<Oad2Tier, Holder<ArmorMaterial>> ARMOR_MATERIALS = new EnumMap<>(Oad2Tier.class);
 
     private static Holder<ArmorMaterial> armorMaterial(Oad2Tier tier) {
-        return ARMOR_MATERIALS.getOrDefault(tier, Holder.direct(tier.armorMaterial()));
+        return ARMOR_MATERIALS.computeIfAbsent(tier, t -> Holder.direct(t.armorMaterial()));
     }
 
     private static Item upgradeTemplate(Oad2Tier tier) {

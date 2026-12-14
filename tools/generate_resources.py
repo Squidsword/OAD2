@@ -3,7 +3,7 @@ root = sys.argv[1] + "/common/src/main/resources"
 manifest = os.path.join(sys.argv[1], "tools/generated_resources.txt")
 written = set()
 tiers = ["pink_sapphire", "black_opal", "mythril", "aetherite", "empyrium", "eternium"]
-tools = ["sword", "shovel", "pickaxe", "axe", "hoe", "spear"]
+tools = ["sword", "shovel", "pickaxe", "axe", "hoe"]
 armor = ["helmet", "chestplate", "leggings", "boots"]
 armor_tag = {"helmet": "head_armor", "chestplate": "chest_armor", "leggings": "leg_armor", "boots": "foot_armor"}
 def write(path, text):
@@ -11,7 +11,11 @@ def write(path, text):
     open(p, "w").write(text); written.add(path)
 def w(path, data): write(path, json.dumps(data, indent=2) + "\n")
 def title(s): return " ".join(x.capitalize() for x in s.split("_"))
-def item_model(name, model): w(f"assets/oad2/items/{name}.json", {"model": {"type": "minecraft:model", "model": model}})
+# 1.21.1 has no item model definitions; block items point a models/item file at their block model.
+def item_model(name, model):
+    if model.startswith("oad2:block/"):
+        w(f"assets/oad2/models/item/{name}.json", {"parent": model})
+def item(i): return {"tag": i[1:]} if i.startswith("#") else {"item": i}
 lang = {
     "itemGroup.oad2": "OAD2",
     "tooltip.oad2.requires": "Requires ",
@@ -30,7 +34,7 @@ lang = {
     "block.oad2.research_table": "Research Table",
     "container.oad2.research_table": "Research Table",
     "commands.oad2.research.locked": "You'll need a netherite pickaxe first.",
-    "key.category.oad2.main": "OAD2",
+    "key.categories.oad2": "OAD2",
     "key.oad2.research": "Open Research Table",
     "research.oad2.mastered": "Mastered",
     "research.oad2.discover": "Discover",
@@ -46,9 +50,8 @@ lang = {
     "research.oad2.max": "MAX",
     "research.oad2.requires_gear": "Requires %s %s",
     "research.oad2.requires_untiered_gear": "Requires a %s",
-    "research.oad2.gear.weapons": "Sword, Axe or Spear",
-    "research.oad2.gear.arsenal": "Sword, Axe, Spear or Bow",
-    "research.oad2.gear.spear": "Spear",
+    "research.oad2.gear.weapons": "Sword or Axe",
+    "research.oad2.gear.arsenal": "Sword, Axe or Bow",
     "research.oad2.gear.bow": "Bow",
     "research.oad2.gear.ranged": "Bow or Crossbow",
     "research.oad2.gear.pickaxe": "Pickaxe",
@@ -168,8 +171,6 @@ lang = {
     "gamerule.oad2.bedrock_drops": "Mined bedrock drops itself",
     "research.oad2.upgrade.molten_edge": "Molten Edge",
     "research.oad2.description.molten_edge": "Fire Aspect and Flame tick 40% faster",
-    "research.oad2.upgrade.second_wind": "Second Wind",
-    "research.oad2.description.second_wind": "Lunging no longer consumes hunger",
     "research.oad2.upgrade.everlit": "Everlit",
     "research.oad2.description.everlit": "Torches gain Infinity",
     "research.oad2.details.everlit": "Torchbearer can now work without torches",
@@ -294,7 +295,7 @@ for i, t in enumerate(tiers):
         item_model(o, f"oad2:block/{o}")
         lang[f"block.oad2.{o}"] = title(o)
         w(f"data/oad2/loot_table/blocks/{o}.json", {"type": "minecraft:block", "pools": [{"entries": [{"type": "minecraft:alternatives", "children": [
-            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": f"oad2:{o}"},
+            {"type": "minecraft:item", "conditions": [{"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}], "name": f"oad2:{o}"},
             {"type": "minecraft:item", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}], "name": f"oad2:{t}"}]}], "rolls": 1}],
             "random_sequence": f"oad2:blocks/{o}"})
     b = f"{t}_block"
@@ -304,41 +305,30 @@ for i, t in enumerate(tiers):
     lang[f"block.oad2.{b}"] = title(b)
     w(f"data/oad2/loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [{"bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
         "entries": [{"type": "minecraft:item", "name": f"oad2:{b}"}], "rolls": 1.0}], "random_sequence": f"oad2:blocks/{b}"})
-    w(f"data/oad2/recipe/{b}.json", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"#": f"oad2:{t}"},
+    w(f"data/oad2/recipe/{b}.json", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"#": item(f"oad2:{t}")},
         "pattern": ["###", "###", "###"], "result": {"count": 1, "id": f"oad2:{b}"}})
     w(f"data/oad2/recipe/{t}_from_{b}.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": t,
-        "ingredients": [f"oad2:{b}"], "result": {"count": 9, "id": f"oad2:{t}"}})
+        "ingredients": [item(f"oad2:{b}")], "result": {"count": 9, "id": f"oad2:{t}"}})
     for n in [t] + [f"{t}_{a}" for a in armor]:
         w(f"assets/oad2/models/item/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oad2:item/{n}"}})
         item_model(n, f"oad2:item/{n}")
         lang[f"item.oad2.{n}"] = title(n)
     prev = tiers[i - 1] if i else None
     template = f"oad2:{t}_upgrade_smithing_template"
-    for n, parent in [(f"{t}_upgrade_smithing_template", "minecraft:item/generated")] + [(f"{t}_{tool}", "minecraft:item/handheld") for tool in tools if tool != "spear"]:
+    for n, parent in [(f"{t}_upgrade_smithing_template", "minecraft:item/generated")] + [(f"{t}_{tool}", "minecraft:item/handheld") for tool in tools]:
         w(f"assets/oad2/models/item/{n}.json", {"parent": parent, "textures": {"layer0": f"oad2:item/{n}"}})
         item_model(n, f"oad2:item/{n}")
         lang[f"item.oad2.{n}"] = title(n)
-    spear = f"{t}_spear"
-    w(f"assets/oad2/models/item/{spear}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oad2:item/{spear}"}})
-    w(f"assets/oad2/models/item/{spear}_in_hand.json", {"parent": "minecraft:item/spear_in_hand", "textures": {"layer0": f"oad2:item/{spear}_in_hand"}})
-    w(f"assets/oad2/items/{spear}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
-        "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": f"oad2:item/{spear}"}}],
-        "fallback": {"type": "minecraft:model", "model": f"oad2:item/{spear}_in_hand"}}, "swap_animation_scale": 1.95})
-    lang[f"item.oad2.{spear}"] = title(spear)
     lang[f"item.oad2.{t}_upgrade_smithing_template"] = f"{title(t)} Upgrade"
     w(f"data/oad2/tags/item/{t}_tool_materials.json", {"values": [f"oad2:{t}"]})
     w(f"data/oad2/tags/block/incorrect_for_{t}_tool.json", {"values": [f"#oad2:needs_{x}_tool" for x in tiers[i + 1:-1]]})
     base = f"oad2:{prev}_upgrade_smithing_template" if prev else "minecraft:netherite_upgrade_smithing_template"
     w(f"data/oad2/recipe/{t}_upgrade_smithing_template.json", {"type": "minecraft:crafting_shaped", "category": "misc",
-        "key": {"#": f"#oad2:{t}_tool_materials", "C": "minecraft:cobbled_deepslate", "S": base},
+        "key": {"#": item(f"#oad2:{t}_tool_materials"), "C": item("minecraft:cobbled_deepslate"), "S": item(base)},
         "pattern": ["#S#", "#C#", "###"], "result": {"count": 2, "id": template}})
     for piece in tools + armor:
-        w(f"data/oad2/recipe/{t}_{piece}_smithing.json", {"type": "minecraft:smithing_transform", "template": template,
-            "base": f"oad2:{prev}_{piece}" if prev else f"minecraft:netherite_{piece}", "addition": f"#oad2:{t}_tool_materials", "result": {"id": f"oad2:{t}_{piece}"}})
-    w(f"assets/oad2/equipment/{t}.json", {"layers": {"humanoid": [{"texture": f"oad2:{t}"}], "humanoid_leggings": [{"texture": f"oad2:{t}"}]}})
-    if i >= tiers.index("aetherite"):
-        w(f"assets/oad2/equipment/{t}_winged.json", {"layers": {"humanoid": [{"texture": f"oad2:{t}"}],
-            "wings": [{"texture": "minecraft:elytra", "use_player_texture": True}]}})
+        w(f"data/oad2/recipe/{t}_{piece}_smithing.json", {"type": "minecraft:smithing_transform", "template": item(template),
+            "base": item(f"oad2:{prev}_{piece}" if prev else f"minecraft:netherite_{piece}"), "addition": item(f"#oad2:{t}_tool_materials"), "result": {"id": f"oad2:{t}_{piece}"}})
     w(f"data/oad2/tags/item/repairs_{t}_armor.json", {"values": [f"oad2:{t}"]})
     if i + 1 < len(tiers):
         n = tiers[i + 1]
@@ -353,7 +343,7 @@ w("data/c/tags/block/ores.json", {"values": [f"oad2:{o}" for o in ores_all]})
 w("data/c/tags/item/ores.json", {"values": [f"oad2:{o}" for o in ores_all]})
 w("data/oad2/tags/block/needs_netherite_tool.json", {"values": [f"oad2:{tiers[0]}_ore", f"oad2:deepslate_{tiers[0]}_ore"]})
 needs = [f"#oad2:needs_{t}_tool" for t in tiers[:-1]]
-for v in ["wooden", "stone", "copper", "gold", "iron", "diamond", "netherite"]:
+for v in ["wooden", "stone", "gold", "iron", "diamond", "netherite"]:
     w(f"data/minecraft/tags/block/incorrect_for_{v}_tool.json", {"values": needs if v == "netherite" else ["#oad2:needs_netherite_tool"] + needs})
 for a, tag in armor_tag.items():
     w(f"data/minecraft/tags/item/{tag}.json", {"values": [f"oad2:{t}_{a}" for t in tiers]})
@@ -370,11 +360,11 @@ w("assets/oad2/models/block/research_table.json", {"parent": "minecraft:block/bl
         **{d: {"uv": [0, 4, 16, 16], "texture": "#side", "cullface": d} for d in ["north", "south", "west", "east"]}}}]})
 w("assets/minecraft/atlases/blocks.json", {"sources": [{"type": "minecraft:single", "resource": "oad2:entity/research_table_book"}]})
 item_model("research_table", "oad2:block/research_table")
-w("data/oad2/loot_table/blocks/research_table.json", {"type": "minecraft:block", "pools": [{"condition": {"type": "minecraft:survives_explosion"},
+w("data/oad2/loot_table/blocks/research_table.json", {"type": "minecraft:block", "pools": [{"conditions": [{"condition": "minecraft:survives_explosion"}],
     "entries": [{"type": "minecraft:item", "name": "oad2:research_table"}], "rolls": 1}], "random_sequence": "oad2:blocks/research_table"})
 w("data/minecraft/tags/block/mineable/axe.json", {"values": ["oad2:research_table"]})
 w("data/oad2/recipe/research_table.json", {"type": "minecraft:crafting_shaped", "category": "misc",
-    "key": {"B": "minecraft:book", "D": "minecraft:diamond", "T": "minecraft:crafting_table", "S": "minecraft:cobbled_deepslate"},
+    "key": {"B": item("minecraft:book"), "D": item("minecraft:diamond"), "T": item("minecraft:crafting_table"), "S": item("minecraft:cobbled_deepslate")},
     "pattern": ["BBB", "DTD", "SSS"], "result": {"id": "oad2:research_table"}})
 w("data/oad2/advancement/research_table.json", {
     "parent": "minecraft:story/shiny_gear",

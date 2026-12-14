@@ -1,8 +1,14 @@
 {
   "type": "minecraft:smithing_transform",
-  "template": "oad2:black_opal_upgrade_smithing_template",
-  "base": "oad2:pink_sapphire_boots",
-  "addition": "#oad2:black_opal_tool_materials",
+  "template": {
+    "item": "oad2:black_opal_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "oad2:pink_sapphire_boots"
+  },
+  "addition": {
+    "tag": "oad2:black_opal_tool_materials"
+  },
   "result": {
     "id": "oad2:black_opal_boots"
   }

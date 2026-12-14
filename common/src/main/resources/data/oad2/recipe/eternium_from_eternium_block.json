@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "eternium",
   "ingredients": [
-    "oad2:eternium_block"
+    {
+      "item": "oad2:eternium_block"
+    }
   ],
   "result": {
     "count": 9,

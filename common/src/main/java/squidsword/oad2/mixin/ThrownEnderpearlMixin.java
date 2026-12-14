@@ -2,7 +2,7 @@ package squidsword.oad2.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
@@ -15,8 +15,8 @@ public abstract class ThrownEnderpearlMixin {
 
     /** Voidstep: the landing doesn't hurt. */
     @WrapOperation(method = "onHit", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerPlayer;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
-    private boolean oad2$voidstep(ServerPlayer player, ServerLevel level, DamageSource source, float damage, Operation<Boolean> original) {
-        return !Voidstep.protects(player) && original.call(player, level, source, damage);
+            target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+    private boolean oad2$voidstep(Entity entity, DamageSource source, float damage, Operation<Boolean> original) {
+        return !(entity instanceof ServerPlayer player && Voidstep.protects(player)) && original.call(entity, source, damage);
     }
 }

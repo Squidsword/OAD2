@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smithing_transform",
-  "template": "oad2:black_opal_upgrade_smithing_template",
-  "base": "oad2:pink_sapphire_spear",
-  "addition": "#oad2:black_opal_tool_materials",
-  "result": {
-    "id": "oad2:black_opal_spear"
-  }
-}

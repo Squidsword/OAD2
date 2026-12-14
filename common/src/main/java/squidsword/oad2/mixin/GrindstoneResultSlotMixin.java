@@ -1,7 +1,6 @@
 package squidsword.oad2.mixin;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,9 +22,6 @@ public abstract class GrindstoneResultSlotMixin {
     @Shadow
     @Final
     GrindstoneMenu this$0;
-    @Shadow
-    @Final
-    ContainerLevelAccess val$access;
 
     @Unique
     private Player oad2$taker;
@@ -48,7 +44,7 @@ public abstract class GrindstoneResultSlotMixin {
         if (Skyborne.split(this$0.getSlot(0).getItem(), this$0.getSlot(1).getItem()).isEmpty()) {
             return;
         }
-        val$access.execute((level, pos) -> {
+        ((GrindstoneMenuAccessor) this$0).oad2$access().execute((level, pos) -> {
             player.getInventory().placeItemBackInInventory(new ItemStack(Items.ELYTRA));
             level.levelEvent(1042, pos, 0);
         });

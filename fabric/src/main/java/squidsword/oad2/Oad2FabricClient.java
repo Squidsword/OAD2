@@ -5,8 +5,7 @@ import squidsword.oad2.compat.DetailArmorBarCompat;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -25,8 +24,7 @@ public class Oad2FabricClient implements ClientModInitializer {
         MenuScreens.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new);
         BlockEntityRendererRegistry.register(Oad2BlockEntities.RESEARCH_TABLE, ResearchTableRenderer::new);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> Oad2Tooltips.modify(stack, lines, Minecraft.getInstance().player));
-        KeyMapping researchKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(ResearchKey.NAME, ResearchKey.DEFAULT,
-                KeyMapping.Category.register(ResearchKey.CATEGORY)), KeyMappingContext.IN_GAME);
+        KeyMapping researchKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(ResearchKey.NAME, ResearchKey.DEFAULT, ResearchKey.CATEGORY));
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> ResearchKey.tick(minecraft, researchKey));
         if (Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID)) {
             DetailArmorBarCompat.register();

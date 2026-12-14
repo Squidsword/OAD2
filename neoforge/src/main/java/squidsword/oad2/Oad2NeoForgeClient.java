@@ -24,8 +24,7 @@ import squidsword.oad2.research.ResearchTableScreen;
 @Mod(value = Constants.MOD_ID, dist = Dist.CLIENT)
 public class Oad2NeoForgeClient {
 
-    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ResearchKey.CATEGORY);
-    private static final KeyMapping RESEARCH_KEY = new KeyMapping(ResearchKey.NAME, KeyConflictContext.IN_GAME, InputConstants.Type.KEYBOARD, ResearchKey.DEFAULT, CATEGORY);
+    private static final KeyMapping RESEARCH_KEY = new KeyMapping(ResearchKey.NAME, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, ResearchKey.DEFAULT, ResearchKey.CATEGORY);
 
     public Oad2NeoForgeClient(IEventBus eventBus) {
         if (Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID)) {
@@ -34,7 +33,6 @@ public class Oad2NeoForgeClient {
         eventBus.addListener(RegisterMenuScreensEvent.class, event -> event.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new));
         eventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> event.registerBlockEntityRenderer(Oad2BlockEntities.RESEARCH_TABLE, ResearchTableRenderer::new));
         eventBus.addListener(RegisterKeyMappingsEvent.class, event -> {
-            event.registerCategory(CATEGORY);
             event.register(RESEARCH_KEY);
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> ResearchKey.tick(Minecraft.getInstance(), RESEARCH_KEY));

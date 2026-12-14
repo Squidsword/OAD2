@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smithing_transform",
-  "template": "oad2:aetherite_upgrade_smithing_template",
-  "base": "oad2:mythril_spear",
-  "addition": "#oad2:aetherite_tool_materials",
-  "result": {
-    "id": "oad2:aetherite_spear"
-  }
-}

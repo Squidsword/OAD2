@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "pink_sapphire",
   "ingredients": [
-    "oad2:pink_sapphire_block"
+    {
+      "item": "oad2:pink_sapphire_block"
+    }
   ],
   "result": {
     "count": 9,

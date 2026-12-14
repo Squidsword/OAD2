@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "aetherite",
   "ingredients": [
-    "oad2:aetherite_block"
+    {
+      "item": "oad2:aetherite_block"
+    }
   ],
   "result": {
     "count": 9,

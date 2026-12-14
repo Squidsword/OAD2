@@ -2,7 +2,8 @@ package squidsword.oad2.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,7 +20,9 @@ public abstract class BlockMixin {
 
     /** Worldbreaker: mined bedrock drops itself. */
     @Inject(method = "playerDestroy", at = @At("TAIL"))
-    private void oad2$worldbreaker(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack destroyedWith, CallbackInfo ci) {
-        Worldbreaker.drop(level, pos, state);
+    private void oad2$worldbreaker(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack destroyedWith, CallbackInfo ci) {
+        if (level instanceof ServerLevel serverLevel) {
+            Worldbreaker.drop(serverLevel, pos, state);
+        }
     }
 }

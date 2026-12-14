@@ -7,6 +7,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import squidsword.oad2.research.Skyborne;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,9 +42,19 @@ public class Oad2Fabric implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> ResearchCommands.register(dispatcher));
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> ResearchMining.onBlockBroken(level, player, pos, state));
         ServerTickEvents.END_SERVER_TICK.register(OreVeins::tick);
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> OreVeins.onChunkLoad(level, chunk));
+        ServerChunkEvents.CHUNK_LOAD.register(OreVeins::onChunkLoad);
         ServerLifecycleEvents.SERVER_STOPPING.register(OreVeins::revertAll);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Oad1Import.onJoin(handler.getPlayer()));
+        EntityElytraEvents.CUSTOM.register((entity, tickElytra) -> {
+            ItemStack chestplate = entity.getItemBySlot(EquipmentSlot.CHEST);
+            if (!Skyborne.canGlide(chestplate)) {
+                return false;
+            }
+            if (tickElytra) {
+                Skyborne.flightTick(chestplate, entity, entity.getFallFlyingTicks());
+            }
+            return true;
+        });
         Oad2Common.init();
     }
 }

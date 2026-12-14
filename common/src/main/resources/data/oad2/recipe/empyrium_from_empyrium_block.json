@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "empyrium",
   "ingredients": [
-    "oad2:empyrium_block"
+    {
+      "item": "oad2:empyrium_block"
+    }
   ],
   "result": {
     "count": 9,

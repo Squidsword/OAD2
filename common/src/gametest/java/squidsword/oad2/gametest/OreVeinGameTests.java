@@ -45,11 +45,11 @@ public final class OreVeinGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         int[] mined = {0, 64, 512};
         int[][] sizes = new int[mined.length][ResearchDiscovery.MAX_VEIN_SIZE + 1];
-        ChunkPos start = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(-FAR, 0, 0));
+        ChunkPos start = new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(-FAR, 0, 0));
         for (int dx = 0; dx < 20; dx++) {
             for (int dz = 0; dz < 20; dz++) {
-                for (OreVeins.Vein vein : OreVeins.veins(helper.getLevel(), start.x() + dx, start.z() + dz)) {
-                    player.snapTo(Vec3.atBottomCenterOf(vein.origin()));
+                for (OreVeins.Vein vein : OreVeins.veins(helper.getLevel(), start.x + dx, start.z + dz)) {
+                    player.moveTo(Vec3.atBottomCenterOf(vein.origin()));
                     for (int i = 0; i < mined.length; i++) {
                         Services.PLATFORM.setResearch(player, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE).withMined(Oad2Tier.PINK_SAPPHIRE, mined[i]));
                         int index = i;
@@ -78,10 +78,10 @@ public final class OreVeinGameTests {
     @SuppressWarnings("removal")
     public static void airDiscardLeavesExposedBlocksStone(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ChunkPos start = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(FAR, 0, 0));
+        ChunkPos start = new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(FAR, 0, 0));
         Candidate vein = buriedVein(level, start);
-        level.setChunkForced(vein.chunk().x(), vein.chunk().z(), true);
-        LevelChunk chunk = level.getChunk(vein.chunk().x(), vein.chunk().z());
+        level.setChunkForced(vein.chunk().x, vein.chunk().z, true);
+        LevelChunk chunk = level.getChunk(vein.chunk().x, vein.chunk().z);
         BlockPos.betweenClosedStream(vein.min(), vein.max()).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
         BlockPos origin = vein.shape().getFirst();
         Direction open = Arrays.stream(Direction.values()).filter(side -> !vein.shape().contains(origin.relative(side))).findFirst().orElseThrow();
@@ -93,7 +93,7 @@ public final class OreVeinGameTests {
             research = research.discover(tier).withMined(tier, ResearchDiscovery.MAX_MINED);
         }
         Services.PLATFORM.setResearch(player, research);
-        player.snapTo(Vec3.atBottomCenterOf(vein.max().above(2)));
+        player.moveTo(Vec3.atBottomCenterOf(vein.max().above(2)));
 
         helper.runAfterDelay(45, () -> {
             Set<Long> discarded = Services.PLATFORM.getAirDiscarded(chunk).orElse(Set.of());
@@ -102,7 +102,7 @@ public final class OreVeinGameTests {
             helper.assertTrue(level.getBlockState(vein.shape().get(1)).is(Oad2Blocks.ORES.get(vein.tier())),
                     "The vein's second block became " + level.getBlockState(vein.shape().get(1)));
             player.connection.disconnect(Component.empty());
-            level.setChunkForced(vein.chunk().x(), vein.chunk().z(), false);
+            level.setChunkForced(vein.chunk().x, vein.chunk().z, false);
             helper.succeed();
         });
     }
@@ -114,13 +114,13 @@ public final class OreVeinGameTests {
     private static Candidate buriedVein(ServerLevel level, ChunkPos start) {
         for (int dx = 0; dx < 8; dx++) {
             for (int dz = 0; dz < 8; dz++) {
-                ChunkPos chunk = new ChunkPos(start.x() + dx, start.z() + dz);
-                for (OreVeins.Vein vein : OreVeins.veins(level, chunk.x(), chunk.z())) {
+                ChunkPos chunk = new ChunkPos(start.x + dx, start.z + dz);
+                for (OreVeins.Vein vein : OreVeins.veins(level, chunk.x, chunk.z)) {
                     Optional<Oad2Tier> tier = OreLanes.lane(vein.u());
                     List<BlockPos> shape = shape(vein);
                     BlockPos min = shape.stream().reduce(BlockPos::min).orElseThrow().offset(-1, -1, -1);
                     BlockPos max = shape.stream().reduce(BlockPos::max).orElseThrow().offset(1, 1, 1);
-                    if (vein.airDiscard() == 1 && tier.isPresent() && min.getY() >= level.getMinY() && inside(chunk, min) && inside(chunk, max)
+                    if (vein.airDiscard() == 1 && tier.isPresent() && min.getY() >= level.getMinBuildHeight() && inside(chunk, min) && inside(chunk, max)
                             && aloneIn(level, chunk, vein, min, max)) {
                         return new Candidate(chunk, tier.get(), shape, min, max);
                     }
@@ -131,14 +131,14 @@ public final class OreVeinGameTests {
     }
 
     private static boolean inside(ChunkPos chunk, BlockPos pos) {
-        return ChunkPos.containing(pos).equals(chunk);
+        return new ChunkPos(pos).equals(chunk);
     }
 
     private static boolean aloneIn(ServerLevel level, ChunkPos chunk, OreVeins.Vein vein, BlockPos min, BlockPos max) {
         BoundingBox box = BoundingBox.fromCorners(min, max);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                for (OreVeins.Vein other : OreVeins.veins(level, chunk.x() + dx, chunk.z() + dz)) {
+                for (OreVeins.Vein other : OreVeins.veins(level, chunk.x + dx, chunk.z + dz)) {
                     if (!other.equals(vein) && shape(other).stream().anyMatch(box::isInside)) {
                         return false;
                     }

@@ -1,18 +1,14 @@
 package squidsword.oad2.gametest;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.TestData;
-import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.gametest.framework.TestFunction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.registries.RegisterEvent;
 import squidsword.oad2.Constants;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -62,7 +58,6 @@ public class Oad2NeoForgeGameTests {
             Map.entry("barbed", ResearchGameTests::barbedSharpensThorns),
             Map.entry("salvage", ResearchGameTests::salvageRefundsSpentExperience),
             Map.entry("salvage_anvil", ResearchGameTests::salvageRecordsCarryThroughAnvils),
-            Map.entry("combat_spear", ResearchGameTests::combatResearchCoversSpears),
             Map.entry("upgrade_gem_cost", ResearchGameTests::upgradesCostTheTiersOwnGem),
             Map.entry("upgrade_free_in_creative", ResearchGameTests::creativeUpgradesAreFree),
             Map.entry("table_use_unlocks_research", ResearchGameTests::usingATableUnlocksResearch),
@@ -87,7 +82,6 @@ public class Oad2NeoForgeGameTests {
             Map.entry("marksman", ResearchGameTests::marksmanDrawsFaster),
             Map.entry("molten_stride", ResearchGameTests::moltenStrideSwimsLava),
             Map.entry("pink_sapphire_ore", ResearchGameTests::pinkSapphireOreNeedsNetherite),
-            Map.entry("second_wind", ResearchGameTests::secondWindSparesLungeHunger),
             Map.entry("molten_edge_flame", ResearchGameTests::moltenEdgeQuickensFlame),
             Map.entry("molten_crown", ResearchGameTests::moltenCrownBreaksFallingBlocks),
             Map.entry("herder", ResearchGameTests::herderTemptsFromThriceAsFar),
@@ -98,13 +92,12 @@ public class Oad2NeoForgeGameTests {
             Map.entry("air_discard", OreVeinGameTests::airDiscardLeavesExposedBlocksStone));
 
     public Oad2NeoForgeGameTests(IEventBus eventBus) {
-        eventBus.addListener(RegisterEvent.class, event -> event.register(Registries.TEST_FUNCTION,
-                helper -> TESTS.forEach((name, test) -> helper.register(Constants.id(name), test))));
-        eventBus.addListener(RegisterGameTestsEvent.class, event -> {
-            Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(Constants.id("default"));
-            TESTS.keySet().forEach(name -> event.registerTest(Constants.id(name), new FunctionGameTestInstance(
-                    ResourceKey.create(Registries.TEST_FUNCTION, Constants.id(name)),
-                    new TestData<>(environment, Constants.id("empty"), 100, 0, true))));
-        });
+        eventBus.addListener(RegisterGameTestsEvent.class, event -> event.register(Oad2NeoForgeGameTests.class));
+    }
+
+    @GameTestGenerator
+    public static Collection<TestFunction> tests() {
+        return TESTS.entrySet().stream().map(test -> new TestFunction(Constants.MOD_ID, Constants.MOD_ID + "." + test.getKey(),
+                Constants.id("empty").toString(), 100, 0, true, test.getValue())).toList();
     }
 }

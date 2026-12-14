@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "oad2:aetherite"
+    "#": {
+      "item": "oad2:aetherite"
+    }
   },
   "pattern": [
     "###",

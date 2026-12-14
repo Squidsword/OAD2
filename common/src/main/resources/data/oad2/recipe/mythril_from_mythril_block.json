@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "mythril",
   "ingredients": [
-    "oad2:mythril_block"
+    {
+      "item": "oad2:mythril_block"
+    }
   ],
   "result": {
     "count": 9,

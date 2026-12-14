@@ -8,19 +8,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.food.FoodData;
-import net.minecraft.world.item.enchantment.effects.ApplyExhaustion;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
@@ -37,6 +37,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.item.enchantment.effects.DamageItem;
 import squidsword.oad2.research.Barbed;
+import squidsword.oad2.research.MoltenCore;
+import net.minecraft.world.item.component.Unbreakable;
+import squidsword.oad2.research.Skyborne;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -45,12 +48,11 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.component.AttackRange;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
@@ -84,7 +86,6 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.equipment.EquipmentAssets;
 import squidsword.oad2.Constants;
 import java.util.Optional;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -107,7 +108,7 @@ import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.Deepdelve;
 import squidsword.oad2.research.Worldbreaker;
 import squidsword.oad2.registry.Oad2GameRules;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import squidsword.oad2.research.Defense;
 import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.Burrower;
@@ -123,7 +124,8 @@ import squidsword.oad2.research.Voidstep;
 /** Loader-neutral bodies for the research GameTests. Each loader registers them under its own GameTest API. */
 public final class ResearchGameTests {
 
-    private static final BlockPos BLOCK = BlockPos.ZERO;
+    // 1.21.1 counts test positions from the structure block, one below the structure.
+    private static final BlockPos BLOCK = BlockPos.ZERO.above();
     private static final int UNDYING_TRIALS = 8000;
     /** Enough to catch Bonus Ore a level off, 18% or 30%, nearly every run. */
     private static final int BONUS_ORE_TRIALS = 12_000;
@@ -173,9 +175,9 @@ public final class ResearchGameTests {
         helper.assertValueEqual(progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, eternium)), 0.0F, "Bedrock without research");
 
         GameRules rules = helper.getLevel().getGameRules();
-        rules.set(Oad2GameRules.BEDROCK_BREAKING, false, helper.getLevel().getServer());
+        rules.getRule(Oad2GameRules.BEDROCK_BREAKING).set(false, helper.getLevel().getServer());
         float disabled = progress(helper, player);
-        rules.set(Oad2GameRules.BEDROCK_BREAKING, true, helper.getLevel().getServer());
+        rules.getRule(Oad2GameRules.BEDROCK_BREAKING).set(true, helper.getLevel().getServer());
         helper.assertValueEqual(disabled, 0.0F, "Bedrock with the gamerule off");
 
         ServerPlayer miner = helper.makeMockServerPlayerInLevel();
@@ -211,7 +213,7 @@ public final class ResearchGameTests {
 
     private static boolean flameArrowHits(GameTestHelper helper, ResearchData research) {
         Player shooter = player(helper, research, EquipmentSlot.MAINHAND, Items.BOW);
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK);
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, BLOCK);
         Arrow arrow = new Arrow(helper.getLevel(), shooter, new ItemStack(Items.ARROW), shooter.getMainHandItem());
         new Ignite(LevelBasedValue.constant(100)).apply(helper.getLevel(), 1, new EnchantedItemInUse(shooter.getMainHandItem(), EquipmentSlot.MAINHAND, shooter), arrow, arrow.position());
         try {
@@ -229,7 +231,7 @@ public final class ResearchGameTests {
      * and loading ThrownEnderpearl proves the landing-damage mixin applied.
      */
     public static void voidstepCushionsEnderPearls(GameTestHelper helper) {
-        new ThrownEnderpearl(EntityTypes.ENDER_PEARL, helper.getLevel());
+        new ThrownEnderpearl(EntityType.ENDER_PEARL, helper.getLevel());
         ResearchData voidstep = research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.VOIDSTEP);
         for (Oad2Tier tier : Oad2Tier.values()) {
             Item boots = Oad2Items.ARMOR.get(tier).get(ArmorItem.Type.BOOTS);
@@ -285,12 +287,12 @@ public final class ResearchGameTests {
 
     private static ItemStack fortuned(GameTestHelper helper, Item item) {
         ItemStack stack = new ItemStack(item);
-        stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
+        stack.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FORTUNE), 3);
         return stack;
     }
 
     private static ItemStack fortuneBook(GameTestHelper helper, int level) {
-        return EnchantmentHelper.createBook(new EnchantmentInstance(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), level));
+        return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FORTUNE), level));
     }
 
     private static int anvilFortune(GameTestHelper helper, ResearchData research, ItemStack left, ItemStack right) {
@@ -301,7 +303,7 @@ public final class ResearchGameTests {
         anvil.getSlot(1).set(right);
         anvil.createResult();
         ItemStack result = anvil.getSlot(2).getItem();
-        var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+        var fortune = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FORTUNE);
         return EnchantmentHelper.getEnchantmentsForCrafting(result).getLevel(fortune);
     }
 
@@ -311,7 +313,7 @@ public final class ResearchGameTests {
         helper.assertTrue(sword == Oad2Items.TOOLS.get(Oad2Tier.BLACK_OPAL).get(Oad2ToolType.SWORD), "Netherite Opal Sword aliased to Black Opal");
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack stack = new ItemStack(sword);
-        stack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+        stack.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
         player.getEnderChestInventory().setItem(0, stack);
         Oad1Import.onJoin(player);
         ResearchData research = Services.PLATFORM.getResearch(player);
@@ -328,10 +330,10 @@ public final class ResearchGameTests {
     public static void skyborneCombinesAnElytra(GameTestHelper helper) {
         ResearchData skyborne = research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE);
         ItemStack aetherite = anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE)));
-        helper.assertTrue(aetherite.has(DataComponents.GLIDER), "Aetherite chestplate with Skyborne");
+        helper.assertTrue(Skyborne.isWinged(aetherite), "Aetherite chestplate with Skyborne");
         helper.assertTrue(anvilWithElytra(helper, ResearchData.EMPTY, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE))).isEmpty(),
                 "Aetherite chestplate without research");
-        helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.CHESTPLATE))).has(DataComponents.GLIDER),
+        helper.assertTrue(Skyborne.isWinged(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.EMPYRIUM).get(ArmorItem.Type.CHESTPLATE)))),
                 "Empyrium chestplate with Skyborne");
         helper.assertTrue(anvilWithElytra(helper, skyborne, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.CHESTPLATE))).isEmpty(),
                 "Mythril chestplate with Skyborne");
@@ -353,14 +355,13 @@ public final class ResearchGameTests {
     public static void skyborneSplitsAtAGrindstone(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack chestplate = new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE));
-        chestplate.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), 4);
+        chestplate.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.PROTECTION), 4);
         chestplate.set(DataComponents.CUSTOM_NAME, Component.literal("Wings"));
         chestplate.setDamageValue(10);
         GrindstoneMenu grindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
         grindstone.getSlot(1).set(anvilWithElytra(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE), chestplate));
         ItemStack split = grindstone.getSlot(2).getItem();
-        helper.assertFalse(split.has(DataComponents.GLIDER), "Split chestplate glides");
-        helper.assertValueEqual(split.get(DataComponents.EQUIPPABLE), chestplate.get(DataComponents.EQUIPPABLE), "Split chestplate equippable");
+        helper.assertFalse(Skyborne.isWinged(split), "Split chestplate glides");
         helper.assertTrue(split.isEnchanted(), "Split chestplate keeps its enchantments");
         helper.assertValueEqual(split.getHoverName(), chestplate.getHoverName(), "Split chestplate name");
         helper.assertValueEqual(split.getDamageValue(), 10, "Split chestplate damage");
@@ -370,7 +371,7 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** Smithing a winged Aetherite chestplate up to Empyrium shows Empyrium's wings. */
+    /** Smithing a winged Aetherite chestplate up to Empyrium keeps its wings. */
     public static void skyborneTierUpsKeepTheirWings(GameTestHelper helper) {
         ItemStack winged = anvilWithElytra(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.SKYBORNE),
                 new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.CHESTPLATE)));
@@ -379,9 +380,7 @@ public final class ResearchGameTests {
         smithing.getSlot(1).set(winged);
         smithing.getSlot(2).set(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.EMPYRIUM)));
         ItemStack empyrium = smithing.getSlot(3).getItem();
-        helper.assertTrue(empyrium.has(DataComponents.GLIDER), "Tiered-up chestplate glides");
-        helper.assertValueEqual(empyrium.get(DataComponents.EQUIPPABLE).assetId(), Optional.of(ResourceKey.create(EquipmentAssets.ROOT_ID, Constants.id("empyrium_winged"))),
-                "Tiered-up chestplate wings");
+        helper.assertTrue(Skyborne.isWinged(empyrium), "Tiered-up chestplate glides");
         helper.succeed();
     }
 
@@ -441,7 +440,7 @@ public final class ResearchGameTests {
         ItemStack torches = new ItemStack(Items.TORCH, carried);
         player.getInventory().setItem(20, torches);
         Vec3 feet = Vec3.atBottomCenterOf(helper.absolutePos(BLOCK.above()));
-        player.snapTo(feet.x, feet.y, feet.z, 0, 90);
+        player.moveTo(feet.x, feet.y, feet.z, 0, 90);
         Torchbearer.pick(player);
         return torches.getCount();
     }
@@ -457,7 +456,7 @@ public final class ResearchGameTests {
     private static int cookTime(GameTestHelper helper, ResearchData research, Item leggings) {
         helper.setBlock(BLOCK, Blocks.AIR);
         helper.setBlock(BLOCK, Blocks.FURNACE);
-        AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(BLOCK, AbstractFurnaceBlockEntity.class);
+        AbstractFurnaceBlockEntity furnace = (AbstractFurnaceBlockEntity) helper.getBlockEntity(BLOCK);
         Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
         player.containerMenu = furnace.createMenu(1, player.getInventory(), player);
         furnace.setItem(0, new ItemStack(Items.RAW_IRON));
@@ -504,14 +503,14 @@ public final class ResearchGameTests {
     private static int burnTime(GameTestHelper helper, ResearchData research, Item chestplate) {
         helper.setBlock(BLOCK, Blocks.AIR);
         helper.setBlock(BLOCK, Blocks.FURNACE);
-        AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(BLOCK, AbstractFurnaceBlockEntity.class);
+        AbstractFurnaceBlockEntity furnace = (AbstractFurnaceBlockEntity) helper.getBlockEntity(BLOCK);
         Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
         player.containerMenu = furnace.createMenu(1, player.getInventory(), player);
         furnace.setItem(0, new ItemStack(Items.RAW_IRON));
         furnace.setItem(1, new ItemStack(Items.COAL));
         BlockPos pos = helper.absolutePos(BLOCK);
         AbstractFurnaceBlockEntity.serverTick(helper.getLevel(), pos, helper.getLevel().getBlockState(pos), furnace);
-        return furnaceField(furnace, "litTotalTime");
+        return furnaceField(furnace, "litDuration");
     }
 
     private static int furnaceField(AbstractFurnaceBlockEntity furnace, String name) {
@@ -541,8 +540,8 @@ public final class ResearchGameTests {
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorItem.Type.BOOTS)));
         Entity lander = player;
         if (mounted) {
-            lander = helper.spawn(EntityTypes.PIG, BLOCK.above());
-            player.startRiding(lander, true, false);
+            lander = helper.spawn(EntityType.PIG, BLOCK.above());
+            player.startRiding(lander, true);
         }
         BlockPos pos = helper.absolutePos(BLOCK);
         Blocks.FARMLAND.fallOn(helper.getLevel(), helper.getLevel().getBlockState(pos), pos, lander, 10);
@@ -569,21 +568,21 @@ public final class ResearchGameTests {
 
     private static boolean bowTakesMending(GameTestHelper helper, ResearchData research) {
         Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.AIR);
-        var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var enchantments = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         ItemStack bow = new ItemStack(Items.BOW);
-        bow.enchant(enchantments.getOrThrow(Enchantments.INFINITY), 1);
+        bow.enchant(enchantments.getHolderOrThrow(Enchantments.INFINITY), 1);
         AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
         anvil.getSlot(0).set(bow);
-        anvil.getSlot(1).set(EnchantmentHelper.createBook(new EnchantmentInstance(enchantments.getOrThrow(Enchantments.MENDING), 1)));
+        anvil.getSlot(1).set(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantments.getHolderOrThrow(Enchantments.MENDING), 1)));
         anvil.createResult();
-        return EnchantmentHelper.getEnchantmentsForCrafting(anvil.getSlot(2).getItem()).getLevel(enchantments.getOrThrow(Enchantments.MENDING)) > 0;
+        return EnchantmentHelper.getEnchantmentsForCrafting(anvil.getSlot(2).getItem()).getLevel(enchantments.getHolderOrThrow(Enchantments.MENDING)) > 0;
     }
 
     /** Excavation's +1 gets its own research line, and an Efficiency II enchantment keeps its separate vanilla +5 line. */
     public static void enchantedEfficiencyKeepsItsVanillaLine(GameTestHelper helper) {
         Player player = player(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.EXCAVATION), EquipmentSlot.MAINHAND, Items.AIR);
         ItemStack pickaxe = new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE));
-        pickaxe.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 2);
+        pickaxe.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.EFFICIENCY), 2);
         List<String> lines = pickaxe.getTooltipLines(Item.TooltipContext.of(helper.getLevel()), player, TooltipFlag.NORMAL).stream().map(line -> line.getString().trim()).toList();
         helper.assertTrue(lines.contains("+5 Mining Efficiency"), "No vanilla Efficiency II line in " + lines);
         helper.assertTrue(lines.stream().anyMatch(line -> line.endsWith("+1 Efficiency") || line.equals("+1 Mining Efficiency")), "No researched +1 line in " + lines);
@@ -594,7 +593,7 @@ public final class ResearchGameTests {
         Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.BOW);
         ItemStack bow = new ItemStack(Items.BOW);
         if (infinity) {
-            bow.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), 1);
+            bow.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.INFINITY), 1);
         }
         ItemStack arrows = new ItemStack(arrow, 5);
         try {
@@ -638,9 +637,9 @@ public final class ResearchGameTests {
         Services.PLATFORM.setResearch(player, research);
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(leggings));
         Vec3 center = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK));
-        player.snapTo(center.add(1.5, 0, 0));
+        player.moveTo(center.add(1.5, 0, 0));
         player.setDeltaMovement(Vec3.ZERO);
-        helper.getLevel().explode(new LargeFireball(EntityTypes.FIREBALL, helper.getLevel()), center.x, center.y, center.z, 1, Level.ExplosionInteraction.NONE);
+        helper.getLevel().explode(new LargeFireball(EntityType.FIREBALL, helper.getLevel()), center.x, center.y, center.z, 1, Level.ExplosionInteraction.NONE);
         double push = player.getDeltaMovement().length();
         player.connection.disconnect(Component.empty());
         return push;
@@ -648,7 +647,7 @@ public final class ResearchGameTests {
 
     private static float damageTaken(GameTestHelper helper, Player player) {
         float before = player.getHealth();
-        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 10);
+        player.hurt(helper.getLevel().damageSources().generic(), 10);
         return before - player.getHealth();
     }
 
@@ -672,7 +671,7 @@ public final class ResearchGameTests {
             Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
             player.getRandom().setSeed(stats.nextSeed());
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
-            player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000);
+            player.hurt(helper.getLevel().damageSources().generic(), 1000);
             if (player.isDeadOrDying()) {
                 helper.fail("The totem didn't save the player");
             }
@@ -696,13 +695,7 @@ public final class ResearchGameTests {
     private static boolean sprints(GameTestHelper helper, ResearchData research, Item chestplate, int food) {
         Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
         player.getFoodData().setFoodLevel(food);
-        try {
-            Method hasEnoughFood = Player.class.getDeclaredMethod("hasEnoughFoodToDoExhaustiveManoeuvres");
-            hasEnoughFood.setAccessible(true);
-            return (boolean) hasEnoughFood.invoke(player);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
+        return food > 6 || MoltenCore.sprints(player);
     }
 
     /** Symbiosis links the best pickaxe and shovel: each block type is mined by its linked tool, with its speed, harvest level, enchantments and durability. */
@@ -713,7 +706,7 @@ public final class ResearchGameTests {
         BlockState dirt = Blocks.DIRT.defaultBlockState();
         BlockState stone = Blocks.STONE.defaultBlockState();
         ItemStack efficient = new ItemStack(shovel);
-        efficient.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 5);
+        efficient.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.EFFICIENCY), 5);
         Player holdingPickaxe = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, pickaxe);
 
         Player withoutResearch = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, pickaxe);
@@ -741,7 +734,7 @@ public final class ResearchGameTests {
         Services.PLATFORM.setResearch(breaker, symbiosis);
         breaker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(shovel));
         ItemStack silky = new ItemStack(pickaxe);
-        silky.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        silky.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SILK_TOUCH), 1);
         breaker.getInventory().setItem(1, silky);
         breaker.gameMode.destroyBlock(helper.absolutePos(BLOCK));
         breaker.connection.disconnect(Component.empty());
@@ -796,7 +789,7 @@ public final class ResearchGameTests {
         Player player = player(helper, research, EquipmentSlot.FEET, boots);
         player.giveExperienceLevels(30);
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
-        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1);
+        sword.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SHARPNESS), 1);
         player.onEnchantmentPerformed(sword, 3);
         GrindstoneMenu grindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
         grindstone.getSlot(0).set(sword);
@@ -824,7 +817,7 @@ public final class ResearchGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         sword.set(Oad2Components.EXPERIENCE_SPENT, 100);
-        ItemStack book = EnchantmentHelper.createBook(new EnchantmentInstance(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1));
+        ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SHARPNESS), 1));
         book.set(Oad2Components.EXPERIENCE_SPENT, 50);
         AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
         anvil.getSlot(0).set(sword);
@@ -878,8 +871,8 @@ public final class ResearchGameTests {
     private static int thornsWear(GameTestHelper helper, ResearchData research, Item chestplate) {
         Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
         ItemStack worn = player.getItemBySlot(EquipmentSlot.CHEST);
-        worn.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.THORNS), 3);
-        Pig attacker = helper.spawn(EntityTypes.PIG, BLOCK.above());
+        worn.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.THORNS), 3);
+        Pig attacker = helper.spawn(EntityType.PIG, BLOCK.above());
         new DamageItem(LevelBasedValue.constant(2)).apply(helper.getLevel(), 3, new EnchantedItemInUse(worn, EquipmentSlot.CHEST, player), attacker, attacker.position());
         attacker.discard();
         return worn.getDamageValue();
@@ -887,9 +880,9 @@ public final class ResearchGameTests {
 
     private static float thornsDealt(GameTestHelper helper, ResearchData research, Item chestplate) {
         Player player = player(helper, research, EquipmentSlot.CHEST, chestplate);
-        Pig pig = helper.spawn(EntityTypes.PIG, BLOCK.above());
+        Pig pig = helper.spawn(EntityType.PIG, BLOCK.above());
         float before = pig.getHealth();
-        pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().thorns(player), 2.0F);
+        pig.hurt(helper.getLevel().damageSources().thorns(player), 2.0F);
         float dealt = before - pig.getHealth();
         pig.discard();
         return dealt;
@@ -910,8 +903,8 @@ public final class ResearchGameTests {
         player.setGameMode(GameType.SURVIVAL);
         Services.PLATFORM.setResearch(player, research);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(helmet));
-        player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK)));
-        Phantom phantom = helper.spawn(EntityTypes.PHANTOM, BLOCK.above(6));
+        player.moveTo(helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK)));
+        Phantom phantom = helper.spawn(EntityType.PHANTOM, BLOCK.above(6));
         try {
             Field field = Mob.class.getDeclaredField("targetSelector");
             field.setAccessible(true);
@@ -1020,7 +1013,7 @@ public final class ResearchGameTests {
         Services.PLATFORM.setResearch(player, ResearchData.EMPTY);
         ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
         if (silkTouch) {
-            pickaxe.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+            pickaxe.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.SILK_TOUCH), 1);
         }
         player.setItemSlot(EquipmentSlot.MAINHAND, pickaxe);
         return player;
@@ -1075,35 +1068,17 @@ public final class ResearchGameTests {
         Services.PLATFORM.setResearch(player, research);
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(leggings));
         Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
-        player.snapTo(feet);
+        player.moveTo(feet);
         ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), feet.x + 10, feet.y, feet.z, 1);
         orb.setDeltaMovement(Vec3.ZERO);
+        // The level counts ticks before ticking, and an orb scans for players on its first.
+        orb.tickCount = 1;
         orb.tick();
         double pull = -orb.getDeltaMovement().x;
         orb.discard();
         player.connection.disconnect(Component.empty());
         return pull;
     }
-
-    /** Combat research reaches an OAD2 spear: its attack damage, the interaction range, and the spear's own attack range. */
-    public static void combatResearchCoversSpears(GameTestHelper helper) {
-        ResearchData research = research(Oad2Tier.MYTHRIL, ResearchUpgrade.COMBAT);
-        Item spear = tool(Oad2Tier.MYTHRIL, Oad2ToolType.SPEAR);
-        Player base = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, spear);
-        Player researched = player(helper, research, EquipmentSlot.MAINHAND, spear);
-        Oad2Bonuses.refresh(base);
-        Oad2Bonuses.refresh(researched);
-
-        double damage = research.value(ResearchUpgrade.COMBAT, 0, Oad2Tier.MYTHRIL);
-        double reach = research.value(ResearchUpgrade.COMBAT, 1, Oad2Tier.MYTHRIL);
-        helper.assertValueEqual(researched.getAttributeValue(Attributes.ATTACK_DAMAGE), base.getAttributeValue(Attributes.ATTACK_DAMAGE) + damage, "Spear attack damage");
-        helper.assertValueEqual(researched.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE),
-                base.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) + reach, "Entity interaction range");
-        AttackRange range = new ItemStack(spear).get(DataComponents.ATTACK_RANGE);
-        helper.assertValueEqual(range.effectiveMaxRange(researched), range.effectiveMaxRange(base) + (float) reach, "Spear max reach");
-        helper.succeed();
-    }
-
     /** An upgrade costs its previous material plus its gem cost in the tier's own gem: one short and nothing is taken, with them both are. */
     public static void upgradesCostTheTiersOwnGem(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -1239,7 +1214,7 @@ public final class ResearchGameTests {
      * digs 6 faster from base speed alone, with no mining efficiency of its own.
      */
     public static void netheriteBonusesAreBuiltIn(GameTestHelper helper) {
-        Map<Oad2ToolType, Item> netherite = Map.of(Oad2ToolType.SWORD, Items.NETHERITE_SWORD, Oad2ToolType.SPEAR, Items.NETHERITE_SPEAR, Oad2ToolType.PICKAXE, Items.NETHERITE_PICKAXE);
+        Map<Oad2ToolType, Item> netherite = Map.of(Oad2ToolType.SWORD, Items.NETHERITE_SWORD, Oad2ToolType.PICKAXE, Items.NETHERITE_PICKAXE);
         netherite.forEach((type, counterpart) -> {
             Player base = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, counterpart);
             Player holding = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, type));
@@ -1290,7 +1265,7 @@ public final class ResearchGameTests {
     /** Cactus damage goes through armor, unlike generic damage, and isn't scaled by difficulty. */
     private static float armoredDamage(GameTestHelper helper, Player player) {
         float before = player.getHealth();
-        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().cactus(), 10);
+        player.hurt(helper.getLevel().damageSources().cactus(), 10);
         return before - player.getHealth();
     }
 
@@ -1371,13 +1346,13 @@ public final class ResearchGameTests {
 
     private static float taken(GameTestHelper helper, Player defender, float hit) {
         float before = defender.getHealth();
-        defender.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(helper.makeMockPlayer(GameType.SURVIVAL)), hit);
+        defender.hurt(helper.getLevel().damageSources().playerAttack(helper.makeMockPlayer(GameType.SURVIVAL)), hit);
         return before - defender.getHealth();
     }
 
     /**
      * Attack reach comes from the held weapon and block reach from the best digging tool carried, each counting research up to its own tier.
-     * A held Pink Sapphire spear gives two levels of attack reach, a carried Mythril sword adds nothing, and an Aetherite pickaxe gives eight levels of block reach.
+     * A held Pink Sapphire sword gives two levels of attack reach, a carried Mythril sword adds nothing, and an Aetherite pickaxe gives eight levels of block reach.
      */
     public static void reachFollowsHeldWeaponAndCarriedTools(GameTestHelper helper) {
         Player base = carrying(helper, ResearchData.EMPTY);
@@ -1386,13 +1361,11 @@ public final class ResearchGameTests {
                 0.2F * 2, "Entity reach");
         assertNear(helper, (float) (researched.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) - base.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE)),
                 0.2F * 8, "Block reach");
-        AttackRange range = base.getMainHandItem().get(DataComponents.ATTACK_RANGE);
-        assertNear(helper, range.effectiveMaxRange(researched) - range.effectiveMaxRange(base), 0.2F * 2, "Spear reach");
         helper.succeed();
     }
 
     private static Player carrying(GameTestHelper helper, ResearchData research) {
-        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SPEAR));
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SWORD));
         player.getInventory().setItem(9, new ItemStack(tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD)));
         player.getInventory().setItem(10, new ItemStack(tool(Oad2Tier.AETHERITE, Oad2ToolType.PICKAXE)));
         player.getInventory().setItem(11, new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SHOVEL)));
@@ -1416,14 +1389,14 @@ public final class ResearchGameTests {
 
     private static boolean resendsVelocity(GameTestHelper helper, ResearchData research, Item leggings, DamageSource source) {
         Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
-        player.hurtServer(helper.getLevel(), source, 1);
-        return player.syncVelocity;
+        player.hurt(source, 1);
+        return player.hurtMarked;
     }
 
     private static double fireballPushes(GameTestHelper helper, ResearchData research, Item leggings) {
         Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
         SmallFireball fireball = new SmallFireball(helper.getLevel(), 0, 0, 0, new Vec3(1, 0, 0));
-        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fireball(fireball, null), 1);
+        player.hurt(helper.getLevel().damageSources().fireball(fireball, null), 1);
         return player.getDeltaMovement().horizontalDistance();
     }
 
@@ -1485,7 +1458,7 @@ public final class ResearchGameTests {
     public static void kinshipBefriendsOnTheFirstTry(GameTestHelper helper) {
         Player player = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP), EquipmentSlot.CHEST, Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.CHESTPLATE));
         for (int i = 0; i < 20; i++) {
-            Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, BLOCK.above());
+            Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, BLOCK.above());
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE));
             wolf.mobInteract(player, InteractionHand.MAIN_HAND);
             helper.assertTrue(wolf.isTame(), "A wolf refused a Kinship player's first bone");
@@ -1521,7 +1494,7 @@ public final class ResearchGameTests {
     private static AbstractArrow shoot(GameTestHelper helper, ResearchData research, int ticks) {
         Player player = archer(helper, research);
         Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
-        player.snapTo(feet.x, feet.y, feet.z, 0, 0);
+        player.moveTo(feet.x, feet.y, feet.z, 0, 0);
         ItemStack bow = player.getMainHandItem();
         bow.releaseUsing(helper.getLevel(), player, bow.getUseDuration(player) - ticks);
         AbstractArrow arrow = helper.getLevel().getEntitiesOfClass(AbstractArrow.class, new AABB(feet, feet).inflate(4)).getFirst();
@@ -1535,6 +1508,7 @@ public final class ResearchGameTests {
      */
     public static void moltenStrideSwimsLava(GameTestHelper helper) {
         helper.setBlock(BLOCK, Blocks.STONE);
+        helper.setBlock(BLOCK.above(), Blocks.LAVA);
         assertNear(helper, lavaStride(helper, ResearchData.EMPTY), 0.02F * 0.5F, "Stride without research");
         assertNear(helper, lavaStride(helper, research(Oad2Tier.EMPYRIUM, ResearchUpgrade.MOLTEN_STRIDE)), 0.1F * 0.54600006F, "Molten Stride");
         helper.succeed();
@@ -1548,16 +1522,12 @@ public final class ResearchGameTests {
         equip(player);
         player.setSpeed((float) player.getAttributeValue(Attributes.MOVEMENT_SPEED));
         Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
-        player.snapTo(feet.x, feet.y, feet.z, 0, 0);
+        player.moveTo(feet.x, feet.y, feet.z, 0, 0);
         player.setOnGround(true);
+        // A base tick reads the lava around the player, which travel needs to take its lava branch.
+        player.baseTick();
         player.setDeltaMovement(0, -0.1, 0);
-        try {
-            Method travelInLava = LivingEntity.class.getDeclaredMethod("travelInLava", Vec3.class, double.class, boolean.class, double.class);
-            travelInLava.setAccessible(true);
-            travelInLava.invoke(player, new Vec3(0, 0, 1), player.getGravity(), true, player.getY());
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
+        player.travel(new Vec3(0, 0, 1));
         return (float) player.getDeltaMovement().z;
     }
 
@@ -1571,7 +1541,7 @@ public final class ResearchGameTests {
         helper.assertFalse(cowTempted(helper, ResearchData.EMPTY), "A cow followed a plain player from 25 blocks");
         helper.assertTrue(cowTempted(helper, herder), "A cow ignored a Herder player 25 blocks away");
 
-        Goat goat = helper.spawnWithNoFreeWill(EntityTypes.GOAT, BLOCK);
+        Goat goat = helper.spawnWithNoFreeWill(EntityType.GOAT, BLOCK);
         ServerPlayer far = tempter(helper, ResearchData.EMPTY, goat, 25);
         helper.assertTrue(goatTempter(helper, goat).isEmpty(), "A goat followed a plain player from 25 blocks");
         far.connection.disconnect(Component.empty());
@@ -1593,24 +1563,6 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    public static void secondWindSparesLungeHunger(GameTestHelper helper) {
-        helper.assertValueEqual(lungeExhaustion(helper, ResearchData.EMPTY), 12F, "Lunge III without research");
-        helper.assertValueEqual(lungeExhaustion(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.SECOND_WIND)), 0F, "Lunge III with Second Wind");
-        helper.succeed();
-    }
-
-    private static float lungeExhaustion(GameTestHelper helper, ResearchData research) {
-        Player player = player(helper, research, EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, Oad2ToolType.SPEAR));
-        new ApplyExhaustion(LevelBasedValue.perLevel(4)).apply(helper.getLevel(), 3, new EnchantedItemInUse(player.getMainHandItem(), EquipmentSlot.MAINHAND, player), player, player.position());
-        try {
-            Field exhaustion = FoodData.class.getDeclaredField("exhaustionLevel");
-            exhaustion.setAccessible(true);
-            return exhaustion.getFloat(player.getFoodData());
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
     /** Gravel falling onto a researched player in an Eternium helmet drops as an item; without research it lands on them as a block. */
     public static void moltenCrownBreaksFallingBlocks(GameTestHelper helper) {
         helper.assertTrue(gravelLandsOn(helper, ResearchData.EMPTY), "Gravel didn't land without research");
@@ -1625,7 +1577,7 @@ public final class ResearchGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, research);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.ETERNIUM).get(ArmorItem.Type.HELMET)));
-        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(BLOCK)));
+        player.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(BLOCK)));
         FallingBlockEntity gravel = FallingBlockEntity.fall(helper.getLevel(), helper.absolutePos(BLOCK.above(3)), Blocks.GRAVEL.defaultBlockState());
         for (int tick = 0; tick < 40 && gravel.isAlive(); tick++) {
             gravel.tick();
@@ -1637,16 +1589,20 @@ public final class ResearchGameTests {
     /** Spawned with free will, since that's what keeps its goals. */
     @SuppressWarnings("removal")
     private static boolean cowTempted(GameTestHelper helper, ResearchData research) {
-        Cow cow = helper.spawn(EntityTypes.COW, BLOCK);
+        Cow cow = helper.spawn(EntityType.COW, BLOCK);
         ServerPlayer player = tempter(helper, research, cow, 25);
-        boolean tempted = cow.getGoalSelector().getAvailableGoals().stream().filter(goal -> goal.getGoal() instanceof TemptGoal).findFirst().orElseThrow().canUse();
+        boolean tempted = cow.goalSelector.getAvailableGoals().stream().filter(goal -> goal.getGoal() instanceof TemptGoal).findFirst().orElseThrow().canUse();
         cow.discard();
         player.connection.disconnect(Component.empty());
         return tempted;
     }
 
     private static Optional<Player> goatTempter(GameTestHelper helper, Goat goat) {
-        SensorType.FOOD_TEMPTATIONS.create().tick(helper.getLevel(), goat);
+        // A new sensor waits a random part of its scan rate before its first scan.
+        var sensor = SensorType.GOAT_TEMPTATIONS.create();
+        for (int tick = 0; tick < 20; tick++) {
+            sensor.tick(helper.getLevel(), goat);
+        }
         return goat.getBrain().getMemory(MemoryModuleType.TEMPTING_PLAYER);
     }
 
@@ -1656,7 +1612,7 @@ public final class ResearchGameTests {
         Services.PLATFORM.setResearch(player, research);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.HELMET)));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
-        player.snapTo(animal.position().add(distance, 0, 0));
+        player.moveTo(animal.position().add(distance, 0, 0));
         return player;
     }
 
@@ -1673,10 +1629,10 @@ public final class ResearchGameTests {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorItem.Type.CHESTPLATE);
         Player owner = player(helper, research, EquipmentSlot.CHEST, chestplate);
         Player attacker = byOwner ? owner : player(helper, research, EquipmentSlot.CHEST, chestplate);
-        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, BLOCK.above());
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, BLOCK.above());
         wolf.tame(owner);
         float before = wolf.getHealth();
-        wolf.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(attacker), 2.0F);
+        wolf.hurt(helper.getLevel().damageSources().playerAttack(attacker), 2.0F);
         float dealt = before - wolf.getHealth();
         wolf.discard();
         return dealt;
@@ -1711,7 +1667,7 @@ public final class ResearchGameTests {
         Services.PLATFORM.setResearch(player, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(leggings));
         Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
-        player.snapTo(feet);
+        player.moveTo(feet);
         double distance = Math.sqrt(10 * 10 + player.getEyeHeight() / 2 * player.getEyeHeight() / 2);
         double expected = 10 / distance * Math.pow(1 - distance / Siphon.RANGE, 2) * 0.1;
         assertNear(helper, (float) followPull(helper, feet.add(10, 0, 0)), (float) expected, "Pull at 10 blocks");
@@ -1723,15 +1679,12 @@ public final class ResearchGameTests {
     private static double followPull(GameTestHelper helper, Vec3 at) {
         ExperienceOrb orb = new ExperienceOrb(helper.getLevel(), at.x, at.y, at.z, 1);
         orb.setDeltaMovement(Vec3.ZERO);
-        try {
-            Method follow = ExperienceOrb.class.getDeclaredMethod("followNearbyPlayer");
-            follow.setAccessible(true);
-            follow.invoke(orb);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
+        // The level counts ticks before ticking, and an orb scans for players on its first.
+        orb.tickCount = 1;
+        orb.tick();
         orb.discard();
-        return -orb.getDeltaMovement().x;
+        // One tick scans for a player, pulls, then applies air drag.
+        return -orb.getDeltaMovement().x / 0.98;
     }
 
     /** Every upgrade maxed at every tier, as a late game player would have it. */
@@ -1759,7 +1712,7 @@ public final class ResearchGameTests {
 
     /** A pig with 100 health, so no hit kills it. */
     private static Pig toughPig(GameTestHelper helper) {
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK.above());
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, BLOCK.above());
         pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
         pig.setHealth(100);
         return pig;
@@ -1804,7 +1757,7 @@ public final class ResearchGameTests {
     }
 
     private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
-        return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+        return helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key);
     }
 
     private static void assertNear(GameTestHelper helper, float actual, float expected, String label) {
@@ -1816,7 +1769,7 @@ public final class ResearchGameTests {
     }
 
     private static Pig ignitedPig(GameTestHelper helper, Player attacker, Item sword) {
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, BLOCK);
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, BLOCK);
         new Ignite(LevelBasedValue.perLevel(4)).apply(helper.getLevel(), 1, new EnchantedItemInUse(new ItemStack(sword), EquipmentSlot.MAINHAND, attacker, stack -> {
         }), pig, pig.position());
         return pig;
@@ -1870,7 +1823,7 @@ public final class ResearchGameTests {
     private static Optional<ItemStack> craftTemplate(GameTestHelper helper, Oad2Tier tier, Item base) {
         ItemStack gem = new ItemStack(Oad2Items.MATERIALS.get(tier));
         CraftingInput input = CraftingInput.of(3, 3, List.of(gem, new ItemStack(base), gem, gem, new ItemStack(Items.COBBLED_DEEPSLATE), gem, gem, gem, gem));
-        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input));
+        return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input, helper.getLevel().registryAccess()));
     }
 
     private static Item tool(Oad2Tier tier, Oad2ToolType type) {

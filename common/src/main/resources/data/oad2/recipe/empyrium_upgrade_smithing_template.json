@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#oad2:empyrium_tool_materials",
-    "C": "minecraft:cobbled_deepslate",
-    "S": "oad2:aetherite_upgrade_smithing_template"
+    "#": {
+      "tag": "oad2:empyrium_tool_materials"
+    },
+    "C": {
+      "item": "minecraft:cobbled_deepslate"
+    },
+    "S": {
+      "item": "oad2:aetherite_upgrade_smithing_template"
+    }
   },
   "pattern": [
     "#S#",

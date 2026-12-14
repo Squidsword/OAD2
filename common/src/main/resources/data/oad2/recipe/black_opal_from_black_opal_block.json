@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "black_opal",
   "ingredients": [
-    "oad2:black_opal_block"
+    {
+      "item": "oad2:black_opal_block"
+    }
   ],
   "result": {
     "count": 9,

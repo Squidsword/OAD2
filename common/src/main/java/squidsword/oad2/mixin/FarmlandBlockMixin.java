@@ -19,7 +19,7 @@ public abstract class FarmlandBlockMixin {
     /** Soft Landing: the player lands on farmland without trampling it. */
     @WrapWithCondition(method = "fallOn", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/FarmBlock;turnToDirt(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"))
-    private boolean oad2$softLanding(FarmBlock self, Entity entity, BlockState state, Level level, BlockPos pos) {
+    private boolean oad2$softLanding(Entity entity, BlockState state, Level level, BlockPos pos) {
         return !SoftLanding.protects(entity);
     }
 

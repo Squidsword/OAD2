@@ -21,7 +21,7 @@ public final class Kinship {
 
     /** Covers melee, sweeps and projectiles, since they all name the owner as the damage's entity. */
     public static boolean sparesPet(LivingEntity pet, DamageSource source) {
-        return pet instanceof OwnableEntity ownable && source.getEntity() instanceof Player owner && ownable.getOwner() == owner && active(owner);
+        return pet instanceof OwnableEntity ownable && source.getEntity() instanceof Player owner && owner.getUUID().equals(ownable.getOwnerUUID()) && active(owner);
     }
 
     private static boolean active(Entity tamer) {

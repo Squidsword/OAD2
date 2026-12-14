@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.world.item.CreativeModeTab;
 
 public class FabricPlatformHelper implements IPlatformHelper {
@@ -50,7 +50,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public CreativeModeTab.Builder creativeTabBuilder() {
-        return FabricCreativeModeTab.builder();
+        return FabricItemGroup.builder();
     }
 
     @Override
@@ -102,7 +102,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
         Set<Long> positions = new HashSet<>(chunk.getAttachedOrCreate(type));
         if (marked ? positions.add(pos.asLong()) : positions.remove(pos.asLong())) {
             chunk.setAttached(type, Set.copyOf(positions));
-            chunk.markUnsaved();
+            chunk.setUnsaved(true);
         }
     }
 
@@ -121,7 +121,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
             return;
         }
         chunk.setAttached(SOIL, Map.copyOf(soil));
-        chunk.markUnsaved();
+        chunk.setUnsaved(true);
     }
 
     private static Map<String, Float> soil(LevelChunk chunk) {
@@ -136,6 +136,6 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
         chunk.setAttached(AIR_DISCARDED, Set.copyOf(positions));
-        chunk.markUnsaved();
+        chunk.setUnsaved(true);
     }
 }

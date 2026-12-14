@@ -16,29 +16,31 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.network.payload.SyncAttachmentsPayload;
 import net.minecraft.world.item.CreativeModeTab;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
     public static final AttachmentType<Map<String, Float>> SOIL = AttachmentType.<Map<String, Float>>builder(() -> Map.of())
-            .serialize(Codec.unboundedMap(Codec.STRING, Codec.FLOAT).fieldOf("soil"))
+            .serialize(Codec.unboundedMap(Codec.STRING, Codec.FLOAT))
             .build();
     public static final AttachmentType<Set<Long>> PLACED_ORES = AttachmentType.<Set<Long>>builder(() -> Set.of())
-            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
+            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf))
             .build();
     public static final AttachmentType<Set<Long>> EVERLIT_TORCHES = AttachmentType.<Set<Long>>builder(() -> Set.of())
-            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
+            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf))
             .build();
     public static final AttachmentType<Set<Long>> HYDRATED_SOIL = AttachmentType.<Set<Long>>builder(() -> Set.of())
-            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
+            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf))
             .build();
     public static final AttachmentType<Set<Long>> AIR_DISCARDED = AttachmentType.<Set<Long>>builder(() -> Set.of())
-            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf).fieldOf("positions"))
+            .serialize(Codec.LONG.listOf().<Set<Long>>xmap(Set::copyOf, List::copyOf))
             .build();
     public static final AttachmentType<ResearchData> RESEARCH = AttachmentType.builder(() -> ResearchData.EMPTY)
-            .serialize(ResearchData.MAP_CODEC)
+            .serialize(ResearchData.MAP_CODEC.codec())
             .copyOnDeath()
-            .sync((holder, to) -> holder == to, ResearchData.STREAM_CODEC)
+            // Later NeoForge skips connections without the channel itself, like GameTest mock players.
+            .sync((holder, to) -> holder == to && to.connection.hasChannel(SyncAttachmentsPayload.TYPE), ResearchData.STREAM_CODEC)
             .build();
 
     @Override
@@ -106,7 +108,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
         Set<Long> positions = new HashSet<>(chunk.getData(type));
         if (marked ? positions.add(pos.asLong()) : positions.remove(pos.asLong())) {
             chunk.setData(type, Set.copyOf(positions));
-            chunk.markUnsaved();
+            chunk.setUnsaved(true);
         }
     }
 
@@ -125,7 +127,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
             return;
         }
         chunk.setData(SOIL, Map.copyOf(soil));
-        chunk.markUnsaved();
+        chunk.setUnsaved(true);
     }
 
     private static Map<String, Float> soil(LevelChunk chunk) {
@@ -140,6 +142,6 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
         chunk.setData(AIR_DISCARDED, Set.copyOf(positions));
-        chunk.markUnsaved();
+        chunk.setUnsaved(true);
     }
 }

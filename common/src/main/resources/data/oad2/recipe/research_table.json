@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:book",
-    "D": "minecraft:diamond",
-    "T": "minecraft:crafting_table",
-    "S": "minecraft:cobbled_deepslate"
+    "B": {
+      "item": "minecraft:book"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    },
+    "S": {
+      "item": "minecraft:cobbled_deepslate"
+    }
   },
   "pattern": [
     "BBB",

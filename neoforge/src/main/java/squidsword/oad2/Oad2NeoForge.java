@@ -12,7 +12,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -61,15 +62,15 @@ public class Oad2NeoForge {
         NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Pre.class, event -> event.setNewDamage(ResearchDamage.reduce(event.getEntity(), event.getNewDamage())));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> Oad2Tooltips.modify(event.getItemStack(), event.getToolTip(), event.getEntity()));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> ResearchCommands.register(event.getDispatcher()));
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BreakBlockEvent.class, event -> {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockEvent.BreakEvent.class, event -> {
             if (!event.isCanceled()) {
                 ResearchMining.onBlockBroken((Level) event.getLevel(), event.getPlayer(), event.getPos(), event.getState());
             }
         });
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, event -> OreVeins.tick(event.getServer()));
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, event -> {
-            if (event.getLevel() instanceof ServerLevel level) {
-                OreVeins.onChunkLoad(level, event.getChunk());
+            if (event.getLevel() instanceof ServerLevel level && event.getChunk() instanceof LevelChunk chunk) {
+                OreVeins.onChunkLoad(level, chunk);
             }
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> Oad1Import.onJoin(event.getEntity()));

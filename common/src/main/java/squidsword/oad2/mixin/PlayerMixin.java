@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squidsword.oad2.research.Burrower;
 import squidsword.oad2.research.Salvage;
-import squidsword.oad2.research.MoltenCore;
 import squidsword.oad2.research.Siphon;
 import squidsword.oad2.research.Symbiosis;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -34,12 +33,6 @@ public abstract class PlayerMixin {
         return Burrower.speed((Player) (Object) this, speed);
     }
 
-    /** Molten Core: hunger no longer stops the player sprinting. Vanilla checks this only on the client, which then tells the server. */
-    @ModifyReturnValue(method = "hasEnoughFoodToDoExhaustiveManoeuvres", at = @At("RETURN"))
-    private boolean oad2$moltenCore(boolean enough) {
-        return enough || MoltenCore.sprints((Player) (Object) this);
-    }
-
     /** Salvage: the enchanting table's levels go on the item's record. Books carry it when they become enchanted books. */
     @Inject(method = "onEnchantmentPerformed", at = @At("HEAD"))
     private void oad2$recordEnchanting(ItemStack stack, int levels, CallbackInfo ci) {
@@ -55,26 +48,30 @@ public abstract class PlayerMixin {
         }
     }
 
-    /** Symbiosis: pickaxe and shovel blocks are mined and harvested with the linked tool. NeoForge's harvest check starts from this overload. */
-    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
-            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F",
-            "hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z"},
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getSelectedItem()Lnet/minecraft/world/item/ItemStack;"))
+    /** Symbiosis: pickaxe and shovel blocks are mined with the linked tool. NeoForge moves the body into getDigSpeed. */
+    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F", "getDigSpeed"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F"))
+    private float oad2$symbiosisSpeed(float speed, @Local(argsOnly = true) BlockState state) {
+        ItemStack tool = Symbiosis.tool((Player) (Object) this, state);
+        return tool == ((Player) (Object) this).getMainHandItem() ? speed : tool.getDestroySpeed(state);
+    }
+
+    /** Symbiosis: and harvested with it. NeoForge's harvest check starts from this method. */
+    @ModifyExpressionValue(method = "hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getSelected()Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack oad2$symbiosisTool(ItemStack held, @Local(argsOnly = true) BlockState state) {
         return Symbiosis.tool((Player) (Object) this, state);
     }
 
     /** Symbiosis: the linked tool's mining efficiency stands in for the held tool's. */
-    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
-            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"},
+    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F", "getDigSpeed"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D", ordinal = 0))
     private double oad2$symbiosisEfficiency(double efficiency, @Local(argsOnly = true) BlockState state) {
         return Symbiosis.efficiency((Player) (Object) this, state, efficiency);
     }
 
-    /** Weightless: mining off the ground skips vanilla's 5x slowdown. NeoForge moves the body into the two-argument overload. */
-    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
-            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"},
+    /** Weightless: mining off the ground skips vanilla's 5x slowdown. NeoForge moves the body into getDigSpeed. */
+    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F", "getDigSpeed"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z"))
     private boolean oad2$weightless(boolean onGround) {
         return Weightless.grounded((Player) (Object) this, onGround);
