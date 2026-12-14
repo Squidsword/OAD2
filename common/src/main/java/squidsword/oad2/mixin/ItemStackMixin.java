@@ -9,6 +9,8 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -18,13 +20,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import squidsword.oad2.Constants;
+import squidsword.oad2.Oad1Import;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.tooltip.Oad2Tooltips;
 import squidsword.oad2.registry.Oad2Items;
@@ -84,6 +90,12 @@ public abstract class ItemStackMixin {
                     new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE),
                     Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers())));
         }
+    }
+
+    /** OAD1 import: Unbreakable comes off OAD2 items a player carries. */
+    @Inject(method = "inventoryTick", at = @At("HEAD"))
+    private void oad2$stripUnbreakable(Level level, Entity owner, @Nullable EquipmentSlot slot, CallbackInfo ci) {
+        Oad1Import.stripUnbreakable((ItemStack) (Object) this);
     }
 
     /** Gourmand: chewing particles and sounds keep pace with the shorter meal. */

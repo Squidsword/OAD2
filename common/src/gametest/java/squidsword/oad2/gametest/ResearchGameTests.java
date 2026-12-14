@@ -304,7 +304,7 @@ public final class ResearchGameTests {
         return EnchantmentHelper.getEnchantmentsForCrafting(result).getLevel(fortune);
     }
 
-    /** OAD1's Netherite Opal loads as Black Opal, and joining with it maxes Pink Sapphire and Black Opal and strips Unbreakable. */
+    /** OAD1's Netherite Opal loads as Black Opal, joining with it maxes Pink Sapphire and Black Opal, and Unbreakable comes off once it's in the inventory. */
     public static void oad1GearImportsResearch(GameTestHelper helper) {
         Item sword = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("oresabovediamonds", "netherite_opal_sword"));
         helper.assertTrue(sword == Oad2Items.TOOLS.get(Oad2Tier.BLACK_OPAL).get(Oad2ToolType.SWORD), "Netherite Opal Sword aliased to Black Opal");
@@ -317,6 +317,8 @@ public final class ResearchGameTests {
         helper.assertTrue(research.isMaxed(Oad2Tier.PINK_SAPPHIRE) && research.isMaxed(Oad2Tier.BLACK_OPAL), "Both tiers maxed");
         helper.assertTrue(research.mined(Oad2Tier.BLACK_OPAL) == 128 && research.mined(Oad2Tier.MYTHRIL) == 64, "Mined counts");
         helper.assertTrue(research.isUnlockable(Oad2Tier.MYTHRIL), "Mythril up next");
+        player.getInventory().setItem(0, stack);
+        player.getInventory().tick();
         helper.assertFalse(stack.has(DataComponents.UNBREAKABLE), "Unbreakable stripped");
         helper.succeed();
     }

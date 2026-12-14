@@ -50,7 +50,7 @@ public final class Oad1Import {
 
     /**
      * A player who joins with Pink Sapphire or Black Opal gear but no research brought it from OAD1. Their gear's tiers start maxed,
-     * partway to the next ore, and its Unbreakable is gone.
+     * partway to the next ore.
      */
     public static void onJoin(Player player) {
         ResearchData research = Services.PLATFORM.getResearch(player);
@@ -64,9 +64,6 @@ public final class Oad1Import {
                 ItemStack stack = container.getItem(slot);
                 pinkSapphire |= isGear(stack.getItem(), Oad2Tier.PINK_SAPPHIRE);
                 blackOpal |= isGear(stack.getItem(), Oad2Tier.BLACK_OPAL);
-                if (Oad2Items.TIERS.containsKey(stack.getItem())) {
-                    stack.remove(DataComponents.UNBREAKABLE);
-                }
             }
         }
         if (!pinkSapphire && !blackOpal) {
@@ -83,6 +80,13 @@ public final class Oad1Import {
             if (unlock != null) {
                 serverPlayer.getAdvancements().award(unlock, "mastered_gear");
             }
+        }
+    }
+
+    /** OAD1's Unbreakable doesn't carry over. It comes off OAD2 items in a player's inventory, wherever they were stored. */
+    public static void stripUnbreakable(ItemStack stack) {
+        if (stack.has(DataComponents.UNBREAKABLE) && Oad2Items.TIERS.containsKey(stack.getItem())) {
+            stack.remove(DataComponents.UNBREAKABLE);
         }
     }
 
