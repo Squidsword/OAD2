@@ -56,6 +56,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.LEGGINGS, 8),
     WEIGHTLESS(Oad2Tier.AETHERITE, Gear.LEGGINGS, 30),
     HORSEMANSHIP(Oad2Tier.MYTHRIL, Gear.LEGGINGS, 8),
+    BURROWER(Oad2Tier.MYTHRIL, Gear.LEGGINGS, 12),
     SIPHON(Oad2Tier.PINK_SAPPHIRE, Gear.LEGGINGS, 12),
     RAVENOUS(Oad2Tier.MYTHRIL, Gear.BOOTS, 20),
     VOIDSTEP(Oad2Tier.BLACK_OPAL, Gear.BOOTS, 8),
