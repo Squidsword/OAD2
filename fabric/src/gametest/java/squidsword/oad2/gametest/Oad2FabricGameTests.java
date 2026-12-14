@@ -26,6 +26,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void oad1Import(GameTestHelper helper) {
+        ResearchGameTests.oad1GearImportsResearch(helper);
+    }
+
+    @GameTest
     public void skyborne(GameTestHelper helper) {
         ResearchGameTests.skyborneCombinesAnElytra(helper);
     }

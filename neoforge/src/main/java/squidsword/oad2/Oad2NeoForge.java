@@ -1,5 +1,6 @@
 package squidsword.oad2;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import squidsword.oad2.bonus.Oad2Bonuses;
@@ -53,6 +55,7 @@ public class Oad2NeoForge {
             });
             event.register(Registries.CREATIVE_MODE_TAB, helper -> Oad2CreativeTabs.register(helper::register));
         });
+        Oad1Import.registerAliases(BuiltInRegistries.ITEM::addAlias, BuiltInRegistries.BLOCK::addAlias);
         NeoForge.EVENT_BUS.addListener(LivingEquipmentChangeEvent.class, event -> Oad2Bonuses.onEquipmentChange(event.getEntity(), event.getSlot(), event.getTo()));
         // NeoForge discards getDamageAfterMagicAbsorb's result. Pre sees the same post-armor, pre-absorption damage.
         NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Pre.class, event -> event.setNewDamage(ResearchDamage.reduce(event.getEntity(), event.getNewDamage())));
@@ -69,6 +72,7 @@ public class Oad2NeoForge {
                 OreVeins.onChunkLoad(level, event.getChunk());
             }
         });
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> Oad1Import.onJoin(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> OreVeins.revertAll(event.getServer()));
         Oad2Common.init();
     }

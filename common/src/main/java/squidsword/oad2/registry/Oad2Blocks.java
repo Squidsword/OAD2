@@ -20,6 +20,7 @@ public final class Oad2Blocks {
     public static Block RESEARCH_TABLE;
     public static final Map<Oad2Tier, Block> ORES = new EnumMap<>(Oad2Tier.class);
     public static final Map<Oad2Tier, Block> DEEPSLATE_ORES = new EnumMap<>(Oad2Tier.class);
+    public static final Map<Oad2Tier, Block> GEM_BLOCKS = new EnumMap<>(Oad2Tier.class);
 
     public static void register(BiConsumer<Identifier, Block> registrar) {
         Identifier researchTable = Constants.id("research_table");
@@ -29,6 +30,10 @@ public final class Oad2Blocks {
         for (Oad2Tier tier : Oad2Tier.values()) {
             ORES.put(tier, ore(registrar, tier.id() + "_ore", Blocks.DIAMOND_ORE, tier));
             DEEPSLATE_ORES.put(tier, ore(registrar, "deepslate_" + tier.id() + "_ore", Blocks.DEEPSLATE_DIAMOND_ORE, tier));
+            Identifier gemBlock = Constants.id(tier.id() + "_block");
+            Block block = new Block(BlockBehaviour.Properties.ofLegacyCopy(Blocks.DIAMOND_BLOCK).setId(ResourceKey.create(Registries.BLOCK, gemBlock)));
+            registrar.accept(gemBlock, block);
+            GEM_BLOCKS.put(tier, block);
         }
     }
 

@@ -75,6 +75,10 @@ import java.lang.reflect.Method;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Unit;
+import squidsword.oad2.Oad1Import;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.inventory.SmithingMenu;
@@ -298,6 +302,23 @@ public final class ResearchGameTests {
         ItemStack result = anvil.getSlot(2).getItem();
         var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
         return EnchantmentHelper.getEnchantmentsForCrafting(result).getLevel(fortune);
+    }
+
+    /** OAD1's Netherite Opal loads as Black Opal, and joining with it maxes Pink Sapphire and Black Opal and strips Unbreakable. */
+    public static void oad1GearImportsResearch(GameTestHelper helper) {
+        Item sword = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("oresabovediamonds", "netherite_opal_sword"));
+        helper.assertTrue(sword == Oad2Items.TOOLS.get(Oad2Tier.BLACK_OPAL).get(Oad2ToolType.SWORD), "Netherite Opal Sword aliased to Black Opal");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack stack = new ItemStack(sword);
+        stack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+        player.getEnderChestInventory().setItem(0, stack);
+        Oad1Import.onJoin(player);
+        ResearchData research = Services.PLATFORM.getResearch(player);
+        helper.assertTrue(research.isMaxed(Oad2Tier.PINK_SAPPHIRE) && research.isMaxed(Oad2Tier.BLACK_OPAL), "Both tiers maxed");
+        helper.assertTrue(research.mined(Oad2Tier.BLACK_OPAL) == 128 && research.mined(Oad2Tier.MYTHRIL) == 64, "Mined counts");
+        helper.assertTrue(research.isUnlockable(Oad2Tier.MYTHRIL), "Mythril up next");
+        helper.assertFalse(stack.has(DataComponents.UNBREAKABLE), "Unbreakable stripped");
+        helper.succeed();
     }
 
     /** An Elytra combines into a researched Aetherite chestplate or better at an anvil, adding the glider; a winged chestplate can't take another. */

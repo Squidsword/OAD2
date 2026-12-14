@@ -19,6 +19,7 @@ lang = {
     "tooltip.oad2.applies_to.future": "...and all future tiers",
     "tooltip.oad2.tier.gem": "Tier %s",
     "tooltip.oad2.tier.ore": "Tier %s",
+    "tooltip.oad2.tier.block": "Tier %s",
     "tooltip.oad2.tier.armor": "Tier %s",
     "tooltip.oad2.tier.tool": "Tier %s",
     "tooltip.oad2.tier.upgrade": "Tier %s",
@@ -114,6 +115,7 @@ lang = {
     "research.oad2.tutorial.next": "Next",
     "research.oad2.tutorial.done": "Done",
     "research.oad2.tutorial.welcome": "You've unlocked %1$s! %1$s is a mining progression mod that extends Minecraft beyond §bdiamonds§r. Many tiers of ore await you, each one stronger than the last.",
+    "research.oad2.tutorial.imported": "Your progress has been imported from OAD1! You're close to unlocking the next ore.",
     "research.oad2.tutorial.discover": "With a few spare §bdiamonds§r, you can discover the next ore in the §eDiscover§r tab.",
     "research.oad2.tutorial.hotkey": "You've unlocked the §e%1$s§r hotkey. Tap §e%1$s§r to open the Research Table from anywhere on the map.",
     "research.oad2.tutorial.mastered": "Your mastery of %s has revealed stronger possibilities. You're ready to unlock the next ore. Navigate back to the §eDiscover§r tab.",
@@ -259,6 +261,7 @@ lang = {
     "smithing_template.oad2.upgrade.netherite": "Netherite",
 }
 ores_all = []
+blocks_all = [f"{t}_block" for t in tiers]
 for i, t in enumerate(tiers):
     ores = [f"{t}_ore", f"deepslate_{t}_ore"]
     ores_all += ores
@@ -271,6 +274,17 @@ for i, t in enumerate(tiers):
             {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": f"oad2:{o}"},
             {"type": "minecraft:item", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}], "name": f"oad2:{t}"}]}], "rolls": 1}],
             "random_sequence": f"oad2:blocks/{o}"})
+    b = f"{t}_block"
+    w(f"assets/oad2/blockstates/{b}.json", {"variants": {"": {"model": f"oad2:block/{b}"}}})
+    w(f"assets/oad2/models/block/{b}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"oad2:block/{b}"}})
+    item_model(b, f"oad2:block/{b}")
+    lang[f"block.oad2.{b}"] = title(b)
+    w(f"data/oad2/loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [{"bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
+        "entries": [{"type": "minecraft:item", "name": f"oad2:{b}"}], "rolls": 1.0}], "random_sequence": f"oad2:blocks/{b}"})
+    w(f"data/oad2/recipe/{b}.json", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"#": f"oad2:{t}"},
+        "pattern": ["###", "###", "###"], "result": {"count": 1, "id": f"oad2:{b}"}})
+    w(f"data/oad2/recipe/{t}_from_{b}.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": t,
+        "ingredients": [f"oad2:{b}"], "result": {"count": 9, "id": f"oad2:{t}"}})
     for n in [t] + [f"{t}_{a}" for a in armor]:
         w(f"assets/oad2/models/item/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"oad2:item/{n}"}})
         item_model(n, f"oad2:item/{n}")
@@ -306,7 +320,12 @@ for i, t in enumerate(tiers):
     if i + 1 < len(tiers):
         n = tiers[i + 1]
         w(f"data/oad2/tags/block/needs_{t}_tool.json", {"values": [f"oad2:{n}_ore", f"oad2:deepslate_{n}_ore"]})
-w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"oad2:{o}" for o in ores_all]})
+w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"oad2:{o}" for o in ores_all + blocks_all]})
+w("data/minecraft/tags/block/needs_iron_tool.json", {"values": [f"oad2:{b}" for b in blocks_all]})
+w("data/minecraft/tags/block/beacon_base_blocks.json", {"values": [f"oad2:{b}" for b in blocks_all]})
+w("data/minecraft/tags/item/beacon_payment_items.json", {"values": [f"oad2:{t}" for t in tiers]})
+w("data/c/tags/block/storage_blocks.json", {"values": [f"oad2:{b}" for b in blocks_all]})
+w("data/c/tags/item/storage_blocks.json", {"values": [f"oad2:{b}" for b in blocks_all]})
 w("data/c/tags/block/ores.json", {"values": [f"oad2:{o}" for o in ores_all]})
 w("data/c/tags/item/ores.json", {"values": [f"oad2:{o}" for o in ores_all]})
 w("data/oad2/tags/block/needs_netherite_tool.json", {"values": [f"oad2:{tiers[0]}_ore", f"oad2:deepslate_{tiers[0]}_ore"]})

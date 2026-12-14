@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "eternium",
+  "ingredients": [
+    "oad2:eternium_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "oad2:eternium"
+  }
+}

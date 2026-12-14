@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import squidsword.oad2.bonus.Oad2Bonuses;
@@ -32,12 +33,14 @@ public class Oad2Fabric implements ModInitializer {
         Oad2Menus.register((id, menu) -> Registry.register(BuiltInRegistries.MENU, id, menu));
         Oad2GameRules.register((id, rule) -> Registry.register(BuiltInRegistries.GAME_RULE, id, rule));
         Oad2CreativeTabs.register((id, tab) -> Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, tab));
+        Oad1Import.registerAliases(BuiltInRegistries.ITEM::addAlias, BuiltInRegistries.BLOCK::addAlias);
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> Oad2Bonuses.onEquipmentChange(entity, slot, current));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> ResearchCommands.register(dispatcher));
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> ResearchMining.onBlockBroken(level, player, pos, state));
         ServerTickEvents.END_SERVER_TICK.register(OreVeins::tick);
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> OreVeins.onChunkLoad(level, chunk));
         ServerLifecycleEvents.SERVER_STOPPING.register(OreVeins::revertAll);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Oad1Import.onJoin(handler.getPlayer()));
         Oad2Common.init();
     }
 }

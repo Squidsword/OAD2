@@ -11,6 +11,12 @@
     "oad2:empyrium_ore",
     "oad2:deepslate_empyrium_ore",
     "oad2:eternium_ore",
-    "oad2:deepslate_eternium_ore"
+    "oad2:deepslate_eternium_ore",
+    "oad2:pink_sapphire_block",
+    "oad2:black_opal_block",
+    "oad2:mythril_block",
+    "oad2:aetherite_block",
+    "oad2:empyrium_block",
+    "oad2:eternium_block"
   ]
 }

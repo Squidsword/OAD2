@@ -9,11 +9,13 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import squidsword.oad2.Oad1Import;
 import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -125,9 +127,16 @@ final class ResearchTutorial {
 
     private List<Step> firstOpenTutorial() {
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
+        Step welcome = new Step(ResearchTab.OVERVIEW, this::viewSpotlight, Component.translatable("research.oad2.tutorial.welcome", Oad2Chat.name()));
+        if (screen.research().hasSeen(Oad1Import.IMPORTED)) {
+            Oad2Tier next = Arrays.stream(Oad2Tier.values()).filter(screen.research()::isUnlockable).findFirst().orElseThrow();
+            return List.of(welcome, new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.imported"),
+                    Component.translatable("research.oad2.tutorial.hotkey", key), List.of(ResearchPicture.row(
+                    ResearchPicture.slot(Oad2Items.previousMaterial(next), ResearchTableMenu.DISCOVER_COST), ResearchPicture.ARROW,
+                    ResearchPicture.slot(Oad2Items.MATERIALS.get(next), 1)))));
+        }
         return List.of(
-                new Step(ResearchTab.OVERVIEW, this::viewSpotlight,
-                        Component.translatable("research.oad2.tutorial.welcome", Oad2Chat.name())),
+                welcome,
                 new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover"),
                         Component.translatable("research.oad2.tutorial.hotkey", key), List.of(ResearchPicture.row(
                         ResearchPicture.slot(Items.DIAMOND, ResearchTableMenu.DISCOVER_COST), ResearchPicture.ARROW,

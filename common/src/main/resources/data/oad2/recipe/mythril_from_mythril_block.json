@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "mythril",
+  "ingredients": [
+    "oad2:mythril_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "oad2:mythril"
+  }
+}

@@ -45,6 +45,7 @@ public final class Oad2Items {
 
         for (Oad2Tier tier : Oad2Tier.values()) {
             MATERIALS.put(tier, item(registrar, tier, tier.id(), Item::new, new Item.Properties()));
+            blockItem(registrar, tier, Oad2Blocks.GEM_BLOCKS.get(tier));
             ORES.put(tier, blockItem(registrar, tier, Oad2Blocks.ORES.get(tier)));
             blockItem(registrar, tier, Oad2Blocks.DEEPSLATE_ORES.get(tier));
 

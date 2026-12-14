@@ -25,6 +25,7 @@ import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
+import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
@@ -55,7 +56,7 @@ public final class Oad2Tooltips {
         lines.add(1, Component.translatable("tooltip.oad2.tier." + kind(stack), tier.numeral()).withColor(tier.subColor()));
         int next = 2;
 
-        if (stack.getItem() instanceof BlockItem) {
+        if (kind(stack).equals("ore")) {
             lines.add(next++, requiresPickaxe(tier));
         }
 
@@ -114,8 +115,8 @@ public final class Oad2Tooltips {
         if (stack.getItem() instanceof SmithingTemplateItem) {
             return "upgrade";
         }
-        if (stack.getItem() instanceof BlockItem) {
-            return "ore";
+        if (stack.getItem() instanceof BlockItem blockItem) {
+            return Oad2Blocks.GEM_BLOCKS.containsValue(blockItem.getBlock()) ? "block" : "ore";
         }
         if (Oad2Items.MATERIALS.containsValue(stack.getItem())) {
             return "gem";
