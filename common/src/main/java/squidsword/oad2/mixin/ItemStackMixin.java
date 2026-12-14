@@ -5,6 +5,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -30,6 +32,7 @@ import squidsword.oad2.research.Gourmand;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
@@ -48,12 +51,13 @@ public abstract class ItemStackMixin {
 
     /**
      * Only tooltips read modifiers by slot group, so research bonuses fold into the item's own attribute lines here. Enchantment modifiers are
-     * read after this call, so they keep their vanilla lines.
+     * read after this call, so they keep their vanilla lines, and research-only lines follow them.
      */
     @WrapOperation(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/component/ItemAttributeModifiers;forEach(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V"))
     private void oad2$foldBonuses(ItemAttributeModifiers modifiers, EquipmentSlotGroup group,
-                                  TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer, Operation<Void> original) {
+                                  TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer, Operation<Void> original,
+                                  @Share("remaining") LocalRef<Map<Holder<Attribute>, Double>> remainingRef) {
         ItemStack stack = (ItemStack) (Object) this;
         if (!Oad2Items.TIERS.containsKey(stack.getItem()) || group != EquipmentSlotGroup.bySlot(Oad2Bonuses.slotFor(stack))) {
             original.call(modifiers, group, consumer);
@@ -61,14 +65,25 @@ public abstract class ItemStackMixin {
         }
         Map<Holder<Attribute>, Double> remaining = Oad2Bonuses.itemBonuses(OAD2$VIEWER.get(), stack);
         remaining.remove(Attributes.STEP_HEIGHT);
+        remainingRef.set(remaining);
         original.call(modifiers, group, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, display) -> {
             Double extra = modifier.operation() == AttributeModifier.Operation.ADD_VALUE ? remaining.remove(attribute) : null;
             consumer.accept(attribute, extra == null ? modifier : new AttributeModifier(modifier.id(), modifier.amount() + extra, modifier.operation()),
                     attribute.is(Attributes.MINING_EFFICIENCY) ? Oad2Tooltips.researched(display) : display);
         });
-        remaining.forEach((attribute, amount) -> consumer.accept(attribute,
-                new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE),
-                Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers())));
+    }
+
+    @WrapOperation(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;forEachModifier(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/EquipmentSlotGroup;Ljava/util/function/BiConsumer;)V"))
+    private void oad2$researchAfterEnchantments(ItemStack stack, EquipmentSlotGroup group, BiConsumer<Holder<Attribute>, AttributeModifier> enchantments,
+                                                Operation<Void> original, @Local(argsOnly = true) TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer,
+                                                @Share("remaining") LocalRef<Map<Holder<Attribute>, Double>> remainingRef) {
+        original.call(stack, group, enchantments);
+        if (remainingRef.get() != null) {
+            remainingRef.get().forEach((attribute, amount) -> consumer.accept(attribute,
+                    new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE),
+                    Oad2Tooltips.researched(ItemAttributeModifiers.Display.attributeModifiers())));
+        }
     }
 
     /** Gourmand: chewing particles and sounds keep pace with the shorter meal. */
