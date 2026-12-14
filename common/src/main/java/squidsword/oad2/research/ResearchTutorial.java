@@ -40,6 +40,7 @@ final class ResearchTutorial {
     /** The tutorial being shown, and its current step. Done once the step runs past the end. */
     private List<Step> steps = List.of();
     private int step;
+    private boolean backHovered;
     /** Tiers whose discovery notice already showed this session, so a slow server sync can't repeat it. */
     private final Set<Oad2Tier> announcedThisSession = EnumSet.noneOf(Oad2Tier.class);
     private boolean masteryTutorialShown;
@@ -100,7 +101,7 @@ final class ResearchTutorial {
         hoveredGuide = null;
     }
 
-    /** Closes the open guide, opens the hovered one, or moves to the next step. */
+    /** Closes the open guide, opens the hovered one, or moves to the previous step from Back and the next step from anywhere else. */
     boolean mouseClicked() {
         if (guide != null) {
             guide = null;
@@ -111,7 +112,12 @@ final class ResearchTutorial {
             return true;
         }
         if (currentStep() != null) {
-            nextStep();
+            if (backHovered) {
+                step--;
+                showStep();
+            } else {
+                nextStep();
+            }
             return true;
         }
         return false;
@@ -288,9 +294,11 @@ final class ResearchTutorial {
         List<FormattedCharSequence> notes = current.note() == null ? List.of() : font.split(current.note(), textWidth);
         int noteGap = notes.isEmpty() ? 0 : 4;
         FormattedCharSequence last = notes.isEmpty() ? lines.getLast() : notes.getLast();
-        boolean nextFits = (pictures.isEmpty() || !notes.isEmpty()) && font.width(last) + 8 + font.width(next) <= textWidth;
+        // Back shares Next's row, so Next only joins the last line of text on the first step.
+        boolean nextFits = step == 0 && (pictures.isEmpty() || !notes.isEmpty()) && font.width(last) + 8 + font.width(next) <= textWidth;
         int rows = lines.size() + notes.size() + (nextFits ? 0 : 1);
-        ScreenRectangle box = callout(holes, rows * font.lineHeight + noteGap + pictureSpace + 10);
+        int buttonGap = nextFits ? 0 : 3;
+        ScreenRectangle box = callout(holes, rows * font.lineHeight + noteGap + pictureSpace + buttonGap + 10);
         graphics.fill(box.left(), box.top(), box.right(), box.bottom(), ResearchWidgets.PANEL_BORDER);
         graphics.fill(box.left() + 1, box.top() + 1, box.right() - 1, box.bottom() - 1, ResearchWidgets.PANEL);
         for (int i = 0; i < lines.size(); i++) {
@@ -306,9 +314,15 @@ final class ResearchTutorial {
             graphics.text(font, notes.get(i), box.left() + 6, box.top() + 6 + noteGap + pictureSpace + (lines.size() + i) * font.lineHeight, ResearchWidgets.TEXT_DIM, false);
         }
         int nextX = box.right() - 6 - font.width(next);
-        int nextY = box.top() + 6 + noteGap + pictureSpace + (rows - 1) * font.lineHeight;
+        int nextY = box.top() + 6 + noteGap + pictureSpace + buttonGap + (rows - 1) * font.lineHeight;
         boolean hovered = ResearchWidgets.isInside(mouseX, mouseY, nextX - 2, nextY - 2, font.width(next) + 4, font.lineHeight + 2);
         graphics.text(font, next, nextX, nextY, hovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
+        Component back = Component.translatable("research.oad2.tutorial.back");
+        int backX = box.left() + 6;
+        backHovered = step > 0 && ResearchWidgets.isInside(mouseX, mouseY, backX - 2, nextY - 2, font.width(back) + 4, font.lineHeight + 2);
+        if (step > 0) {
+            graphics.text(font, back, backX, nextY, backHovered ? 0xFFFFFFFF : ResearchWidgets.DIAMOND, false);
+        }
     }
 
     /** As wide as the view, just below or above a spotlight, inside the window if it fits there and the screen if not. Centered when there's no spotlight. */

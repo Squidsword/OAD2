@@ -115,6 +115,7 @@ lang = {
     "research.oad2.quickstart.stats.1": "The §eStats§r tab sums up what your gear does. Hover over a line to see where it comes from.",
     "research.oad2.tutorial.next": "Next",
     "research.oad2.tutorial.done": "Done",
+    "research.oad2.tutorial.back": "Back",
     "research.oad2.tutorial.welcome": "You've unlocked %1$s! %1$s is a mining progression mod that extends Minecraft beyond §bdiamonds§r. Many tiers of ore await you, each one stronger than the last.",
     "research.oad2.tutorial.imported": "Your progress has been imported from OAD1! You're close to unlocking the next ore.",
     "research.oad2.tutorial.discover": "With a few spare §bdiamonds§r, you can discover the next ore in the §eDiscover§r tab.",
