@@ -55,7 +55,7 @@ public final class ResearchMining {
             return;
         }
         ResearchData research = Services.PLATFORM.getResearch(player);
-        ItemStack tool = player.getMainHandItem();
+        ItemStack tool = Symbiosis.tool(player, state);
 
         if (!placed) {
             feeds(state).ifPresent(tier -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).mine(tier)));

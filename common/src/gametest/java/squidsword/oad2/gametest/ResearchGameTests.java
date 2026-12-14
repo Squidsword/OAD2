@@ -714,6 +714,52 @@ public final class ResearchGameTests {
         }
     }
 
+    /** Symbiosis links the best pickaxe and shovel: each block type is mined by its linked tool, with its speed, harvest level, enchantments and durability. */
+    public static void symbiosisSharesPickaxeAndShovel(GameTestHelper helper) {
+        ResearchData symbiosis = research(Oad2Tier.MYTHRIL, ResearchUpgrade.SYMBIOSIS);
+        Item pickaxe = tool(Oad2Tier.MYTHRIL, Oad2ToolType.PICKAXE);
+        Item shovel = tool(Oad2Tier.MYTHRIL, Oad2ToolType.SHOVEL);
+        BlockState dirt = Blocks.DIRT.defaultBlockState();
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        ItemStack efficient = new ItemStack(shovel);
+        efficient.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 5);
+        Player holdingPickaxe = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, pickaxe);
+
+        Player withoutResearch = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, pickaxe);
+        withoutResearch.getInventory().add(efficient.copy());
+        // A pickaxe's speed on dirt is 1, so this is just vanilla's modifiers, like the mock player's airborne slowdown.
+        float modifiers = withoutResearch.getDestroySpeed(dirt);
+
+        Player digger = player(helper, symbiosis, EquipmentSlot.MAINHAND, pickaxe);
+        digger.getInventory().add(efficient.copy());
+        helper.assertValueEqual(digger.getDestroySpeed(dirt), (new ItemStack(shovel).getDestroySpeed(dirt) + 26) * modifiers, "Pickaxe on dirt like the Efficiency V shovel");
+
+        Player miner = player(helper, symbiosis, EquipmentSlot.MAINHAND, shovel);
+        helper.assertFalse(miner.hasCorrectToolForDrops(stone), "Shovel on stone without a pickaxe");
+        miner.getInventory().add(new ItemStack(pickaxe));
+        helper.assertTrue(miner.hasCorrectToolForDrops(stone), "Shovel harvests stone with a pickaxe");
+        helper.assertValueEqual(miner.getDestroySpeed(stone), holdingPickaxe.getDestroySpeed(stone), "Shovel on stone at pickaxe speed");
+
+        Player vanilla = player(helper, symbiosis, EquipmentSlot.MAINHAND, shovel);
+        vanilla.getInventory().add(new ItemStack(Items.NETHERITE_PICKAXE));
+        helper.assertFalse(vanilla.hasCorrectToolForDrops(stone), "Netherite pickaxe isn't linked");
+
+        helper.setBlock(BLOCK, Blocks.STONE);
+        ServerPlayer breaker = helper.makeMockServerPlayerInLevel();
+        breaker.setGameMode(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(breaker, symbiosis);
+        breaker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(shovel));
+        ItemStack silky = new ItemStack(pickaxe);
+        silky.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        breaker.getInventory().setItem(1, silky);
+        breaker.gameMode.destroyBlock(helper.absolutePos(BLOCK));
+        breaker.connection.disconnect(Component.empty());
+        helper.assertItemEntityPresent(Items.STONE);
+        helper.assertValueEqual(silky.getDamageValue(), 1, "Linked pickaxe takes the durability");
+        helper.assertValueEqual(breaker.getMainHandItem().getDamageValue(), 0, "Held shovel untouched");
+        helper.succeed();
+    }
+
     /** Ten experience points become twelve in researched Pink Sapphire leggings. */
     public static void siphonBoostsExperience(GameTestHelper helper) {
         Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);

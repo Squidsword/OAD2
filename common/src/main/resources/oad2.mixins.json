@@ -43,6 +43,7 @@
     "RunAroundLikeCrazyGoalMixin",
     "ServerExplosionMixin",
     "ServerGamePacketListenerImplMixin",
+    "ServerPlayerGameModeMixin",
     "SmithingTransformRecipeMixin",
     "TemptGoalMixin",
     "TemptingSensorMixin",

@@ -29,6 +29,7 @@ import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.Symbiosis;
 import squidsword.oad2.research.Salvage;
 
 import java.util.List;
@@ -92,6 +93,9 @@ public final class Oad2Tooltips {
                     lines.add(uniqueLine(upgrade));
                 }
             }
+            if (Symbiosis.isLinked(player, stack)) {
+                lines.add(uniqueLine(Component.translatable("tooltip.oad2.symbiotically_linked"), Oad2Tier.MYTHRIL));
+            }
         }
     }
 
@@ -106,9 +110,13 @@ public final class Oad2Tooltips {
 
     /** In the color of the tier the Signature comes from, not the item's. */
     private static Component uniqueLine(ResearchUpgrade upgrade) {
+        return uniqueLine(upgrade.displayName(), upgrade.onlyAt().orElseThrow());
+    }
+
+    private static Component uniqueLine(Component name, Oad2Tier from) {
         return Component.literal(" ").append(Component.object(new AtlasSprite(GUI_ATLAS, Constants.id("icon/research"))))
                 .append(" ")
-                .append(upgrade.displayName().copy().withColor(upgrade.onlyAt().orElseThrow().researchColor()));
+                .append(name.copy().withColor(from.researchColor()));
     }
 
     private static String kind(ItemStack stack) {

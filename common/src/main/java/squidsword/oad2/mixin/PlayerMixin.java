@@ -14,6 +14,9 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squidsword.oad2.research.Salvage;
 import squidsword.oad2.research.MoltenCore;
 import squidsword.oad2.research.Siphon;
+import squidsword.oad2.research.Symbiosis;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.world.level.block.state.BlockState;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin {
@@ -43,6 +46,23 @@ public abstract class PlayerMixin {
         if (!player.level().isClientSide() && player.tickCount % 20 == 0) {
             Oad2Bonuses.refreshReach(player);
         }
+    }
+
+    /** Symbiosis: pickaxe and shovel blocks are mined and harvested with the linked tool. NeoForge's harvest check starts from this overload. */
+    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
+            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F",
+            "hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getSelectedItem()Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack oad2$symbiosisTool(ItemStack held, @Local(argsOnly = true) BlockState state) {
+        return Symbiosis.tool((Player) (Object) this, state);
+    }
+
+    /** Symbiosis: the linked tool's mining efficiency stands in for the held tool's. */
+    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F",
+            "getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)F"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D", ordinal = 0))
+    private double oad2$symbiosisEfficiency(double efficiency, @Local(argsOnly = true) BlockState state) {
+        return Symbiosis.efficiency((Player) (Object) this, state, efficiency);
     }
 
     /** Weightless: mining off the ground skips vanilla's 5x slowdown. NeoForge moves the body into the two-argument overload. */

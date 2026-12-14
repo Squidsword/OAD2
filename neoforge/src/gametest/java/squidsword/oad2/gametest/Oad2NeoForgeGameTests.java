@@ -21,6 +21,7 @@ public class Oad2NeoForgeGameTests {
 
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.ofEntries(
             Map.entry("deepdelve", ResearchGameTests::deepdelveMinesDeepslateTwiceAsFast),
+            Map.entry("symbiosis", ResearchGameTests::symbiosisSharesPickaxeAndShovel),
             Map.entry("molten_edge", ResearchGameTests::moltenEdgeQuickensFireAspect),
             Map.entry("undying", ResearchGameTests::undyingSometimesKeepsTheTotem),
             Map.entry("voidstep", ResearchGameTests::voidstepCushionsEnderPearls),

@@ -34,6 +34,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 6),
     PROSPECTOR(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 30),
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, 20),
+    SYMBIOSIS(Oad2Tier.MYTHRIL, Gear.PICKAXE_OR_SHOVEL, 20),
     WORLDBREAKER(Oad2Tier.ETERNIUM, Gear.PICKAXE, 30),
     EVERLIT(Oad2Tier.EMPYRIUM, Gear.PICKAXE_CARRIED, 20),
     WELLSPRING(Oad2Tier.MYTHRIL, Gear.HOE, 20),
@@ -75,7 +76,7 @@ public enum ResearchUpgrade implements StringRepresentable {
 
     /** The gear an upgrade works through, shown as icons on its research row. */
     public enum Gear {
-        NONE, WEAPONS, ARSENAL, SPEAR, BOW, RANGED, PICKAXE, PICKAXE_CARRIED, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
+        NONE, WEAPONS, ARSENAL, SPEAR, BOW, RANGED, PICKAXE, PICKAXE_CARRIED, PICKAXE_OR_SHOVEL, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
 
         public List<Item> items(Oad2Tier tier) {
             Map<Oad2ToolType, Item> tools = Oad2Items.TOOLS.get(tier);
@@ -88,6 +89,7 @@ public enum ResearchUpgrade implements StringRepresentable {
                 case BOW -> List.of(Items.BOW);
                 case RANGED -> List.of(Items.BOW, Items.CROSSBOW);
                 case PICKAXE, PICKAXE_CARRIED -> List.of(tools.get(Oad2ToolType.PICKAXE));
+                case PICKAXE_OR_SHOVEL -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.SHOVEL));
                 case DIGGING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SHOVEL));
                 case GATHERING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE));
                 case HOE -> List.of(tools.get(Oad2ToolType.HOE));
@@ -119,6 +121,7 @@ public enum ResearchUpgrade implements StringRepresentable {
                 case WEAPONS, ARSENAL -> stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SPEARS);
                 case SPEAR -> stack.is(ItemTags.SPEARS);
                 case PICKAXE, PICKAXE_CARRIED -> stack.is(ItemTags.PICKAXES);
+                case PICKAXE_OR_SHOVEL -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS);
                 case DIGGING -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SHOVELS);
                 case GATHERING -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES);
                 case HOE -> stack.is(ItemTags.HOES);
@@ -204,7 +207,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     public static final Map<Oad2Tier, List<ResearchUpgrade>> TEASERS = Map.of(
             Oad2Tier.PINK_SAPPHIRE, List.of(FORESIGHT, PROSPECTOR),
             Oad2Tier.BLACK_OPAL, List.of(DEEPDELVE, QUICKFIRE),
-            Oad2Tier.MYTHRIL, List.of(RAVENOUS, SECOND_WIND),
+            Oad2Tier.MYTHRIL, List.of(SYMBIOSIS, RAVENOUS),
             Oad2Tier.AETHERITE, List.of(SKYBORNE, FLETCHER),
             Oad2Tier.EMPYRIUM, List.of(EVERLIT, MOLTEN_STRIDE),
             Oad2Tier.ETERNIUM, List.of(WORLDBREAKER, LIMITLESS));
@@ -233,9 +236,14 @@ public enum ResearchUpgrade implements StringRepresentable {
             case LEGGINGS -> meetsGear(player.getItemBySlot(EquipmentSlot.LEGS));
             case BOOTS -> meetsGear(player.getItemBySlot(EquipmentSlot.FEET));
             case PICKAXE_CARRIED -> player.getInventory().contains(this::meetsGear);
-            case WEAPONS, ARSENAL, SPEAR, PICKAXE, HOE -> meetsGear(player.getMainHandItem());
+            case WEAPONS, ARSENAL, SPEAR, PICKAXE, PICKAXE_OR_SHOVEL, HOE -> meetsGear(player.getMainHandItem());
             default -> true;
         };
+    }
+
+    /** Researched and working through this tool, which Symbiosis can point away from the held one. */
+    public boolean isActive(Player player, ItemStack tool) {
+        return onlyAt != null && Services.PLATFORM.getResearch(player).has(this, onlyAt) && meetsGear(tool);
     }
 
     /** For unique upgrades: whether this item is gear the upgrade works through, at its tier or higher. */

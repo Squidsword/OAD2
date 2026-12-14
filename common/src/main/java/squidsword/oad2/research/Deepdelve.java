@@ -12,7 +12,7 @@ public final class Deepdelve {
     public static final float SPEED = 2.0F;
 
     public static float progress(Player player, BlockState state, float progress) {
-        return affects(state) && ResearchUpgrade.DEEPDELVE.isActive(player) ? progress * SPEED : progress;
+        return affects(state) && ResearchUpgrade.DEEPDELVE.isActive(player, Symbiosis.tool(player, state)) ? progress * SPEED : progress;
     }
 
     private static boolean affects(BlockState state) {
