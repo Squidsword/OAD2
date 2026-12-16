@@ -126,6 +126,7 @@ import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Torchbearer;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Voidstep;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import squidsword.oad2.config.Oad2Config;
 
 /** Loader-neutral bodies for the research GameTests. Each loader registers them under its own GameTest API. */
@@ -1346,6 +1347,66 @@ public final class ResearchGameTests {
         helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 0, "Diamonds taken");
         helper.assertValueEqual(player.getInventory().countItem(pinkSapphire), 0, "Pink Sapphire taken");
         helper.assertValueEqual(Services.PLATFORM.getResearch(player).level(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT), 1, "Combat level");
+        helper.succeed();
+    }
+
+    /**
+     * A disabled upgrade can't be bought and stops counting, then works again once enabled. The config is flipped and restored within the
+     * test's one tick, so no other test sees it.
+     */
+    @SuppressWarnings("unchecked")
+    public static void aDisabledUpgradeCantBeBoughtAndDoesNothing(GameTestHelper helper) {
+        ModConfigSpec.ConfigValue<Boolean> enabled = (ModConfigSpec.ConfigValue<Boolean>) Oad2Config.SPEC.getValues().get("upgrades.combat.enabled");
+        Player buyer = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(buyer, ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE));
+        buyer.getInventory().add(new ItemStack(tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.SWORD)));
+        buyer.getInventory().add(new ItemStack(Items.DIAMOND, ResearchUpgrade.COMBAT.cost(1)));
+        buyer.getInventory().add(new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.PINK_SAPPHIRE), ResearchUpgrade.COMBAT.gemCost(1)));
+        ResearchTableMenu menu = new ResearchTableMenu(0, buyer.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        Item sword = tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD);
+        Player base = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, sword);
+        Player researched = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.COMBAT), EquipmentSlot.MAINHAND, sword);
+        Oad2Bonuses.refresh(base);
+
+        enabled.set(false);
+        try {
+            Oad2Bonuses.refresh(researched);
+            helper.assertFalse(menu.clickMenuButton(buyer, ResearchTableMenu.upgradeButton(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT)), "Buy disabled Combat");
+            helper.assertValueEqual(buyer.getInventory().countItem(Items.DIAMOND), ResearchUpgrade.COMBAT.cost(1), "Diamonds kept");
+            helper.assertValueEqual(researched.getAttributeValue(Attributes.ATTACK_DAMAGE), base.getAttributeValue(Attributes.ATTACK_DAMAGE), "Disabled Combat damage");
+        } finally {
+            enabled.set(true);
+        }
+        Oad2Bonuses.refresh(researched);
+        helper.assertTrue(researched.getAttributeValue(Attributes.ATTACK_DAMAGE) > base.getAttributeValue(Attributes.ATTACK_DAMAGE), "Combat damage once enabled");
+        helper.succeed();
+    }
+
+    /** A world's tier stats reach the gear's components, so a hit and the armor bar both use them. Restored within the test's one tick. */
+    public static void tierStatsReachCombat(GameTestHelper helper) {
+        List<Oad2Tier.Stats> shipped = Oad2Tier.allStats();
+        Oad2Tier.Stats mythril = shipped.get(Oad2Tier.MYTHRIL.ordinal());
+        List<Oad2Tier.Stats> tuned = new ArrayList<>(shipped);
+        tuned.set(Oad2Tier.MYTHRIL.ordinal(), new Oad2Tier.Stats(mythril.helmetArmor() + 5, mythril.chestplateArmor(), mythril.leggingsArmor(), mythril.bootsArmor(),
+                mythril.toughness(), mythril.knockbackResistance(), mythril.armorDurability(), mythril.toolDurability(), mythril.miningSpeed(), mythril.attackDamage() + 10,
+                mythril.enchantability()));
+        Item sword = tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD);
+        Item helmet = Oad2Items.ARMOR.get(Oad2Tier.MYTHRIL).get(ArmorType.HELMET);
+        float shippedHit = hit(helper, ResearchData.EMPTY, new ItemStack(sword), toughPig(helper));
+        Player shippedWearer = player(helper, ResearchData.EMPTY, EquipmentSlot.HEAD, helmet);
+        equip(shippedWearer);
+
+        Oad2Tier.apply(tuned);
+        Oad2Items.rebuildComponents(helper.getLevel().getServer());
+        try {
+            assertNear(helper, hit(helper, ResearchData.EMPTY, new ItemStack(sword), toughPig(helper)), shippedHit + 10, "Tuned Mythril sword hit");
+            Player tunedWearer = player(helper, ResearchData.EMPTY, EquipmentSlot.HEAD, helmet);
+            equip(tunedWearer);
+            helper.assertValueEqual(tunedWearer.getArmorValue(), shippedWearer.getArmorValue() + 5, "Tuned Mythril helmet armor");
+        } finally {
+            Oad2Tier.apply(shipped);
+            Oad2Items.rebuildComponents(helper.getLevel().getServer());
+        }
         helper.succeed();
     }
 

@@ -107,7 +107,9 @@ public class Oad2NeoForgeGameTests {
             Map.entry("siphon_falloff", ResearchGameTests::siphonPullFadesOverSixteenBlocks),
             Map.entry("template_bases", ResearchGameTests::previousTemplatesUpgradeIntoTheNextOne),
             Map.entry("vein_sizes", OreVeinGameTests::veinSizesSpreadUpToTheResearchedMax),
-            Map.entry("air_discard", OreVeinGameTests::airDiscardLeavesExposedBlocksStone));
+            Map.entry("air_discard", OreVeinGameTests::airDiscardLeavesExposedBlocksStone),
+            Map.entry("disabled_upgrade", ResearchGameTests::aDisabledUpgradeCantBeBoughtAndDoesNothing),
+            Map.entry("tier_stats", ResearchGameTests::tierStatsReachCombat));
 
     public Oad2NeoForgeGameTests(IEventBus eventBus) {
         eventBus.addListener(RegisterEvent.class, event -> event.register(Registries.TEST_FUNCTION,

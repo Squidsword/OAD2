@@ -444,4 +444,14 @@ public class Oad2FabricGameTests {
     public void airDiscard(GameTestHelper helper) {
         OreVeinGameTests.airDiscardLeavesExposedBlocksStone(helper);
     }
+
+    @GameTest
+    public void disabledUpgrade(GameTestHelper helper) {
+        ResearchGameTests.aDisabledUpgradeCantBeBoughtAndDoesNothing(helper);
+    }
+
+    @GameTest
+    public void tierStats(GameTestHelper helper) {
+        ResearchGameTests.tierStatsReachCombat(helper);
+    }
 }
