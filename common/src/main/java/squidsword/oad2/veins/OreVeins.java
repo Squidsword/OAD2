@@ -156,7 +156,7 @@ public final class OreVeins {
         RandomSource random = new XoroshiroRandomSource(vein.shapeSeed());
         List<BlockPos> fullShape = shape(vein.origin(), random);
         double sizeRoll = random.nextDouble();
-        int minSize = Oad2Config.MIN_VEIN_SIZE.get();
+        int minSize = Math.min(Oad2Config.MIN_VEIN_SIZE.get(), maxSize);
         int size = minSize + (int) (sizeRoll * (maxSize - minSize + 1));
         return Optional.of(new Shown(tier, vein.origin(), new HashMap<>(), fullShape.subList(0, Math.min(size, fullShape.size()))));
     }

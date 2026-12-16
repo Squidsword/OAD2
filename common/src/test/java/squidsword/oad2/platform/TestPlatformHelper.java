@@ -12,10 +12,11 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 
-/** Stands in for the loader in unit tests. Every player shares one {@link #research}, which tests set directly. */
+/** Stands in for the loader in unit tests. Every player shares one {@link #research}, which tests set directly, as is {@link #configFile}. */
 public class TestPlatformHelper implements IPlatformHelper {
 
     public static ResearchData research = ResearchData.EMPTY;
+    public static Path configFile;
 
     @Override
     public String getPlatformName() {
@@ -94,6 +95,6 @@ public class TestPlatformHelper implements IPlatformHelper {
 
     @Override
     public Path configFile() {
-        throw new UnsupportedOperationException();
+        return configFile;
     }
 }

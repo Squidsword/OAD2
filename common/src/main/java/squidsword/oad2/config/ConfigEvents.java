@@ -9,6 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.mixin.RangedAttributeAccessor;
@@ -79,8 +80,10 @@ public final class ConfigEvents {
         return true;
     }
 
+    /** The file's raw value, which may be an int where a double belongs, so the cache is cleared for the value's own conversion to read it. */
     @SuppressWarnings("unchecked")
-    private static <T> void set(net.neoforged.neoforge.common.ModConfigSpec.ConfigValue<T> value, Object raw) {
+    private static <T> void set(ModConfigSpec.ConfigValue<T> value, Object raw) {
         value.set((T) raw);
+        value.clearCache();
     }
 }

@@ -158,7 +158,7 @@ public final class Oad2Config {
         DISCOVER_PRICE = define(builder.comment("Previous gems to discover a tier"), "discover_price", 24, 0, 2304);
         OWN_GEM_PRICE_STEPS = defineList(builder.comment("Price steps for own gems: a level priced at most the first step costs the first own gem count, and so on"),
                 "own_gem_price_steps", List.of(4, 12, 30), 0);
-        OWN_GEM_COSTS = defineList(builder.comment("Own gems a level costs, one per price step plus one for prices above the last"), "own_gem_costs", List.of(1, 2, 4, 6), 0);
+        OWN_GEM_COSTS = defineList(builder.comment("Own gems a level costs, one per price step plus one for prices above the last"), "own_gem_costs", List.of(1, 2, 4, 6), 1);
         builder.pop();
 
         builder.comment("The Singularity: each material consumed adds scale * (weight * count)^exponent percent to every research bonus").push("singularity");

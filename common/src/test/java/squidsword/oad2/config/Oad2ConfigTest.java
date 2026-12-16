@@ -10,18 +10,24 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import squidsword.oad2.McBootstrap;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.network.GearSync;
+import squidsword.oad2.platform.TestPlatformHelper;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class Oad2ConfigTest {
 
@@ -76,6 +82,26 @@ class Oad2ConfigTest {
         assertEquals(384.0, Oad2Config.RARITY_CURVE.get());
         assertEquals(512, Oad2Config.MINED_CAP.get());
         assertEquals(List.of(8, 12), Oad2Config.prices(ResearchUpgrade.COMBAT));
+    }
+
+    /** A reload takes a whole number where a decimal belongs, and a file that isn't TOML changes nothing. */
+    @Test
+    void reloadReadsTheEditedFile(@TempDir Path folder) throws IOException {
+        load("");
+        TestPlatformHelper.configFile = folder.resolve("oad2-server.toml");
+        Files.writeString(TestPlatformHelper.configFile, """
+                [discovery]
+                rarity_curve = 400
+                mined_cap = "many"
+                """);
+
+        assertTrue(ConfigEvents.reload());
+        assertEquals(400.0, Oad2Config.RARITY_CURVE.get());
+        assertEquals(512, Oad2Config.MINED_CAP.get());
+
+        Files.writeString(TestPlatformHelper.configFile, "[discovery");
+        assertFalse(ConfigEvents.reload());
+        assertEquals(400.0, Oad2Config.RARITY_CURVE.get());
     }
 
     @Test
