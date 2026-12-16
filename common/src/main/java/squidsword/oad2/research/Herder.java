@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
  * Past their 16-block path range they walk partial paths, replanned as they close in. */
 public final class Herder {
 
-    public static final double RANGE = 3.0;
     private static final TargetingConditions TEMPT_TARGETING = TargetingConditions.forNonCombat().ignoreLineOfSight();
 
     /** Tempting searches out to the Herder range, so this keeps everyone else at vanilla's. */

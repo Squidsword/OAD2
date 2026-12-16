@@ -18,7 +18,6 @@ import java.util.Optional;
 /** Aetherite's Signature upgrade: an anvil combines an Elytra into an Aetherite chestplate or better, which then glides and shows wings. A grindstone splits it back out. */
 public final class Skyborne {
 
-    public static final int ANVIL_COST = 5;
 
     /** The winged chestplate, or empty if these inputs don't combine. */
     public static ItemStack combine(Player player, ItemStack chestplate, ItemStack addition) {

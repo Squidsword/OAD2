@@ -12,6 +12,10 @@ repositories {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup('maven.modrinth') }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' } }
+        filter { includeGroup('fuzs.forgeconfigapiport') }
+    }
 }
 
 java {
@@ -56,6 +60,7 @@ processResources {
             'description'                  : project.description,
             'neoforge_version'             : neoforge_version,
             'neoforge_loader_version_range': neoforge_loader_version_range,
+            'forge_config_api_port_version': forge_config_api_port_version,
             'credits'                      : credits,
             'java_version'                 : java_version
     ]

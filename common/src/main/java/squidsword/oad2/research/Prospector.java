@@ -10,6 +10,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
+import squidsword.oad2.config.Oad2Config;
 
 /**
  * Pink Sapphire's Signature upgrade: Fortune combines up to IV at an anvil, on books or a Pink Sapphire pickaxe or better. A Fortune IV
@@ -17,7 +18,6 @@ import squidsword.oad2.platform.Services;
  */
 public final class Prospector {
 
-    public static final int MAX_FORTUNE = 4;
 
     public static int maxLevel(Player player, ItemStack left, ItemStack right, Enchantment enchantment, int max) {
         Holder<Enchantment> fortune = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
@@ -26,6 +26,6 @@ public final class Prospector {
         }
         boolean researched = Services.PLATFORM.getResearch(player).has(ResearchUpgrade.PROSPECTOR, Oad2Tier.PINK_SAPPHIRE)
                 && (left.is(Items.ENCHANTED_BOOK) || ResearchUpgrade.PROSPECTOR.meetsGear(left));
-        return researched || EnchantmentHelper.getEnchantmentsForCrafting(right).getLevel(fortune) >= MAX_FORTUNE ? MAX_FORTUNE : max;
+        return researched || EnchantmentHelper.getEnchantmentsForCrafting(right).getLevel(fortune) >= Oad2Config.PROSPECTOR_MAX_FORTUNE.get() ? Oad2Config.PROSPECTOR_MAX_FORTUNE.get() : max;
     }
 }

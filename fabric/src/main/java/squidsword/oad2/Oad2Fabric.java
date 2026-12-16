@@ -1,5 +1,11 @@
 package squidsword.oad2;
 
+import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
+import net.neoforged.fml.config.ModConfig;
+import squidsword.oad2.config.ConfigEvents;
+import squidsword.oad2.config.Oad2Config;
+import squidsword.oad2.network.GearSync;
 import squidsword.oad2.network.VersionCheck;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
@@ -31,11 +37,21 @@ public class Oad2Fabric implements ModInitializer {
     @Override
     public void onInitialize() {
         PayloadTypeRegistry.clientboundConfiguration().register(VersionCheck.TYPE, VersionCheck.CODEC);
+        PayloadTypeRegistry.clientboundConfiguration().register(GearSync.TYPE, GearSync.CODEC);
         ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
             if (!ServerConfigurationNetworking.canSend(handler, VersionCheck.TYPE)) {
                 handler.disconnect(VersionCheck.outdated());
+                return;
             }
+            ServerConfigurationNetworking.send(handler, GearSync.current());
         });
+        ConfigRegistry.INSTANCE.register(Constants.MOD_ID, ModConfig.Type.SERVER, Oad2Config.SPEC);
+        ModConfigEvents.loading(Constants.MOD_ID).register(config -> ConfigEvents.onChange());
+        ModConfigEvents.reloading(Constants.MOD_ID).register(config -> ConfigEvents.onChange());
+        ModConfigEvents.unloading(Constants.MOD_ID).register(config -> ConfigEvents.onChange());
+        // The default phase runs after Forge Config API Port loads the world's config.
+        ServerLifecycleEvents.SERVER_STARTING.register(ConfigEvents::onServerStarting);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ConfigEvents.onServerStopped());
         Oad2Components.register((id, type) -> Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id, type));
         Oad2Blocks.register((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         Oad2BlockEntities.register((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
@@ -47,6 +63,7 @@ public class Oad2Fabric implements ModInitializer {
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> Oad2Bonuses.onEquipmentChange(entity, slot, current));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> ResearchCommands.register(dispatcher));
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> ResearchMining.onBlockBroken(level, player, pos, state));
+        ServerTickEvents.END_SERVER_TICK.register(ConfigEvents::tick);
         ServerTickEvents.END_SERVER_TICK.register(OreVeins::tick);
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> OreVeins.onChunkLoad(level, chunk));
         ServerLifecycleEvents.SERVER_STOPPING.register(OreVeins::revertAll);

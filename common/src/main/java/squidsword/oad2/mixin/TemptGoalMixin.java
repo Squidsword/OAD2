@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import squidsword.oad2.research.Herder;
+import squidsword.oad2.config.Oad2Config;
 
 @Mixin(TemptGoal.class)
 public abstract class TemptGoalMixin {
@@ -21,7 +22,7 @@ public abstract class TemptGoalMixin {
     /** Herder: goal-based animals look for food twice as far out. */
     @ModifyExpressionValue(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Mob;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
     private double oad2$herderRange(double range) {
-        return range * Herder.RANGE;
+        return range * Oad2Config.HERDER_RANGE.get();
     }
 
     @ModifyReturnValue(method = "shouldFollow", at = @At("RETURN"))

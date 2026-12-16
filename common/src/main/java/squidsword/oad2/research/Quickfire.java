@@ -3,6 +3,7 @@ package squidsword.oad2.research;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import org.jspecify.annotations.Nullable;
+import squidsword.oad2.config.Oad2Config;
 
 /**
  * Black Opal's Signature upgrade, worn with Black Opal leggings or better: items you place in a furnace smelt 40% faster.
@@ -10,10 +11,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Quickfire {
 
-    public static final float SPEED = 1.4F;
 
     public static int cookTime(int ticks) {
-        return (int) Math.ceil(ticks / SPEED);
+        return (int) Math.ceil(ticks / Oad2Config.QUICKFIRE_SPEED.get().floatValue());
     }
 
     /**

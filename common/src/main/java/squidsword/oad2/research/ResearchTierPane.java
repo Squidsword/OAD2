@@ -23,6 +23,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import squidsword.oad2.config.Oad2Config;
 
 /** Diamond's and each tier's pane: the lore once mastered, otherwise the Discovery cards and upgrade rows. Diamond is null. */
 final class ResearchTierPane {
@@ -83,7 +84,7 @@ final class ResearchTierPane {
                     REVIEWING.add(tier);
                     screen.scrollToTop();
                 });
-                if (tier.next().isPresent() && screen.research().mined(tier.next().get()) < ResearchDiscovery.MAX_MINED) {
+                if (tier.next().isPresent() && screen.research().mined(tier.next().get()) < Oad2Config.MINED_CAP.get()) {
                     Oad2Tier next = tier.next().get();
                     Component hint = Component.translatable("research.oad2.keep_mining",
                             ResearchWidgets.name(Oad2Items.MATERIALS.get(tier)), ResearchWidgets.name(Oad2Items.MATERIALS.get(next)));
@@ -185,13 +186,13 @@ final class ResearchTierPane {
         if (hovered) {
             graphics.setTooltipForNextFrame(font, font.split(SignatureCollection.details(screen.research()), Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
         }
-        Component count = Component.translatable("research.oad2.collection.count", owned, SignatureCollection.SIGNATURES.size());
+        Component count = Component.translatable("research.oad2.collection.count", owned, SignatureCollection.signatures().size());
         int countX = help.left() - font.width(count);
         graphics.text(font, count, countX, y + 5, ResearchWidgets.TEXT_DIM, false);
         long age = Util.getMillis() - gainedAt;
         if (age < GAIN_MILLIS) {
             float progress = (float) age / GAIN_MILLIS;
-            Component gain = Component.translatable("research.oad2.collection.gain", Oad2Tooltips.amount(SignatureCollection.PERCENT_EACH, true));
+            Component gain = Component.translatable("research.oad2.collection.gain", Oad2Tooltips.amount(Oad2Config.COLLECTION_PERCENT_EACH.get(), true));
             int alpha = (int) ((1 - progress) * 255) << 24;
             graphics.text(font, gain, right - font.width(gain), y - 5 - (int) (progress * 10), alpha | ResearchWidgets.MASTERED & 0xFFFFFF, false);
         }
@@ -283,7 +284,7 @@ final class ResearchTierPane {
     private void extractDiscovery(GuiGraphicsExtractor graphics, Oad2Tier tier, ResearchDiscovery discovery, int left, int y, int height, int mouseX, int mouseY) {
         int mined = screen.research().mined(tier);
         int next = ResearchDiscovery.nextVeinStep(mined);
-        boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= ResearchDiscovery.MIN_RARITY : next <= 0;
+        boolean maxed = discovery == ResearchDiscovery.SPAWN_CHANCE ? ResearchDiscovery.rarity(mined) <= Oad2Config.MIN_RARITY.get() : next <= 0;
         Component max = maxed ? Component.translatable("research.oad2.discovery.maxed").withColor(ResearchWidgets.MASTERED) : Component.empty();
         graphics.fill(left, y, left + ResearchTableScreen.VIEW_WIDTH, y + height, ResearchWidgets.CARD);
         graphics.text(font, discovery.displayName(), left + 6, y + 4, ResearchWidgets.TEXT, false);
@@ -310,7 +311,7 @@ final class ResearchTierPane {
                 graphics.text(font, total.copy().append(max), left + 6, lineY, ResearchWidgets.TEXT, false);
             }
         } else {
-            graphics.text(font, Component.translatable("research.oad2.discovery.blocks", ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.maxVeinSize(mined))
+            graphics.text(font, Component.translatable("research.oad2.discovery.blocks", Oad2Config.MIN_VEIN_SIZE.get(), ResearchDiscovery.maxVeinSize(mined))
                     .withColor(ResearchWidgets.opaque(tier.nameColor())).append(max), left + 6, lineY, ResearchWidgets.TEXT, false);
         }
         Component detail = Component.translatable("research.oad2.discovery.mined", mined, ResearchWidgets.name(previousOre(tier)));

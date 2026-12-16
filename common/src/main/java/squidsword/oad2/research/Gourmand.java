@@ -3,11 +3,11 @@ package squidsword.oad2.research;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.Consumable;
+import squidsword.oad2.config.Oad2Config;
 
 /** Pink Sapphire's Signature upgrade, worn with a Pink Sapphire chestplate or better: you eat and drink 40% faster. */
 public final class Gourmand {
 
-    public static final float SPEED = 1.4F;
     private static final float EFFECTS_START = 0.21875F;
 
     public static boolean hastens(LivingEntity user) {
@@ -25,6 +25,6 @@ public final class Gourmand {
     }
 
     private static int shorten(int ticks) {
-        return (int) Math.ceil(ticks / SPEED);
+        return (int) Math.ceil(ticks / Oad2Config.GOURMAND_SPEED.get().floatValue());
     }
 }

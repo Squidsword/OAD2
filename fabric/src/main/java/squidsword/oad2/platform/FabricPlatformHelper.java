@@ -1,6 +1,7 @@
 package squidsword.oad2.platform;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.config.ModConfigs;
 import squidsword.oad2.Constants;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
@@ -17,6 +18,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -142,5 +144,10 @@ public class FabricPlatformHelper implements IPlatformHelper {
     public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
         chunk.setAttached(AIR_DISCARDED, Set.copyOf(positions));
         chunk.markUnsaved();
+    }
+
+    @Override
+    public Path configFile() {
+        return ModConfigs.getModConfigs(Constants.MOD_ID).getFirst().getFullPath();
     }
 }

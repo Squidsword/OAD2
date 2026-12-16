@@ -19,7 +19,6 @@ import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.platform.Services;
-import squidsword.oad2.research.Everstride;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchUpgrade;
 
@@ -27,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import squidsword.oad2.config.Oad2Config;
 
 /** Applies research bonuses as transient attribute modifiers on equip. */
 public final class Oad2Bonuses {
@@ -126,7 +126,7 @@ public final class Oad2Bonuses {
         } else if (isArmorIn(stack, slot)) {
             bonuses.put(Attributes.ARMOR_TOUGHNESS, research.value(ResearchUpgrade.TOUGHNESS, 0, tier));
             if (ResearchUpgrade.EVERSTRIDE.meetsGear(stack) && research.has(ResearchUpgrade.EVERSTRIDE, Oad2Tier.ETERNIUM)) {
-                bonuses.put(Attributes.STEP_HEIGHT, Everstride.STEP_BONUS);
+                bonuses.put(Attributes.STEP_HEIGHT, Oad2Config.EVERSTRIDE_STEP.get());
             }
         }
         bonuses.values().removeIf(amount -> amount == 0);

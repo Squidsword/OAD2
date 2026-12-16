@@ -1,6 +1,10 @@
 package squidsword.oad2;
 
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.compat.DetailArmorBarCompat;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -27,7 +31,9 @@ public class Oad2NeoForgeClient {
     private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ResearchKey.CATEGORY);
     private static final KeyMapping RESEARCH_KEY = new KeyMapping(ResearchKey.NAME, KeyConflictContext.IN_GAME, InputConstants.Type.KEYBOARD, ResearchKey.DEFAULT, CATEGORY);
 
-    public Oad2NeoForgeClient(IEventBus eventBus) {
+    public Oad2NeoForgeClient(IEventBus eventBus, ModContainer container) {
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> Oad2Tier.apply(null));
         if (Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID)) {
             eventBus.addListener(FMLClientSetupEvent.class, event -> DetailArmorBarCompat.register());
         }

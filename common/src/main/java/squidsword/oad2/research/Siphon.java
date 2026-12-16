@@ -8,12 +8,11 @@ import org.jspecify.annotations.Nullable;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
+import squidsword.oad2.config.Oad2Config;
 
 /** Pink Sapphire's Signature upgrade, worn with Pink Sapphire leggings or better: you gain 20% more experience and pick it up from twice as far. */
 public final class Siphon {
 
-    public static final double XP_MULTIPLIER = 1.2;
-    public static final double RANGE = 16.0;
     private static final double VANILLA_RANGE = 8.0;
 
     /** Siphon's bonus multiplies with Harvest's and the Signature Collection's. Fractions round randomly, so small orbs still benefit. */
@@ -21,7 +20,7 @@ public final class Siphon {
         if (amount <= 0 || player.level().isClientSide()) {
             return amount;
         }
-        double boosted = amount * (ResearchUpgrade.SIPHON.isActive(player) ? XP_MULTIPLIER : 1) * (1 + harvestBonus(player) / 100) * SignatureCollection.multiplier(player);
+        double boosted = amount * (ResearchUpgrade.SIPHON.isActive(player) ? Oad2Config.SIPHON_EXPERIENCE.get() : 1) * (1 + harvestBonus(player) / 100) * SignatureCollection.multiplier(player);
         int whole = (int) boosted;
         return whole + (player.getRandom().nextDouble() < boosted - whole ? 1 : 0);
     }
@@ -39,12 +38,12 @@ public final class Siphon {
     }
 
     public static double range(Player player) {
-        return ResearchUpgrade.SIPHON.isActive(player) ? RANGE : VANILLA_RANGE;
+        return ResearchUpgrade.SIPHON.isActive(player) ? Oad2Config.SIPHON_RANGE.get() : VANILLA_RANGE;
     }
 
     /** The nearest researched player in the wider range. */
     public static @Nullable Player nearest(Entity orb) {
-        return orb.level().getNearestPlayer(orb.getX(), orb.getY(), orb.getZ(), RANGE,
+        return orb.level().getNearestPlayer(orb.getX(), orb.getY(), orb.getZ(), Oad2Config.SIPHON_RANGE.get(),
                 entity -> !entity.isSpectator() && ResearchUpgrade.SIPHON.isActive((Player) entity));
     }
 }

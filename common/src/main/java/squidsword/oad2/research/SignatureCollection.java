@@ -14,20 +14,23 @@ import squidsword.oad2.tooltip.Oad2Tooltips;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import squidsword.oad2.config.Oad2Config;
 
 /** Every Signature owned adds 1% to five final multipliers: damage dealt after mitigation, experience, crop growth, mob loot and ore drops. */
 public final class SignatureCollection {
 
-    public static final double PERCENT_EACH = 1;
     public static final List<String> STATS = List.of("damage", "experience", "growth", "mob_loot", "ore_drops");
-    public static final List<ResearchUpgrade> SIGNATURES = Arrays.stream(ResearchUpgrade.values()).filter(upgrade -> upgrade.onlyAt().isPresent()).toList();
+    /** The enabled Signatures, which the collection counts out of. */
+    public static List<ResearchUpgrade> signatures() {
+        return Arrays.stream(ResearchUpgrade.values()).filter(upgrade -> upgrade.onlyAt().filter(upgrade::appliesTo).isPresent()).toList();
+    }
 
     public static int owned(ResearchData research) {
-        return (int) SIGNATURES.stream().filter(upgrade -> research.has(upgrade, upgrade.onlyAt().orElseThrow())).count();
+        return (int) signatures().stream().filter(upgrade -> research.has(upgrade, upgrade.onlyAt().orElseThrow())).count();
     }
 
     public static double percent(ResearchData research) {
-        return owned(research) * PERCENT_EACH;
+        return owned(research) * Oad2Config.COLLECTION_PERCENT_EACH.get();
     }
 
     public static double percent(Player player) {

@@ -36,6 +36,7 @@ import squidsword.oad2.research.Bowyer;
 import squidsword.oad2.research.Everdraw;
 import squidsword.oad2.research.Limitless;
 import squidsword.oad2.research.Skyborne;
+import squidsword.oad2.config.Oad2Config;
 
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin extends ItemCombinerMenu {
@@ -67,7 +68,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
             return;
         }
         int priorWork = Math.max(chestplate.getOrDefault(DataComponents.REPAIR_COST, 0), elytra.getOrDefault(DataComponents.REPAIR_COST, 0));
-        int price = Skyborne.ANVIL_COST + chestplate.getOrDefault(DataComponents.REPAIR_COST, 0) + elytra.getOrDefault(DataComponents.REPAIR_COST, 0);
+        int price = Oad2Config.SKYBORNE_ANVIL_COST.get() + chestplate.getOrDefault(DataComponents.REPAIR_COST, 0) + elytra.getOrDefault(DataComponents.REPAIR_COST, 0);
         result.set(DataComponents.REPAIR_COST, AnvilMenu.calculateIncreasedRepairCost(priorWork));
         boolean tooExpensive = price >= 40 && !player.hasInfiniteMaterials() && !Limitless.uncapped(player);
         repairItemCountCost = 0;

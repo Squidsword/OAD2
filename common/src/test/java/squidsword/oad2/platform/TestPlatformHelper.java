@@ -8,6 +8,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
 
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 
@@ -89,5 +90,10 @@ public class TestPlatformHelper implements IPlatformHelper {
 
     @Override
     public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
+    }
+
+    @Override
+    public Path configFile() {
+        throw new UnsupportedOperationException();
     }
 }

@@ -5,6 +5,7 @@ import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchDiscovery;
 
 import java.util.Optional;
+import squidsword.oad2.config.Oad2Config;
 
 /**
  * Each invisible vein draws a number in [0, 1). Every tier owns a fixed lane on that line, sized for its rarity at full research,
@@ -13,17 +14,19 @@ import java.util.Optional;
  */
 public final class OreLanes {
 
-    /** Invisible veins placed per real diamond vein. Enough room for every lane at full research. */
-    public static final double DENSITY = 2.25;
-
     private static final Oad2Tier[] TIERS = Oad2Tier.values();
     private static final double[] LANE_START = new double[TIERS.length];
     private static final double[] LANE_WIDTH = new double[TIERS.length];
 
     static {
+        layOut();
+    }
+
+    /** Sizes every lane from the config, again whenever it changes. */
+    public static void layOut() {
         double start = 0;
         for (Oad2Tier tier : TIERS) {
-            double width = 1 / Math.pow(ResearchDiscovery.MIN_RARITY, tier.ordinal() + 1) / DENSITY;
+            double width = 1 / Math.pow(Oad2Config.MIN_RARITY.get(), tier.ordinal() + 1) / Oad2Config.ORE_DENSITY.get();
             LANE_START[tier.ordinal()] = start;
             LANE_WIDTH[tier.ordinal()] = width;
             start += width;
@@ -45,7 +48,7 @@ public final class OreLanes {
         if (!research.isDiscovered(tier)) {
             return false;
         }
-        return u - LANE_START[tier.ordinal()] < 1 / rarityAgainstDiamond(research, tier) / DENSITY;
+        return u - LANE_START[tier.ordinal()] < 1 / rarityAgainstDiamond(research, tier) / Oad2Config.ORE_DENSITY.get();
     }
 
     /** Every tier's Discovery up to this one multiplied together: how many times rarer than diamond this ore is. */

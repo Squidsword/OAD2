@@ -26,6 +26,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import squidsword.oad2.config.ConfigEvents;
+import squidsword.oad2.config.Oad2Config;
 
 public final class ResearchCommands {
 
@@ -57,7 +59,19 @@ public final class ResearchCommands {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             context.getSource().sendSuccess(() -> Oad2Chat.message(Component.literal(OreVeins.describe(player))), false);
                             return 1;
-                        })));
+                        }))
+                .then(Commands.literal("config")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.literal("reload").executes(ResearchCommands::reloadConfig))));
+    }
+
+    private static int reloadConfig(CommandContext<CommandSourceStack> context) {
+        if (!ConfigEvents.reload()) {
+            context.getSource().sendFailure(Oad2Chat.message(Component.translatable("commands.oad2.config.invalid")));
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Oad2Chat.message(Component.translatable("commands.oad2.config.reloaded")), true);
+        return 1;
     }
 
     /** Opens the Research Table anywhere, once the player has earned it, already has research, or is in creative. */
@@ -103,7 +117,7 @@ public final class ResearchCommands {
 
     private static ResearchData masterAll(ResearchData research) {
         for (Oad2Tier tier : Oad2Tier.values()) {
-            research = research.discover(tier).withMaxedUpgrades(tier).withMined(tier, ResearchDiscovery.MAX_MINED);
+            research = research.discover(tier).withMaxedUpgrades(tier).withMined(tier, Oad2Config.MINED_CAP.get());
         }
         return research;
     }
