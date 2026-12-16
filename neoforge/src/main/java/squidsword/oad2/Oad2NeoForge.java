@@ -1,5 +1,8 @@
 package squidsword.oad2;
 
+import squidsword.oad2.network.VersionCheck;
+import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +28,7 @@ import squidsword.oad2.registry.Oad2BlockEntities;
 import squidsword.oad2.registry.Oad2Blocks;
 import squidsword.oad2.research.ResearchCommands;
 import squidsword.oad2.research.ResearchDamage;
+import squidsword.oad2.research.SignatureCollection;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.veins.OreVeins;
 import squidsword.oad2.registry.Oad2Components;
@@ -59,7 +63,7 @@ public class Oad2NeoForge {
         Oad1Import.registerAliases(BuiltInRegistries.ITEM::addAlias, BuiltInRegistries.BLOCK::addAlias);
         NeoForge.EVENT_BUS.addListener(LivingEquipmentChangeEvent.class, event -> Oad2Bonuses.onEquipmentChange(event.getEntity(), event.getSlot(), event.getTo()));
         // NeoForge discards getDamageAfterMagicAbsorb's result. Pre sees the same post-armor, pre-absorption damage.
-        NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Pre.class, event -> event.setNewDamage(ResearchDamage.reduce(event.getEntity(), event.getNewDamage())));
+        NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Pre.class, event -> event.setNewDamage(ResearchDamage.reduce(event.getEntity(), SignatureCollection.damage(event.getSource(), event.getNewDamage()))));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> Oad2Tooltips.modify(event.getItemStack(), event.getToolTip(), event.getEntity()));
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, event -> ResearchCommands.register(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, BlockEvent.BreakEvent.class, event -> {
@@ -74,6 +78,14 @@ public class Oad2NeoForge {
             }
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> Oad1Import.onJoin(event.getEntity()));
+        // Optional, so NeoForge lets mismatched clients through to the check below instead of refusing them with its own message.
+        eventBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional().configurationToClient(VersionCheck.TYPE, VersionCheck.CODEC, (payload, context) -> {
+        }));
+        eventBus.addListener(RegisterConfigurationTasksEvent.class, event -> {
+            if (!event.getListener().hasChannel(VersionCheck.TYPE)) {
+                event.getListener().disconnect(VersionCheck.outdated());
+            }
+        });
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, event -> OreVeins.revertAll(event.getServer()));
         Oad2Common.init();
     }

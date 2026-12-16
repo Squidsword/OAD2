@@ -8,15 +8,20 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import squidsword.oad2.research.Plunder;
 import squidsword.oad2.research.Prospector;
 import squidsword.oad2.research.Salvage;
 import squidsword.oad2.registry.Oad2Components;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,6 +31,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import squidsword.oad2.research.Blacksmith;
+import squidsword.oad2.research.Bowyer;
 import squidsword.oad2.research.Everdraw;
 import squidsword.oad2.research.Limitless;
 import squidsword.oad2.research.Skyborne;
@@ -81,10 +88,26 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
         return result;
     }
 
-    /** Prospector: Fortune can combine past III, and a Fortune IV book keeps its level. */
+    /** Prospector and Plunder: Fortune and Looting can combine past III, and a level IV book keeps its level. */
     @WrapOperation(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
     private int oad2$prospector(Enchantment enchantment, Operation<Integer> original) {
-        return Prospector.maxLevel(player, inputSlots.getItem(0), inputSlots.getItem(1), enchantment, original.call(enchantment));
+        int max = Prospector.maxLevel(player, inputSlots.getItem(0), inputSlots.getItem(1), enchantment, original.call(enchantment));
+        return Plunder.maxLevel(player, inputSlots.getItem(0), inputSlots.getItem(1), enchantment, max);
+    }
+
+    /** Bowyer: string repairs a bow or crossbow. */
+    @WrapOperation(method = "createResult", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/Item;isValidRepairItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
+    private boolean oad2$bowyer(Item instance, ItemStack item, ItemStack material, Operation<Boolean> original) {
+        return original.call(instance, item, material) || Bowyer.repairs(player, item, material);
+    }
+
+    /** Blacksmith: anvil work that leaves the enchantments as they were keeps the prior work cost instead of doubling it. */
+    @WrapOperation(method = "createResult", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/inventory/AnvilMenu;calculateIncreasedRepairCost(I)I"))
+    private int oad2$blacksmith(int baseCost, Operation<Integer> original, @Local ItemEnchantments.Mutable enchantments) {
+        boolean unchanged = enchantments.toImmutable().equals(EnchantmentHelper.getEnchantmentsForCrafting(inputSlots.getItem(0)));
+        return unchanged && Blacksmith.keepsWorkCost(player) ? baseCost : original.call(baseCost);
     }
 
     /** Everdraw: Infinity and Mending combine on a bow. */

@@ -4,14 +4,16 @@
 
 A local dev server with RCON, so you can run commands while Max plays. Client and server must be the same loader.
 
-1. Server: run `./gradlew --console=plain :neoforge:runServer > /tmp/oad2-server.log 2>&1` in the background. Wait for `RCON running on 127.0.0.1:25575`.
-2. Client: `docs/dev/run-client.sh neoforge` launches as Dev, joins localhost, and moves the window to the right monitor. NeoForge ignores `--args`, so the script passes them through `docs/dev/client.init.gradle`.
-3. Commands: `docs/dev/rcon.py neoforge "op Dev" "tp Dev 0 200 0"`. Quote each command as one argument.
-4. Stop with `docs/dev/rcon.py stop` so the world saves. Killing the process skips the save.
+Always use Fabric. It starts and recompiles faster, so quick changes turn around sooner. Use NeoForge only when Max asks or the change is NeoForge-specific.
 
-`neoforge/runs/server/server.properties` needs `server-ip=127.0.0.1`, `enable-rcon=true`, an `rcon.password` and `online-mode=false`. Keep the server bound to localhost and the whitelist off (`whitelist off`). With `online-mode=false`, `whitelist add Dev` stores the real Mojang account's UUID, which isn't Dev's offline one. For the same reason, run `op Dev` only once Dev is online. `level-name` picks the world. `oad1-migrate` is a copy of the OAD1 test world at `~/repos/OresAboveDiamonds/run/migrate-world`.
+1. Server: run `./gradlew --console=plain :fabric:runServer > /tmp/oad2-server.log 2>&1` in the background. Wait for `RCON running on 127.0.0.1:25575`.
+2. Client: `docs/dev/run-client.sh fabric` launches as Dev, joins localhost, and moves the window to the right monitor.
+3. Commands: `docs/dev/rcon.py fabric "op Dev" "tp Dev 0 200 0"`. Quote each command as one argument.
+4. Stop with `docs/dev/rcon.py fabric stop` so the world saves. Killing the process skips the save.
 
-Fabric works the same way with `:fabric:runServer` and `fabric/runs/server`.
+`fabric/runs/server/server.properties` needs `server-ip=127.0.0.1`, `enable-rcon=true`, an `rcon.password` and `online-mode=false`. Keep the server bound to localhost and the whitelist off (`whitelist off`). With `online-mode=false`, `whitelist add Dev` stores the real Mojang account's UUID, which isn't Dev's offline one. For the same reason, run `op Dev` only once Dev is online. `level-name` picks the world.
+
+NeoForge works the same way with `:neoforge:runServer`, `neoforge/runs/server` and `neoforge` in place of `fabric` in the scripts. NeoForge ignores `--args`, so `run-client.sh` passes them through `docs/dev/client.init.gradle`. Its world is `oad1-migrate`, a copy of the OAD1 test world at `~/repos/OresAboveDiamonds/run/migrate-world`.
 
 ## Checks
 

@@ -3,6 +3,7 @@ package squidsword.oad2.research;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -42,6 +43,14 @@ final class ResearchStatsPane {
             } else {
                 graphics.renderItem(card.stack(), left + 4, y + 4);
                 graphics.drawString(font, card.title(), left + 24, y + 8, card.tier() == null ? ResearchWidgets.TEXT : ResearchWidgets.opaque(card.tier().nameColor()), false);
+            }
+            if (card.details() != null) {
+                ScreenRectangle help = ResearchWidgets.questionArea(font, left + 24 + font.width(card.title()) + 2, y + 6);
+                boolean hovered = inView && help.containsPoint(mouseX, mouseY);
+                ResearchWidgets.extractQuestion(graphics, font, help, hovered);
+                if (hovered) {
+                    ResearchGui.tooltip(graphics, font, font.split(card.details(), Integer.MAX_VALUE), mouseX, mouseY);
+                }
             }
             int lineY = y + STAT_CARD_HEADER;
             for (ResearchStats.Line line : card.lines()) {

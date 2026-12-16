@@ -1,5 +1,9 @@
 package squidsword.oad2;
 
+import squidsword.oad2.network.VersionCheck;
+import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -30,6 +34,12 @@ public class Oad2Fabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        PayloadTypeRegistry.configurationS2C().register(VersionCheck.TYPE, VersionCheck.CODEC);
+        ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
+            if (!ServerConfigurationNetworking.canSend(handler, VersionCheck.TYPE)) {
+                handler.disconnect(VersionCheck.outdated());
+            }
+        });
         Oad2Components.register((id, type) -> Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id, type));
         Oad2Blocks.register((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         Oad2BlockEntities.register((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));

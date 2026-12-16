@@ -1,5 +1,7 @@
 package squidsword.oad2;
 
+import squidsword.oad2.network.VersionCheck;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.compat.DetailArmorBarCompat;
 import net.fabricmc.api.ClientModInitializer;
@@ -21,6 +23,8 @@ public class Oad2FabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientConfigurationNetworking.registerGlobalReceiver(VersionCheck.TYPE, (payload, context) -> {
+        });
         MenuScreens.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new);
         BlockEntityRendererRegistry.register(Oad2BlockEntities.RESEARCH_TABLE, ResearchTableRenderer::new);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> Oad2Tooltips.modify(stack, lines, Minecraft.getInstance().player));

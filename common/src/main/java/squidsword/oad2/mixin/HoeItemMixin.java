@@ -19,11 +19,12 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 import squidsword.oad2.research.ResearchUpgrade;
+import squidsword.oad2.research.SignatureCollection;
 
 @Mixin(HoeItem.class)
 public abstract class HoeItemMixin {
 
-    /** Harvest: farmland tilled with an OAD2 hoe remembers the tiller's Growth Speed research, capped at the hoe's tier. Wellspring: it starts and stays hydrated. */
+    /** Harvest: farmland remembers the tiller's Growth Speed, from research capped at an OAD2 hoe's tier times their Signature Collection. Wellspring: it starts and stays hydrated. */
     @Inject(method = "useOn", at = @At("RETURN"))
     private void oad2$rememberSoil(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
         Level level = context.getLevel();
@@ -34,8 +35,8 @@ public abstract class HoeItemMixin {
         }
         ItemStack hoe = context.getItemInHand();
         Oad2Tier tier = Oad2Items.TIERS.get(hoe.getItem());
-        float bonus = tier != null && hoe.is(ItemTags.HOES)
-                ? (float) Services.PLATFORM.getResearch(player).value(ResearchUpgrade.CROP_HARVEST, 0, tier) : 0;
+        double harvest = tier != null && hoe.is(ItemTags.HOES) ? Services.PLATFORM.getResearch(player).value(ResearchUpgrade.CROP_HARVEST, 0, tier) : 0;
+        float bonus = (float) (((1 + harvest / 100) * SignatureCollection.multiplier(player) - 1) * 100);
         Services.PLATFORM.setSoilBonus(level, pos, bonus);
         boolean hydrated = ResearchUpgrade.WELLSPRING.isActive(player);
         Services.PLATFORM.setHydrated(level, pos, hydrated);

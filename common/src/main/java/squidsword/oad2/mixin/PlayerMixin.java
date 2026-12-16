@@ -12,6 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squidsword.oad2.research.Burrower;
+import squidsword.oad2.research.Prune;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import squidsword.oad2.research.Salvage;
 import squidsword.oad2.research.Siphon;
 import squidsword.oad2.research.Symbiosis;
@@ -75,5 +81,27 @@ public abstract class PlayerMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z"))
     private boolean oad2$weightless(boolean onGround) {
         return Weightless.grounded((Player) (Object) this, onGround);
+    }
+
+    /** Prune: a researched axe mines what shears mine, as fast. */
+    @ModifyExpressionValue(method = {"getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F", "getDigSpeed"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F"))
+    private float oad2$pruneSpeed(float speed, @Local(argsOnly = true) BlockState state) {
+        return Prune.speed((Player) (Object) this, state, speed);
+    }
+
+    /** Prune: and harvests what they harvest, like cobwebs. */
+    @ModifyExpressionValue(method = "hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
+    private boolean oad2$pruneHarvest(boolean correct, @Local(argsOnly = true) BlockState state) {
+        return Prune.harvests((Player) (Object) this, state, correct);
+    }
+
+    /** Prune: mobs that ignore the axe get sheared by it. NeoForge shears from ShearsItem rather than each mob, so this sits upstream of both. */
+    @WrapOperation(method = "interactOn", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
+    private InteractionResult oad2$pruneShear(Entity entity, Player player, InteractionHand hand, Operation<InteractionResult> original) {
+        InteractionResult result = original.call(entity, player, hand);
+        return result.consumesAction() ? result : Prune.shear(player, entity, hand);
     }
 }

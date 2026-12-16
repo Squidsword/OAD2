@@ -3,9 +3,6 @@ package squidsword.oad2.research;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import squidsword.oad2.McBootstrap;
-import squidsword.oad2.Oad2Tier;
-
-import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,27 +13,20 @@ class ResearchTableMenuTest {
         McBootstrap.init();
     }
 
+    /** A consume click doubles in worth after 60 held ticks, then 58 more, then 56, so each doubling comes sooner. */
     @Test
-    void buttonIdsAreDistinctAndContiguous() {
-        TreeSet<Integer> ids = new TreeSet<>();
-        int count = 0;
-        for (Oad2Tier tier : Oad2Tier.values()) {
-            ids.add(ResearchTableMenu.discoverButton(tier));
-            ids.add(ResearchTableMenu.consumeButton(tier));
-            ids.add(ResearchTableMenu.seenButton(ResearchTableMenu.discoveredTutorial(tier)));
-            count += 3;
-            for (ResearchUpgrade upgrade : ResearchUpgrade.values()) {
-                ids.add(ResearchTableMenu.upgradeButton(tier, upgrade));
-                count++;
-            }
-        }
-        ids.add(ResearchTableMenu.consumeButton(null));
-        ids.add(ResearchTableMenu.seenButton(ResearchTableMenu.WELCOME_TUTORIAL));
-        ids.add(ResearchTableMenu.seenButton(ResearchTableMenu.MASTERY_TUTORIAL));
-        count += 3;
+    void consumeBatchDoublesFasterTheLongerItsHeld() {
+        assertEquals(1, ResearchTableMenu.consumeBatch(59, 0));
+        assertEquals(2, ResearchTableMenu.consumeBatch(60, 0));
+        assertEquals(2, ResearchTableMenu.consumeBatch(117, 0));
+        assertEquals(4, ResearchTableMenu.consumeBatch(118, 0));
+        assertEquals(8, ResearchTableMenu.consumeBatch(174, 0));
+    }
 
-        assertEquals(count, ids.size());
-        assertEquals(0, ids.first());
-        assertEquals(count - 1, ids.last());
+    /** The count stops at the largest int instead of wrapping negative. */
+    @Test
+    void consumeBatchStopsAtTheLargestCount() {
+        assertEquals(5, ResearchTableMenu.consumeBatch(10_000, Integer.MAX_VALUE - 5));
+        assertEquals(0, ResearchTableMenu.consumeBatch(10_000, Integer.MAX_VALUE));
     }
 }

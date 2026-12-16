@@ -44,6 +44,7 @@
     "TemptGoalMixin",
     "TemptingSensorMixin",
     "ThrownEnderpearlMixin",
+    "TripWireBlockMixin",
     "TryToTameMixin"
   ],
   "client": [

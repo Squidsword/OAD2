@@ -4,6 +4,7 @@
   "package": "squidsword.oad2.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "FabricAnvilMenuMixin",
     "FabricLivingEntityMixin"
   ],
   "client": [],

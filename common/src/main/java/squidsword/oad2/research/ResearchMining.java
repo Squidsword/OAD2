@@ -25,7 +25,7 @@ import squidsword.oad2.registry.Oad2Items;
 import java.util.List;
 import java.util.Optional;
 
-/** Everything that happens when a player breaks a block: Discovery counting, Yield and Excavation. */
+/** Everything that happens when a player breaks a block: Discovery counting, Yield, Excavation and the Signature Collection's ore drops. */
 public final class ResearchMining {
 
     private static final TagKey<net.minecraft.world.level.block.Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
@@ -61,11 +61,18 @@ public final class ResearchMining {
             feeds(state).ifPresent(tier -> Services.PLATFORM.setResearch(player, Services.PLATFORM.getResearch(player).mine(tier)));
             Oad2Tier toolTier = Oad2Items.TIERS.get(tool.getItem());
             boolean gathering = state.is(ORES) && tool.is(ItemTags.PICKAXES) || state.is(BlockTags.LOGS) && tool.is(ItemTags.AXES);
-            if (toolTier != null && gathering && !hasSilkTouch(serverLevel, tool)) {
+            boolean yields = toolTier != null && gathering;
+            boolean ore = state.is(ORES);
+            if ((yields || ore) && !hasSilkTouch(serverLevel, tool)) {
                 List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, level.getBlockEntity(pos), player, tool);
                 if (!drops.isEmpty()) {
                     ItemStack extra = drops.getFirst().copyWithCount(1);
-                    for (int i = rolls(research.value(ResearchUpgrade.BONUS_ORE, 0, toolTier), serverLevel); i > 0; i--) {
+                    int count = drops.getFirst().getCount();
+                    int extras = yields ? rolls(count * research.value(ResearchUpgrade.BONUS_ORE, 0, toolTier), serverLevel) : 0;
+                    if (ore) {
+                        extras += rolls((count + extras) * SignatureCollection.percent(research), serverLevel);
+                    }
+                    for (int i = extras; i > 0; i--) {
                         Block.popResource(level, pos, extra.copy());
                     }
                 }

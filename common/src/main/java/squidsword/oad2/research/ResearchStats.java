@@ -109,8 +109,12 @@ final class ResearchStats {
         }
     }
 
-    /** An empty stack means the player has none of this piece. */
-    record Card(ItemStack stack, ResourceLocation emptySprite, Component title, List<Line> lines) {
+    /** An empty stack means the player has none of this piece. Details, when set, sit behind a "?" after the title. */
+    record Card(ItemStack stack, ResourceLocation emptySprite, Component title, List<Line> lines, Component details) {
+
+        Card(ItemStack stack, ResourceLocation emptySprite, Component title, List<Line> lines) {
+            this(stack, emptySprite, title, lines, null);
+        }
 
         Oad2Tier tier() {
             return Oad2Items.TIERS.get(stack.getItem());
@@ -141,6 +145,7 @@ final class ResearchStats {
         ResearchStats stats = new ResearchStats(player);
         List<Card> cards = new ArrayList<>(Arrays.stream(Piece.values()).map(stats::card).toList());
         cards.add(stats.defense());
+        cards.add(stats.collection());
         return cards;
     }
 
@@ -188,6 +193,11 @@ final class ResearchStats {
         return new Card(stack, piece.emptySprite(), Component.translatable(stack.getItem().getDescriptionId()), lines);
     }
 
+    /** Stats the Signature Collection multiplies after everything else. Its ore drops reach pickaxes, not the logs an axe's Bonus Ore covers. */
+    private static boolean collected(Stat stat, ItemStack stack) {
+        return stat == Stat.GROWTH || stat == Stat.EXPERIENCE || stat == Stat.EXTRA_DROP && stack.is(ItemTags.PICKAXES);
+    }
+
     private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt, boolean active) {
         return new Line(upgrade.displayName().copy().withColor(active ? onlyAt.researchColor() : INACTIVE), null, upgrade.description());
     }
@@ -221,10 +231,18 @@ final class ResearchStats {
                 contributes |= active;
             }
         }
-        if (total == 0 || stat.fromPlayer() && !contributes) {
+        double multiplier = collected(stat, stack) ? 1 + SignatureCollection.percent(research) / 100 : 1;
+        if (multiplier == 1 && (total == 0 || stat.fromPlayer() && !contributes)) {
             return;
         }
         int color = contributes ? upTo.nameColor() : ResearchWidgets.TEXT;
+        if (multiplier > 1) {
+            rows.add(StatTally.Row.RULE);
+            rows.add(new StatTally.Row(Component.empty(), Component.literal(Oad2Tooltips.amount(total, true)).withColor(ResearchWidgets.TEXT_DIM)));
+            rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(Items.NETHER_STAR),
+                    Component.literal("×" + Oad2Tooltips.amount(multiplier, false)).withColor(ResearchWidgets.MASTERED)));
+            total = ((1 + total / 100) * multiplier - 1) * 100;
+        }
         Component name = name(stat);
         Component sum = Component.literal(Oad2Tooltips.amount(total, stat.percent())).withColor(color);
         lines.add(new Line(name.copy().withColor(ResearchWidgets.TEXT).append(" ").append(sum), new StatTally(rows, sum)));
@@ -266,6 +284,18 @@ final class ResearchStats {
                     Component.translatable("research.oad2.stats.resisted", Oad2Tooltips.amount((1 - taken / hit) * 100, true)), taken < hit, color, tally));
         }
         return new Card(new ItemStack(Items.SHIELD), null, Component.translatable("research.oad2.stats.defense"), lines);
+    }
+
+    /** The Signature Collection's five final multipliers, each 1% per Signature owned. */
+    private Card collection() {
+        int owned = SignatureCollection.owned(research);
+        String value = "+" + Oad2Tooltips.amount(SignatureCollection.percent(research), true);
+        List<Line> lines = new ArrayList<>();
+        for (String stat : SignatureCollection.STATS) {
+            lines.add(total(Component.translatable("research.oad2.collection." + stat), value, null, owned > 0, ResearchWidgets.MASTERED, null));
+        }
+        return new Card(new ItemStack(Items.NETHER_STAR), null, Component.translatable("research.oad2.stats.collection", owned, SignatureCollection.SIGNATURES.size()), lines,
+                SignatureCollection.details(research));
     }
 
     private static Line total(Component name, String value, Component detail, boolean active, int color, StatTally tally) {
