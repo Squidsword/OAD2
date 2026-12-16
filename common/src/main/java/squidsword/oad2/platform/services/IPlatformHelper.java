@@ -130,7 +130,7 @@ public interface IPlatformHelper {
     void setSoilBonus(Level level, BlockPos pos, float bonus);
 
     /**
-     * Gets the vein blocks in this chunk that vanilla's air discard left as stone, saved with the chunk.
+     * Gets the vein blocks in this chunk that stay stone, air-discarded or already mined, saved with the chunk.
      *
      * @param chunk The chunk.
      * @return The packed positions, or empty if the chunk hasn't been rolled yet.
@@ -138,7 +138,7 @@ public interface IPlatformHelper {
     Optional<Set<Long>> getAirDiscarded(LevelChunk chunk);
 
     /**
-     * Saves the vein blocks in this chunk that vanilla's air discard left as stone.
+     * Saves the vein blocks in this chunk that stay stone: ones vanilla's air discard dropped, and ones already mined.
      *
      * @param chunk     The chunk.
      * @param positions The packed positions.

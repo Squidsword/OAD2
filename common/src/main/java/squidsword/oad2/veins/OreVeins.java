@@ -37,7 +37,7 @@ import java.util.Set;
  * Invisible copies of diamond veins that show as OAD2 ore, whole, once any part is exposed near a player.
  *
  * <p>Veins are never stored. Each chunk's veins are a pure function of the world seed and chunk position, so old chunks work with no
- * retrogen. Chunks only save which vein blocks vanilla's air discard dropped. A vein block is ore only while it touches air or fluid and a player is within {@link #SHOW_RADIUS}. Once nobody is within
+ * retrogen. Chunks only save which vein blocks vanilla's air discard dropped or players mined. A vein block is ore only while it touches air or fluid and a player is within {@link #SHOW_RADIUS}. Once nobody is within
  * {@link #HIDE_RADIUS}, it reverts to stone or deepslate. Mining it while shown is the only way to keep it.
  */
 public final class OreVeins {
@@ -200,6 +200,16 @@ public final class OreVeins {
             if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof Oad2OreBlock) {
                 level.setBlock(pos, base, Block.UPDATE_CLIENTS);
             }
+        });
+    }
+
+    /** A removed ore's spot stays stone for good, like an air-discarded one, so placing stone there can't grow it back. */
+    public static void mined(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        Services.PLATFORM.getAirDiscarded(chunk).ifPresent(discarded -> {
+            Set<Long> spent = new HashSet<>(discarded);
+            spent.add(pos.asLong());
+            Services.PLATFORM.setAirDiscarded(chunk, spent);
         });
     }
 
