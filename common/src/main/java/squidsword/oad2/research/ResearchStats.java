@@ -194,7 +194,7 @@ final class ResearchStats {
 
     /** Stats the Signature Collection multiplies after everything else. Its ore drops reach pickaxes, not the logs an axe's Bonus Ore covers. */
     private static boolean collected(Stat stat, ItemStack stack) {
-        return stat == Stat.GROWTH || stat == Stat.EXPERIENCE || stat == Stat.EXTRA_DROP && stack.is(ItemTags.PICKAXES);
+        return !stack.isEmpty() && (stat == Stat.GROWTH || stat == Stat.EXPERIENCE || stat == Stat.EXTRA_DROP && stack.is(ItemTags.PICKAXES));
     }
 
     private static Line unique(ResearchUpgrade upgrade, Oad2Tier onlyAt, boolean active) {

@@ -13,8 +13,7 @@ public abstract class AttributesMixin {
     @ModifyArgs(method = "<clinit>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/attributes/RangedAttribute;<init>(Ljava/lang/String;DDD)V"))
     private static void oad2$raiseCaps(Args args) {
         switch ((String) args.get(0)) {
-            case "attribute.name.armor_toughness" -> args.set(3, 1024.0);
-            case "attribute.name.block_interaction_range", "attribute.name.entity_interaction_range" -> args.set(3, 256.0);
+            case "attribute.name.armor_toughness", "attribute.name.block_interaction_range", "attribute.name.entity_interaction_range" -> args.set(3, 1024.0);
             default -> {
             }
         }
