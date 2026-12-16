@@ -28,6 +28,13 @@ public interface IPlatformHelper {
     boolean isModLoaded(String modId);
 
     /**
+     * Gets OAD2's own version, as the loader read it from the mod's metadata.
+     *
+     * @return The version, like 0.1.13-alpha.
+     */
+    String modVersion();
+
+    /**
      * Creates a creative tab builder positioned by the loader.
      *
      * @return A new creative tab builder.

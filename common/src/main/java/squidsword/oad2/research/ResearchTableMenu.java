@@ -32,6 +32,9 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     private static final int CONSUME_SOUND_TICKS = 4;
     /** A consume this long after the last one counts as a fresh click rather than part of a hold. */
     private static final int CONSUME_HOLD_GAP = 10;
+    private static final int CONSUME_FIRST_DOUBLING = 60;
+    private static final int CONSUME_DOUBLING_SPEEDUP = 2;
+    private static final int CONSUME_FASTEST_DOUBLING = 10;
 
     private static final Oad2Tier[] TIERS = Oad2Tier.values();
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
@@ -56,6 +59,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     private final boolean portable;
     private long nextConsumeSound;
     private long lastConsume = -CONSUME_HOLD_GAP;
+    private long holdStart;
 
     public ResearchTableMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, ContainerLevelAccess.NULL);
@@ -94,7 +98,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     }
 
     public static boolean canConsume(Oad2Tier tier, Player player) {
-        return Services.PLATFORM.getResearch(player).isUnveiled(tier) && gemCount(tier, player) > 0;
+        return Services.PLATFORM.getResearch(player).isUnveiled(tier) && has(player, gem(tier), 1);
     }
 
     public static boolean canDiscover(Oad2Tier tier, Player player) {
@@ -130,13 +134,17 @@ public class ResearchTableMenu extends AbstractContainerMenu {
                 return false;
             }
             access.execute((level, pos) -> {
-                Item gem = gem(tier);
-                int count = player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), false, 1, player.inventoryMenu.getCraftSlots());
+                long now = level.getGameTime();
+                if (now - lastConsume > CONSUME_HOLD_GAP) {
+                    holdStart = now;
+                }
+                ResearchData current = Services.PLATFORM.getResearch(player);
+                int amount = count(player, gem(tier), consumeBatch(now - holdStart, current.consumed(tier)));
+                take(player, gem(tier), amount);
                 player.inventoryMenu.broadcastChanges();
-                ResearchData research = Services.PLATFORM.getResearch(player).consume(tier, count);
+                ResearchData research = current.consume(tier, amount);
                 Services.PLATFORM.setResearch(player, research);
                 Oad2Bonuses.refresh(player);
-                long now = level.getGameTime();
                 if (now - lastConsume > CONSUME_HOLD_GAP) {
                     level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.0F, 0.6F);
                     nextConsumeSound = now + CONSUME_SOUND_TICKS;
@@ -156,13 +164,18 @@ public class ResearchTableMenu extends AbstractContainerMenu {
         return false;
     }
 
-    public static Item gem(Oad2Tier tier) {
-        return tier == null ? Items.DIAMOND : Oad2Items.MATERIALS.get(tier);
+    /** Each consume click doubles in worth while the button's held, each doubling 2 ticks sooner than the last, up to what the count can hold. */
+    static int consumeBatch(long heldTicks, int consumed) {
+        int doublings = 0;
+        for (long step = CONSUME_FIRST_DOUBLING; heldTicks >= step && doublings < 31; doublings++) {
+            heldTicks -= step;
+            step = Math.max(CONSUME_FASTEST_DOUBLING, step - CONSUME_DOUBLING_SPEEDUP);
+        }
+        return (int) Math.min(1L << doublings, Integer.MAX_VALUE - (long) consumed);
     }
 
-    private static int gemCount(Oad2Tier tier, Player player) {
-        Item gem = gem(tier);
-        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(gem), true, Integer.MAX_VALUE, player.inventoryMenu.getCraftSlots());
+    public static Item gem(Oad2Tier tier) {
+        return tier == null ? Items.DIAMOND : Oad2Items.MATERIALS.get(tier);
     }
 
     private boolean purchase(Player player, Oad2Tier tier, int cost, int gemCost, SoundEvent sound, UnaryOperator<ResearchData> change) {
@@ -190,6 +203,11 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     /** Creative players pay nothing, so every price reads as met. */
     private static boolean has(Player player, Item item, int count) {
         return player.hasInfiniteMaterials() || player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), true, count, player.inventoryMenu.getCraftSlots()) >= count;
+    }
+
+    /** How many of the item, up to max, the player can pay. */
+    private static int count(Player player, Item item, int max) {
+        return player.hasInfiniteMaterials() ? max : Math.min(max, player.getInventory().clearOrCountMatchingItems(stack -> stack.is(item), true, max, player.inventoryMenu.getCraftSlots()));
     }
 
     private static void take(Player player, Item item, int count) {

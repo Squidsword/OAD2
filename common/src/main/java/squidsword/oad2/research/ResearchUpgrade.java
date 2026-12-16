@@ -27,20 +27,24 @@ import java.util.Optional;
 /** Declared in the order the research pane lists them: Signature uniques by gear, then the generic sections. Saved by lowercase name. */
 public enum ResearchUpgrade implements StringRepresentable {
     MOLTEN_EDGE(Oad2Tier.EMPYRIUM, Gear.ARSENAL, 12),
+    PLUNDER(Oad2Tier.EMPYRIUM, Gear.WEAPONS, 20),
     SECOND_WIND(Oad2Tier.MYTHRIL, Gear.SPEAR, 12),
-    FLETCHER(Oad2Tier.AETHERITE, Gear.BOW, 20),
+    BOWYER(Oad2Tier.BLACK_OPAL, Gear.RANGED, 8),
+    FLETCHER(Oad2Tier.AETHERITE, Gear.RANGED, 20),
     MARKSMAN(Oad2Tier.AETHERITE, Gear.RANGED, 20),
     EVERDRAW(Oad2Tier.ETERNIUM, Gear.BOW, 20),
-    TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 6),
+    TORCHBEARER(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 4),
     PROSPECTOR(Oad2Tier.PINK_SAPPHIRE, Gear.PICKAXE, 30),
     DEEPDELVE(Oad2Tier.BLACK_OPAL, Gear.PICKAXE, 20),
     SYMBIOSIS(Oad2Tier.MYTHRIL, Gear.PICKAXE_OR_SHOVEL, 20),
     WORLDBREAKER(Oad2Tier.ETERNIUM, Gear.PICKAXE, 30),
     EVERLIT(Oad2Tier.EMPYRIUM, Gear.PICKAXE_CARRIED, 20),
+    PRUNE(Oad2Tier.MYTHRIL, Gear.AXE, 12),
     WELLSPRING(Oad2Tier.MYTHRIL, Gear.HOE, 20),
     FORESIGHT(Oad2Tier.PINK_SAPPHIRE, Gear.HELMET, 20),
     SLEEPLESS(Oad2Tier.BLACK_OPAL, Gear.HELMET, 20),
     SKYWARD(Oad2Tier.AETHERITE, Gear.HELMET, 12),
+    PACIFY(Oad2Tier.AETHERITE, Gear.HELMET, 12),
     MOLTEN_CROWN(Oad2Tier.EMPYRIUM, Gear.HELMET, 12),
     HERDER(Oad2Tier.MYTHRIL, Gear.HELMET, 12),
     PRISMATIC_MENDING(Oad2Tier.ETERNIUM, Gear.HELMET, 20),
@@ -54,6 +58,7 @@ public enum ResearchUpgrade implements StringRepresentable {
     LIMITLESS(Oad2Tier.ETERNIUM, Gear.LEGGINGS, 45),
     UNSHAKEN(Oad2Tier.EMPYRIUM, Gear.LEGGINGS, 12),
     QUICKFIRE(Oad2Tier.BLACK_OPAL, Gear.LEGGINGS, 12),
+    BLACKSMITH(Oad2Tier.BLACK_OPAL, Gear.LEGGINGS, 12),
     WEIGHTLESS(Oad2Tier.AETHERITE, Gear.LEGGINGS, 30),
     BURROWER(Oad2Tier.MYTHRIL, Gear.LEGGINGS, 12),
     SIPHON(Oad2Tier.PINK_SAPPHIRE, Gear.LEGGINGS, 12),
@@ -70,13 +75,13 @@ public enum ResearchUpgrade implements StringRepresentable {
     DAMAGE_REDUCTION(Gear.ARMOR, ResearchSection.RESILIENCE, costs(8, 12), new Effect("damage_reduction", 1, true)),
     TOUGHNESS(Gear.ARMOR, ResearchSection.RESILIENCE, costs(20), new Effect("toughness", 1, false)),
     CROP_HARVEST(Gear.HOE, ResearchSection.GATHERING, costs(8, 12), new Effect("crop_growth", 8, true), new Effect("experience", 4, true)),
-    BONUS_ORE(Gear.GATHERING, ResearchSection.GATHERING, costs(8, 12), new Effect("bonus_ore", 6, true));
+    BONUS_ORE(Gear.GATHERING, ResearchSection.GATHERING, costs(8, 12), new Effect("bonus_ore", 3, true));
 
     public static final Codec<ResearchUpgrade> CODEC = StringRepresentable.fromEnum(ResearchUpgrade::values);
 
     /** The gear an upgrade works through, shown as icons on its research row. */
     public enum Gear {
-        NONE, WEAPONS, ARSENAL, SPEAR, BOW, RANGED, PICKAXE, PICKAXE_CARRIED, PICKAXE_OR_SHOVEL, DIGGING, GATHERING, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
+        NONE, WEAPONS, ARSENAL, SPEAR, BOW, RANGED, PICKAXE, PICKAXE_CARRIED, PICKAXE_OR_SHOVEL, DIGGING, GATHERING, AXE, HOE, ARMOR, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
 
         public List<Item> items(Oad2Tier tier) {
             Map<Oad2ToolType, Item> tools = Oad2Items.TOOLS.get(tier);
@@ -92,6 +97,7 @@ public enum ResearchUpgrade implements StringRepresentable {
                 case PICKAXE_OR_SHOVEL -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.SHOVEL));
                 case DIGGING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE), tools.get(Oad2ToolType.SHOVEL));
                 case GATHERING -> List.of(tools.get(Oad2ToolType.PICKAXE), tools.get(Oad2ToolType.AXE));
+                case AXE -> List.of(tools.get(Oad2ToolType.AXE));
                 case HOE -> List.of(tools.get(Oad2ToolType.HOE));
                 case ARMOR -> List.of(armor.get(ArmorType.HELMET), armor.get(ArmorType.CHESTPLATE), armor.get(ArmorType.LEGGINGS), armor.get(ArmorType.BOOTS));
                 case HELMET -> List.of(armor.get(ArmorType.HELMET));
@@ -124,6 +130,7 @@ public enum ResearchUpgrade implements StringRepresentable {
                 case PICKAXE_OR_SHOVEL -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS);
                 case DIGGING -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES) || stack.is(ItemTags.SHOVELS);
                 case GATHERING -> stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES);
+                case AXE -> stack.is(ItemTags.AXES);
                 case HOE -> stack.is(ItemTags.HOES);
                 case ARMOR -> Oad2Bonuses.slotFor(stack).isArmor();
                 case HELMET -> Oad2Bonuses.slotFor(stack) == EquipmentSlot.HEAD;
@@ -236,7 +243,7 @@ public enum ResearchUpgrade implements StringRepresentable {
             case LEGGINGS -> meetsGear(player.getItemBySlot(EquipmentSlot.LEGS));
             case BOOTS -> meetsGear(player.getItemBySlot(EquipmentSlot.FEET));
             case PICKAXE_CARRIED -> player.getInventory().contains(this::meetsGear);
-            case WEAPONS, ARSENAL, SPEAR, PICKAXE, PICKAXE_OR_SHOVEL, HOE -> meetsGear(player.getMainHandItem());
+            case WEAPONS, ARSENAL, SPEAR, PICKAXE, PICKAXE_OR_SHOVEL, AXE, HOE -> meetsGear(player.getMainHandItem());
             default -> true;
         };
     }
@@ -286,10 +293,10 @@ public enum ResearchUpgrade implements StringRepresentable {
         return costs[nextLevel - 1];
     }
 
-    /** Own gems for this level, by its price: 1 up to 8, 2 up to 12, 4 up to 30, else 6. */
+    /** Own gems for this level, by its price: 1 up to 4, 2 up to 12, 4 up to 30, else 6. */
     public int gemCost(int level) {
         int cost = cost(level);
-        return cost <= 8 ? 1 : cost <= 12 ? 2 : cost <= 30 ? 4 : 6;
+        return cost <= 4 ? 1 : cost <= 12 ? 2 : cost <= 30 ? 4 : 6;
     }
 
     public List<Effect> effects() {

@@ -31,6 +31,21 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void plunder(GameTestHelper helper) {
+        ResearchGameTests.plunderCombinesLootingFour(helper);
+    }
+
+    @GameTest
+    public void bowyer(GameTestHelper helper) {
+        ResearchGameTests.bowyerRepairsWithString(helper);
+    }
+
+    @GameTest
+    public void blacksmith(GameTestHelper helper) {
+        ResearchGameTests.blacksmithKeepsTheWorkCost(helper);
+    }
+
+    @GameTest
     public void oad1Import(GameTestHelper helper) {
         ResearchGameTests.oad1GearImportsResearch(helper);
     }
@@ -86,6 +101,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void fletcherCrossbow(GameTestHelper helper) {
+        ResearchGameTests.fletcherPutsInfinityOnCrossbows(helper);
+    }
+
+    @GameTest
     public void worldbreaker(GameTestHelper helper) {
         ResearchGameTests.worldbreakerMinesBedrock(helper);
     }
@@ -108,6 +128,11 @@ public class Oad2FabricGameTests {
     @GameTest
     public void damageReduction(GameTestHelper helper) {
         ResearchGameTests.damageReductionSoftensHits(helper);
+    }
+
+    @GameTest
+    public void pacify(GameTestHelper helper) {
+        ResearchGameTests.pacifySparesBlocksFromCreepers(helper);
     }
 
     @GameTest
@@ -306,8 +331,43 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void pruneSpeed(GameTestHelper helper) {
+        ResearchGameTests.pruneMinesLikeShears(helper);
+    }
+
+    @GameTest
+    public void pruneDrops(GameTestHelper helper) {
+        ResearchGameTests.pruneDropsLeavesWhileSneaking(helper);
+    }
+
+    @GameTest
+    public void pruneShear(GameTestHelper helper) {
+        ResearchGameTests.pruneShearsAndCarves(helper);
+    }
+
+    @GameTest
+    public void pruneLeads(GameTestHelper helper) {
+        ResearchGameTests.pruneCutsLeadsAndDisarmsTripwire(helper);
+    }
+
+    @GameTest
+    public void creativeSingularity(GameTestHelper helper) {
+        ResearchGameTests.creativeFeedsTheSingularityFreely(helper);
+    }
+
+    @GameTest
     public void bonusOre(GameTestHelper helper) {
         ResearchGameTests.bonusOreSometimesDropsAnother(helper);
+    }
+
+    @GameTest
+    public void collectionOre(GameTestHelper helper) {
+        ResearchGameTests.collectionAddsOreDrops(helper);
+    }
+
+    @GameTest
+    public void collectionLoot(GameTestHelper helper) {
+        ResearchGameTests.collectionAddsMobLoot(helper);
     }
 
     @GameTest

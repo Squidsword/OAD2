@@ -49,6 +49,11 @@ public class FabricPlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public String modVersion() {
+        return FabricLoader.getInstance().getModContainer(Constants.MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString();
+    }
+
+    @Override
     public CreativeModeTab.Builder creativeTabBuilder() {
         return FabricCreativeModeTab.builder();
     }

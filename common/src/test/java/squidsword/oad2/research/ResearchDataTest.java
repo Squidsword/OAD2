@@ -66,6 +66,18 @@ class ResearchDataTest {
         assertEquals(1.0, research.value(ResearchUpgrade.DAMAGE_REDUCTION, 0, Oad2Tier.ETERNIUM), EPSILON);
     }
 
+    /** Only Signatures count toward the collection, not levels of generic research. */
+    @Test
+    void signatureCollectionCountsOnlySignatures() {
+        ResearchData research = ResearchData.EMPTY
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON)
+                .upgrade(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BLACKSMITH)
+                .upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.COMBAT);
+
+        assertEquals(2, SignatureCollection.owned(research));
+        assertEquals(2.0, SignatureCollection.percent(research), EPSILON);
+    }
+
     /** The curve is concave, so consuming in batches must count the running total rather than add up each batch's bonus. */
     @Test
     void singularityBonusUsesTheRunningTotal() {
@@ -96,7 +108,7 @@ class ResearchDataTest {
         assertEquals(1, ResearchUpgrade.TORCHBEARER.gemCost(1));
         assertEquals(4, ResearchUpgrade.DEEPDELVE.gemCost(1));
         assertEquals(6, ResearchUpgrade.LIMITLESS.gemCost(1));
-        assertEquals(1, ResearchUpgrade.COMBAT.gemCost(1));
+        assertEquals(2, ResearchUpgrade.COMBAT.gemCost(1));
         assertEquals(2, ResearchUpgrade.COMBAT.gemCost(2));
     }
 

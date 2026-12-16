@@ -1,5 +1,7 @@
 package squidsword.oad2.gametest;
 
+import net.minecraft.world.level.block.TripWireBlock;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import squidsword.oad2.research.Plunder;
 import squidsword.oad2.research.Prospector;
 import squidsword.oad2.registry.Oad2Components;
 import squidsword.oad2.registry.Oad2Blocks;
@@ -66,7 +69,10 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import squidsword.oad2.research.ResearchMining;
 import squidsword.oad2.research.Siphon;
+import squidsword.oad2.research.SignatureCollection;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.ArrayList;
 import java.util.Map;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.block.EnchantingTableBlock;
@@ -96,6 +102,7 @@ import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.Ignite;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
@@ -189,6 +196,97 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
+    /** Creative players feed the Singularity without any gems. Survival players need them. */
+    public static void creativeFeedsTheSingularityFreely(GameTestHelper helper) {
+        ResearchData unveiled = ResearchData.EMPTY.discover(Oad2Tier.PINK_SAPPHIRE).withMaxedUpgrades(Oad2Tier.PINK_SAPPHIRE);
+        helper.assertValueEqual(consumedWithoutGems(helper, GameType.CREATIVE, unveiled), 1, "Diamonds consumed in creative");
+        helper.assertValueEqual(consumedWithoutGems(helper, GameType.SURVIVAL, unveiled), 0, "Diamonds consumed in survival");
+        helper.succeed();
+    }
+
+    private static int consumedWithoutGems(GameTestHelper helper, GameType mode, ResearchData research) {
+        Player player = helper.makeMockPlayer(mode);
+        mode.updatePlayerAbilities(player.getAbilities());
+        Services.PLATFORM.setResearch(player, research);
+        ResearchTableMenu menu = new ResearchTableMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        menu.clickMenuButton(player, ResearchTableMenu.consumeButton(null));
+        return Services.PLATFORM.getResearch(player).consumed(null);
+    }
+
+    /** A researched Mythril axe mines leaves at shears' 15 instead of 1, and harvests cobwebs. */
+    public static void pruneMinesLikeShears(GameTestHelper helper) {
+        Item axe = tool(Oad2Tier.MYTHRIL, Oad2ToolType.AXE);
+        BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState();
+        Player pruner = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.PRUNE), EquipmentSlot.MAINHAND, axe);
+        Player plain = player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, axe);
+        pruner.setOnGround(true);
+        plain.setOnGround(true);
+        helper.assertValueEqual(pruner.getDestroySpeed(leaves), 15.0F, "Leaves with Prune");
+        helper.assertValueEqual(plain.getDestroySpeed(leaves), 1.0F, "Leaves without research");
+        helper.assertTrue(pruner.hasCorrectToolForDrops(Blocks.COBWEB.defaultBlockState()), "Prune harvests cobwebs");
+        helper.assertFalse(plain.hasCorrectToolForDrops(Blocks.COBWEB.defaultBlockState()), "A plain axe doesn't harvest cobwebs");
+        helper.succeed();
+    }
+
+    /** Leaves broken with a researched axe only drop as themselves while sneaking, so chopping trees still gives saplings. */
+    @SuppressWarnings("removal")
+    public static void pruneDropsLeavesWhileSneaking(GameTestHelper helper) {
+        ServerPlayer miner = helper.makeMockServerPlayerInLevel();
+        miner.setGameMode(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(miner, research(Oad2Tier.MYTHRIL, ResearchUpgrade.PRUNE));
+        miner.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(tool(Oad2Tier.MYTHRIL, Oad2ToolType.AXE)));
+        helper.setBlock(BLOCK, Blocks.OAK_LEAVES);
+        miner.gameMode.destroyBlock(helper.absolutePos(BLOCK));
+        helper.assertItemEntityNotPresent(Items.OAK_LEAVES);
+        miner.setShiftKeyDown(true);
+        helper.setBlock(BLOCK, Blocks.OAK_LEAVES);
+        miner.gameMode.destroyBlock(helper.absolutePos(BLOCK));
+        miner.connection.disconnect(Component.empty());
+        helper.assertItemEntityPresent(Items.OAK_LEAVES);
+        helper.succeed();
+    }
+
+    /** A researched axe shears sheep and carves pumpkins, wearing itself down as shears would. A plain axe does neither. */
+    public static void pruneShearsAndCarves(GameTestHelper helper) {
+        Item axe = tool(Oad2Tier.MYTHRIL, Oad2ToolType.AXE);
+        helper.assertTrue(sheared(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.PRUNE), axe), "Sheep with Prune");
+        helper.assertFalse(sheared(helper, ResearchData.EMPTY, axe), "Sheep without research");
+
+        Player pruner = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.PRUNE), EquipmentSlot.MAINHAND, axe);
+        helper.setBlock(BLOCK, Blocks.PUMPKIN);
+        BlockPos pos = helper.absolutePos(BLOCK);
+        helper.getLevel().getBlockState(pos).useItemOn(pruner.getMainHandItem(), helper.getLevel(), pruner, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+        helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, BLOCK);
+        helper.assertValueEqual(pruner.getMainHandItem().getDamageValue(), 1, "Axe wear from carving");
+        helper.succeed();
+    }
+
+    /** A researched axe cuts a cow's lead and disarms tripwire it breaks. */
+    public static void pruneCutsLeadsAndDisarmsTripwire(GameTestHelper helper) {
+        Player pruner = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.PRUNE), EquipmentSlot.MAINHAND, tool(Oad2Tier.MYTHRIL, Oad2ToolType.AXE));
+        Cow cow = helper.spawn(EntityTypes.COW, BLOCK.above());
+        cow.setLeashedTo(pruner, true);
+        pruner.interactOn(cow, InteractionHand.MAIN_HAND, cow.position());
+        helper.assertFalse(cow.isLeashed(), "Cow still leashed");
+
+        helper.setBlock(BLOCK, Blocks.TRIPWIRE);
+        BlockPos pos = helper.absolutePos(BLOCK);
+        BlockState tripwire = helper.getLevel().getBlockState(pos);
+        tripwire.getBlock().playerWillDestroy(helper.getLevel(), pos, tripwire, pruner);
+        helper.assertTrue(helper.getLevel().getBlockState(pos).getValue(TripWireBlock.DISARMED), "Tripwire disarmed");
+        helper.succeed();
+    }
+
+    private static boolean sheared(GameTestHelper helper, ResearchData research, Item axe) {
+        Sheep sheep = helper.spawn(EntityTypes.SHEEP, BLOCK.above());
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, axe);
+        player.interactOn(sheep, InteractionHand.MAIN_HAND, sheep.position());
+        boolean sheared = sheep.isSheared();
+        sheep.discard();
+        return sheared;
+    }
+
     /** Four seconds of Fire Aspect I burn a pig 4 times, or 5 when lit by a researched Empyrium sword: every 14 ticks instead of 20. */
     public static void moltenEdgeQuickensFireAspect(GameTestHelper helper) {
         Item sword = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.SWORD);
@@ -263,6 +361,55 @@ public final class ResearchGameTests {
         return anvil.getCost() >= 40 && anvil.getSlot(2).hasItem();
     }
 
+    /** With Bowyer, string repairs a damaged bow or crossbow at an anvil. */
+    public static void bowyerRepairsWithString(GameTestHelper helper) {
+        ResearchData bowyer = research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BOWYER);
+        helper.assertTrue(repairedWithString(helper, bowyer, Items.BOW), "Bow repair with Bowyer");
+        helper.assertTrue(repairedWithString(helper, bowyer, Items.CROSSBOW), "Crossbow repair with Bowyer");
+        helper.assertFalse(repairedWithString(helper, ResearchData.EMPTY, Items.BOW), "Bow repair without research");
+        helper.succeed();
+    }
+
+    private static boolean repairedWithString(GameTestHelper helper, ResearchData research, Item weapon) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, weapon);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        ItemStack bow = new ItemStack(weapon);
+        bow.setDamageValue(200);
+        anvil.getSlot(0).set(bow);
+        anvil.getSlot(1).set(new ItemStack(Items.STRING, 4));
+        anvil.createResult();
+        return anvil.getSlot(2).getItem().getDamageValue() < 200 && anvil.getSlot(2).hasItem();
+    }
+
+    /** With Blacksmith under Black Opal leggings, anvil work that leaves the enchantments alone keeps the prior work cost. Adding an enchantment still raises it. */
+    public static void blacksmithKeepsTheWorkCost(GameTestHelper helper) {
+        ResearchData blacksmith = research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BLACKSMITH);
+        Item leggings = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.LEGGINGS);
+        Item sword = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.SWORD);
+        ItemStack gem = new ItemStack(Oad2Items.MATERIALS.get(Oad2Tier.EMPYRIUM));
+        helper.assertValueEqual(repairCostAfter(helper, blacksmith, leggings, sword, gem), 3, "Material repair with Blacksmith");
+        helper.assertValueEqual(repairCostAfter(helper, ResearchData.EMPTY, leggings, sword, gem), 7, "Material repair without research");
+        helper.assertValueEqual(repairCostAfter(helper, blacksmith, Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS), sword, gem), 7,
+                "Blacksmith under Pink Sapphire leggings");
+        helper.assertValueEqual(repairCostAfter(helper, blacksmith, leggings, sword, new ItemStack(sword)), 3, "Combining two swords with Blacksmith");
+        ItemStack sharp = new ItemStack(sword);
+        sharp.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 1);
+        helper.assertValueEqual(repairCostAfter(helper, blacksmith, leggings, sword, sharp), 7, "Combining in Sharpness with Blacksmith");
+        helper.succeed();
+    }
+
+    private static int repairCostAfter(GameTestHelper helper, ResearchData research, Item leggings, Item item, ItemStack addition) {
+        Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        ItemStack worn = new ItemStack(item);
+        worn.setDamageValue(100);
+        worn.set(DataComponents.REPAIR_COST, 3);
+        anvil.getSlot(0).set(worn);
+        anvil.getSlot(1).set(addition);
+        anvil.createResult();
+        return anvil.getSlot(2).getItem().getOrDefault(DataComponents.REPAIR_COST, 0);
+    }
+
     /** Two Fortune III pickaxes or books make Fortune IV with Prospector, not without it or on a diamond pickaxe. A Fortune IV book keeps its level for anyone. */
     public static void prospectorCombinesFortuneFour(GameTestHelper helper) {
         ResearchData prospector = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR);
@@ -275,6 +422,43 @@ public final class ResearchGameTests {
         helper.assertValueEqual(anvilFortune(helper, ResearchData.EMPTY, new ItemStack(Items.DIAMOND_PICKAXE), fortuneBook(helper, Prospector.MAX_FORTUNE)),
                 Prospector.MAX_FORTUNE, "A Fortune IV book on a diamond pickaxe, without research");
         helper.succeed();
+    }
+
+    /** Two Looting III Empyrium swords make Looting IV with Plunder, not without it or on a diamond sword. A Looting IV book keeps its level for anyone. */
+    public static void plunderCombinesLootingFour(GameTestHelper helper) {
+        ResearchData plunder = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.PLUNDER);
+        Item empyrium = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.SWORD);
+        helper.assertValueEqual(combinedLooting(helper, ResearchData.EMPTY, looted(helper, empyrium, 3)), 3, "Looting without research");
+        helper.assertValueEqual(combinedLooting(helper, plunder, looted(helper, empyrium, 3)), Plunder.MAX_LOOTING, "Looting with Plunder");
+        helper.assertValueEqual(combinedLooting(helper, plunder, looted(helper, Items.DIAMOND_SWORD, 3)), 3, "Looting on a diamond sword");
+        helper.assertValueEqual(lootingAfter(helper, ResearchData.EMPTY, new ItemStack(Items.DIAMOND_SWORD), lootingBook(helper, Plunder.MAX_LOOTING)),
+                Plunder.MAX_LOOTING, "A Looting IV book on a diamond sword, without research");
+        helper.succeed();
+    }
+
+    private static int combinedLooting(GameTestHelper helper, ResearchData research, ItemStack sword) {
+        return lootingAfter(helper, research, sword, sword.copy());
+    }
+
+    private static ItemStack looted(GameTestHelper helper, Item item, int level) {
+        ItemStack stack = new ItemStack(item);
+        stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), level);
+        return stack;
+    }
+
+    private static ItemStack lootingBook(GameTestHelper helper, int level) {
+        return EnchantmentHelper.createBook(new EnchantmentInstance(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), level));
+    }
+
+    private static int lootingAfter(GameTestHelper helper, ResearchData research, ItemStack left, ItemStack right) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Services.PLATFORM.setResearch(player, research);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        anvil.getSlot(0).set(left);
+        anvil.getSlot(1).set(right);
+        anvil.createResult();
+        var looting = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
+        return EnchantmentHelper.getEnchantmentsForCrafting(anvil.getSlot(2).getItem()).getLevel(looting);
     }
 
     private static int combinedFortune(GameTestHelper helper, ResearchData research, Item item) {
@@ -590,6 +774,23 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
+    /** With Fletcher, an Infinity book goes on a crossbow at an anvil. */
+    public static void fletcherPutsInfinityOnCrossbows(GameTestHelper helper) {
+        helper.assertTrue(crossbowTakesInfinity(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.FLETCHER)), "Infinity on a crossbow with Fletcher");
+        helper.assertFalse(crossbowTakesInfinity(helper, ResearchData.EMPTY), "Infinity on a crossbow without research");
+        helper.succeed();
+    }
+
+    private static boolean crossbowTakesInfinity(GameTestHelper helper, ResearchData research) {
+        Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.CROSSBOW);
+        AnvilMenu anvil = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(BLOCK)));
+        var infinity = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY);
+        anvil.getSlot(0).set(new ItemStack(Items.CROSSBOW));
+        anvil.getSlot(1).set(EnchantmentHelper.createBook(new EnchantmentInstance(infinity, 1)));
+        anvil.createResult();
+        return EnchantmentHelper.getItemEnchantmentLevel(infinity, anvil.getSlot(2).getItem()) > 0;
+    }
+
     private static int arrowsLeft(GameTestHelper helper, ResearchData research, boolean infinity, Item arrow) {
         Player player = player(helper, research, EquipmentSlot.MAINHAND, Items.BOW);
         ItemStack bow = new ItemStack(Items.BOW);
@@ -630,6 +831,26 @@ public final class ResearchGameTests {
         helper.assertTrue(base > 0.01, "An unprotected player was pushed only " + base);
         helper.assertTrue(researched < 1e-6, "An Unshaken player was pushed " + researched);
         helper.succeed();
+    }
+
+    /** A creeper blast breaks dirt, unless a player with Pacify under an Aetherite helmet stands nearby. */
+    public static void pacifySparesBlocksFromCreepers(GameTestHelper helper) {
+        helper.assertFalse(creeperSpares(helper, ResearchData.EMPTY), "Creeper blast without research");
+        helper.assertTrue(creeperSpares(helper, research(Oad2Tier.AETHERITE, ResearchUpgrade.PACIFY)), "Creeper blast with Pacify");
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    private static boolean creeperSpares(GameTestHelper helper, ResearchData research) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, research);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Oad2Items.ARMOR.get(Oad2Tier.AETHERITE).get(ArmorType.HELMET)));
+        Vec3 center = helper.absoluteVec(Vec3.atCenterOf(BLOCK));
+        player.snapTo(center.add(8, 0, 0));
+        helper.setBlock(BLOCK, Blocks.DIRT);
+        helper.getLevel().explode(new Creeper(EntityTypes.CREEPER, helper.getLevel()), center.x, center.y, center.z, 2, Level.ExplosionInteraction.MOB);
+        player.connection.disconnect(Component.empty());
+        return helper.getBlockState(BLOCK).is(Blocks.DIRT);
     }
 
     @SuppressWarnings("removal")
@@ -755,17 +976,17 @@ public final class ResearchGameTests {
     public static void siphonBoostsExperience(GameTestHelper helper) {
         Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
         helper.assertValueEqual(experienceFrom(helper, ResearchData.EMPTY, leggings, 10), 10, "Experience without research");
-        helper.assertValueEqual(experienceFrom(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings, 10), 12, "Experience with Siphon");
+        assertNear(helper, experienceFrom(helper, research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings, 10), 12.12F, 1, "Experience with Siphon");
         helper.succeed();
     }
 
-    /** Two Harvest levels add 8% while a Pink Sapphire hoe is carried, multiplying with Siphon's 20%: 125 points become 135, or 162 with both. */
+    /** Two Harvest levels add 8% while a Pink Sapphire hoe is carried, multiplying with Siphon's 20%: 125 points become 135, or 162 with both and 163.6 with Siphon's 1% Collection boost. */
     public static void harvestMultipliesWithSiphon(GameTestHelper helper) {
         Item leggings = Oad2Items.ARMOR.get(Oad2Tier.PINK_SAPPHIRE).get(ArmorType.LEGGINGS);
         ResearchData harvest = ResearchData.EMPTY.upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.CROP_HARVEST).upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.CROP_HARVEST);
         helper.assertValueEqual(harvestExperience(helper, harvest, leggings, false), 125, "Harvest without a hoe");
         helper.assertValueEqual(harvestExperience(helper, harvest, leggings, true), 135, "Harvest with a hoe");
-        helper.assertValueEqual(harvestExperience(helper, harvest.upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings, true), 162, "Harvest and Siphon");
+        assertNear(helper, harvestExperience(helper, harvest.upgrade(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.SIPHON), leggings, true), 162 * 1.01F, 1, "Harvest and Siphon");
         helper.succeed();
     }
 
@@ -869,7 +1090,7 @@ public final class ResearchGameTests {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorType.CHESTPLATE);
         helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, chestplate), 2.0F, "Thorns without research");
         float barbed = thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate);
-        helper.assertTrue(Math.abs(barbed - 2.0F * Barbed.DAMAGE) < 1e-4, "Thorns with Barbed dealt " + barbed);
+        helper.assertTrue(Math.abs(barbed - 2.0F * Barbed.DAMAGE * 1.01F) < 1e-4, "Thorns with Barbed and its 1% Collection boost dealt " + barbed);
         helper.assertValueEqual(thornsWear(helper, ResearchData.EMPTY, chestplate), 2, "Thorns wear without research");
         helper.assertValueEqual(thornsWear(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate), 0, "Thorns wear with Barbed");
         helper.succeed();
@@ -1219,9 +1440,12 @@ public final class ResearchGameTests {
         helper.succeed();
     }
 
-    /** An Eternium sword with Sharpness V and every tier's Combat research hits for 23: 1 base, 12 from the sword, 6 from research, 1 from Netherite and 3 from Sharpness. */
+    /**
+     * An Eternium sword with Sharpness V and every tier's Combat research hits for 23: 1 base, 12 from the sword, 6 from research, 1 from
+     * Netherite and 3 from Sharpness. Every Signature owned then stretches the hit by 1%.
+     */
     public static void maxedEterniumSwordHitsForTwentyThree(GameTestHelper helper) {
-        assertNear(helper, hit(helper, maxed(), maxedSword(helper), toughPig(helper)), 23, "Maxed Eternium sword damage");
+        assertNear(helper, hit(helper, maxed(), maxedSword(helper), toughPig(helper)), 23 * collectionBoost(), "Maxed Eternium sword damage");
         helper.succeed();
     }
 
@@ -1230,7 +1454,7 @@ public final class ResearchGameTests {
         ItemStack mythril = new ItemStack(tool(Oad2Tier.MYTHRIL, Oad2ToolType.SWORD));
         float base = hit(helper, ResearchData.EMPTY, mythril, toughPig(helper));
         float researched = hit(helper, maxed(), mythril.copy(), toughPig(helper));
-        assertNear(helper, researched - base, 3, "Combat damage on a Mythril sword");
+        assertNear(helper, researched / collectionBoost() - base, 3, "Combat damage on a Mythril sword");
         helper.succeed();
     }
 
@@ -1320,7 +1544,7 @@ public final class ResearchGameTests {
 
     /**
      * The maxed sword's 23 damage against a maxed Eternium set with Protection IV: 48 toughness leaves 23 - 23 / 14 armor, Protection
-     * takes 64% of the rest, and Final Damage Reduction, 12% a piece, takes 48% of what's left.
+     * takes 64% of the rest, and Final Damage Reduction, 12% a piece, takes 48% of what's left. The attacker's Collection stretches the remainder.
      */
     public static void maxedSwordAgainstMaxedArmor(GameTestHelper helper) {
         Player defender = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -1333,7 +1557,7 @@ public final class ResearchGameTests {
         equip(defender);
 
         float effectiveArmor = 23 - 23 / (2 + 48 / 4F);
-        float expected = 23 * (1 - effectiveArmor / 25) * (1 - 16 / 25F) * (1 - 0.48F);
+        float expected = 23 * (1 - effectiveArmor / 25) * (1 - 16 / 25F) * (1 - 0.48F) * collectionBoost();
         assertNear(helper, hit(helper, maxed(), maxedSword(helper), defender), expected, "Maxed sword against maxed armor");
         helper.succeed();
     }
@@ -1420,6 +1644,36 @@ public final class ResearchGameTests {
         return player.syncVelocity;
     }
 
+    /** A full Signature Collection adds an extra diamond to 1% of diamond ores per Signature, even with a vanilla pickaxe that Bonus Ore doesn't reach. */
+    public static void collectionAddsOreDrops(GameTestHelper helper) {
+        GameTestStats stats = new GameTestStats(helper);
+        helper.setBlock(BLOCK, Blocks.DIAMOND_ORE);
+        BlockPos pos = helper.absolutePos(BLOCK);
+        BlockState ore = helper.getLevel().getBlockState(pos);
+        Player player = player(helper, maxed(), EquipmentSlot.MAINHAND, Items.DIAMOND_PICKAXE);
+        helper.getLevel().getRandom().setSeed(stats.nextSeed());
+        for (int i = 0; i < BONUS_ORE_TRIALS; i++) {
+            ResearchMining.onBlockBroken(helper.getLevel(), player, pos, ore);
+        }
+        List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2));
+        int extra = drops.stream().filter(drop -> drop.getItem().is(Items.DIAMOND)).mapToInt(drop -> drop.getItem().getCount()).sum();
+        drops.forEach(ItemEntity::discard);
+        stats.assertBinomial("Collection extra diamonds", extra, BONUS_ORE_TRIALS, collectionBoost() - 1);
+        helper.succeed();
+    }
+
+    /** A full Signature Collection adds an arrow per Signature to 100 dropped arrows. A sword stays a single sword. */
+    public static void collectionAddsMobLoot(GameTestHelper helper) {
+        Player killer = player(helper, maxed(), EquipmentSlot.MAINHAND, Items.DIAMOND_SWORD);
+        List<ItemStack> dropped = new ArrayList<>();
+        Consumer<ItemStack> loot = SignatureCollection.loot(killer, helper.getLevel(), dropped::add);
+        loot.accept(new ItemStack(Items.ARROW, 100));
+        loot.accept(new ItemStack(Items.DIAMOND_SWORD));
+        helper.assertValueEqual(dropped.stream().filter(stack -> stack.is(Items.ARROW)).mapToInt(ItemStack::getCount).sum(), 100 + SignatureCollection.SIGNATURES.size(), "Arrows dropped");
+        helper.assertValueEqual(dropped.stream().filter(stack -> stack.is(Items.DIAMOND_SWORD)).count(), 1L, "Swords dropped");
+        helper.succeed();
+    }
+
     private static double fireballPushes(GameTestHelper helper, ResearchData research, Item leggings) {
         Player player = player(helper, research, EquipmentSlot.LEGS, leggings);
         SmallFireball fireball = new SmallFireball(helper.getLevel(), 0, 0, 0, new Vec3(1, 0, 0));
@@ -1427,7 +1681,7 @@ public final class ResearchGameTests {
         return player.getDeltaMovement().horizontalDistance();
     }
 
-    /** Bonus Ore adds an extra diamond to 24% of diamond ores mined with a Mythril pickaxe: 6% a level for the four levels up to Mythril. Eternium's two don't reach it. */
+    /** Yield adds 12% more diamonds when mining with a Mythril pickaxe: 3% a level for the four levels up to Mythril. Eternium's two don't reach it. */
     public static void bonusOreSometimesDropsAnother(GameTestHelper helper) {
         GameTestStats stats = new GameTestStats(helper);
         ResearchData research = ResearchData.EMPTY;
@@ -1664,7 +1918,7 @@ public final class ResearchGameTests {
     public static void kinshipSparesYourPets(GameTestHelper helper) {
         ResearchData kinship = research(Oad2Tier.MYTHRIL, ResearchUpgrade.KINSHIP);
         helper.assertValueEqual(petDamage(helper, kinship, true), 0.0F, "Damage from a Kinship owner");
-        helper.assertValueEqual(petDamage(helper, kinship, false), 2.0F, "Damage from another Kinship player");
+        assertNear(helper, petDamage(helper, kinship, false), 2.02F, "Damage from another Kinship player, with its 1% Collection boost");
         helper.assertValueEqual(petDamage(helper, ResearchData.EMPTY, true), 2.0F, "Damage from an owner without research");
         helper.succeed();
     }
@@ -1735,6 +1989,11 @@ public final class ResearchGameTests {
     }
 
     /** Every upgrade maxed at every tier, as a late game player would have it. */
+    /** A maxed player owns every Signature, each stretching their hits by 1%. */
+    private static float collectionBoost() {
+        return 1 + SignatureCollection.SIGNATURES.size() / 100F;
+    }
+
     private static ResearchData maxed() {
         ResearchData research = ResearchData.EMPTY;
         for (Oad2Tier tier : Oad2Tier.values()) {

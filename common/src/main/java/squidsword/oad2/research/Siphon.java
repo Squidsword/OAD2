@@ -16,12 +16,12 @@ public final class Siphon {
     public static final double RANGE = 16.0;
     private static final double VANILLA_RANGE = 8.0;
 
-    /** Siphon's bonus multiplies with Harvest's. Fractions round randomly, so small orbs still benefit. */
+    /** Siphon's bonus multiplies with Harvest's and the Signature Collection's. Fractions round randomly, so small orbs still benefit. */
     public static int experience(Player player, int amount) {
         if (amount <= 0 || player.level().isClientSide()) {
             return amount;
         }
-        double boosted = amount * (ResearchUpgrade.SIPHON.isActive(player) ? XP_MULTIPLIER : 1) * (1 + harvestBonus(player) / 100);
+        double boosted = amount * (ResearchUpgrade.SIPHON.isActive(player) ? XP_MULTIPLIER : 1) * (1 + harvestBonus(player) / 100) * SignatureCollection.multiplier(player);
         int whole = (int) boosted;
         return whole + (player.getRandom().nextDouble() < boosted - whole ? 1 : 0);
     }

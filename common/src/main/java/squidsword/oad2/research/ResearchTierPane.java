@@ -7,6 +7,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,6 +40,7 @@ final class ResearchTierPane {
     private static final int GEAR_DIM = 0x4D2F2639;
     /** Room for the pips row above a full-height buy button. */
     private static final int UPGRADE_ROW_HEIGHT = 12 + 22 + 3;
+    private static final long GAIN_MILLIS = 1500;
 
     enum Kind { SECTION, UPGRADE, DISCOVERY }
 
@@ -48,6 +50,9 @@ final class ResearchTierPane {
     private final ResearchTableScreen screen;
     private final Minecraft minecraft;
     private final Font font;
+    /** The collection count last drawn, or -1 before the first frame, so opening the table doesn't play the gain. */
+    private int seenOwned = -1;
+    private long gainedAt = Long.MIN_VALUE / 2;
 
     ResearchTierPane(ResearchTableScreen screen) {
         this.screen = screen;
@@ -106,7 +111,9 @@ final class ResearchTierPane {
             switch (entry.kind()) {
                 case SECTION -> {
                     graphics.text(font, entry.title(), left + 2, y + 5, color, false);
-                    graphics.fill(left + 4 + font.width(entry.title()), y + 9, left + ResearchTableScreen.VIEW_WIDTH, y + 10, ResearchWidgets.PANEL_BORDER);
+                    int lineEnd = entry.title().equals(ResearchSection.SIGNATURE.displayName())
+                            ? extractCollection(graphics, tier, left + ResearchTableScreen.VIEW_WIDTH, y, mouseX, mouseY) : left + ResearchTableScreen.VIEW_WIDTH;
+                    graphics.fill(left + 4 + font.width(entry.title()), y + 9, lineEnd, y + 10, ResearchWidgets.PANEL_BORDER);
                 }
                 case UPGRADE -> extractUpgradeRow(graphics, tier, entry.upgrade(), left, y, entry.height(), mouseX, mouseY);
                 case DISCOVERY -> extractDiscovery(graphics, tier, entry.discovery(), left, y, entry.height(), mouseX, mouseY);
@@ -160,6 +167,35 @@ final class ResearchTierPane {
         int gearWidth = upgrade.gear().items(tier).size() * GEAR_ICON_STEP;
         int width = ResearchTableScreen.VIEW_WIDTH - 6 - (ResearchWidgets.UPGRADE_BUTTON_WIDTH + 4) - 8 - gearWidth - 4;
         return font.split(upgrade.description(), width);
+    }
+
+    /**
+     * The Signature Collection's count at the right end of the Signature header, with a "?" for what it gives. A "+1%" rises from it when
+     * the count goes up. Returns where the header's rule should stop.
+     */
+    private int extractCollection(GuiGraphicsExtractor graphics, Oad2Tier tier, int right, int y, int mouseX, int mouseY) {
+        int owned = SignatureCollection.owned(screen.research());
+        if (seenOwned >= 0 && owned > seenOwned) {
+            gainedAt = Util.getMillis();
+        }
+        seenOwned = owned;
+        ScreenRectangle help = ResearchWidgets.questionArea(font, right - font.width("?") - 4, y + 3);
+        boolean hovered = help.containsPoint(mouseX, mouseY) && screen.inView(mouseX, mouseY);
+        ResearchWidgets.extractQuestion(graphics, font, help, hovered);
+        if (hovered) {
+            graphics.setTooltipForNextFrame(font, font.split(SignatureCollection.details(screen.research()), Integer.MAX_VALUE), mouseX, mouseY, tier.tooltipStyle());
+        }
+        Component count = Component.translatable("research.oad2.collection.count", owned, SignatureCollection.SIGNATURES.size());
+        int countX = help.left() - font.width(count);
+        graphics.text(font, count, countX, y + 5, ResearchWidgets.TEXT_DIM, false);
+        long age = Util.getMillis() - gainedAt;
+        if (age < GAIN_MILLIS) {
+            float progress = (float) age / GAIN_MILLIS;
+            Component gain = Component.translatable("research.oad2.collection.gain", Oad2Tooltips.amount(SignatureCollection.PERCENT_EACH, true));
+            int alpha = (int) ((1 - progress) * 255) << 24;
+            graphics.text(font, gain, right - font.width(gain), y - 5 - (int) (progress * 10), alpha | ResearchWidgets.MASTERED & 0xFFFFFF, false);
+        }
+        return countX - 4;
     }
 
     /** A dim "?" after a card's title whose tooltip holds the details lines. */

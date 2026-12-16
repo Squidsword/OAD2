@@ -2,6 +2,14 @@ package squidsword.oad2.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import squidsword.oad2.research.SignatureCollection;
+import java.util.function.Consumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -63,4 +71,11 @@ public abstract class LivingEntityMixin {
         return !Unshaken.protects(self, source);
     }
 
+    /** Signature Collection: a player's kills drop more of their stackable loot. */
+    @WrapOperation(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;ZLnet/minecraft/resources/ResourceKey;Ljava/util/function/Consumer;)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;JLjava/util/function/Consumer;)V"))
+    private void oad2$collectionLoot(LootTable table, LootParams params, long seed, Consumer<ItemStack> output, Operation<Void> original) {
+        Player killer = params.contextMap().get(LootContextParams.LAST_DAMAGE_PLAYER);
+        original.call(table, params, seed, killer == null ? output : SignatureCollection.loot(killer, params.getLevel(), output));
+    }
 }

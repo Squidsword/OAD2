@@ -27,6 +27,11 @@ public class TestPlatformHelper implements IPlatformHelper {
     }
 
     @Override
+    public String modVersion() {
+        return "test";
+    }
+
+    @Override
     public CreativeModeTab.Builder creativeTabBuilder() {
         throw new UnsupportedOperationException();
     }

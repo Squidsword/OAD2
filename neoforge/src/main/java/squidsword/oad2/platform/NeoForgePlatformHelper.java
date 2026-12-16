@@ -1,5 +1,6 @@
 package squidsword.oad2.platform;
 
+import squidsword.oad2.Constants;
 import net.neoforged.fml.ModList;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
@@ -50,6 +51,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public boolean isModLoaded(String modId) {
         return ModList.get().isLoaded(modId);
+    }
+
+    @Override
+    public String modVersion() {
+        return ModList.get().getModContainerById(Constants.MOD_ID).orElseThrow().getModInfo().getVersion().toString();
     }
 
     @Override
