@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import squidsword.oad2.research.MoltenEdge;
+import squidsword.oad2.config.Oad2Config;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements MoltenEdge.Burning {
@@ -29,7 +30,7 @@ public abstract class EntityMixin implements MoltenEdge.Burning {
     /** Molten Edge: a fire it lit deals its damage more often. */
     @ModifyConstant(method = "baseTick", constant = @Constant(intValue = 20))
     private int oad2$moltenBurnInterval(int interval) {
-        return oad2$moltenBurning ? MoltenEdge.BURN_INTERVAL : interval;
+        return oad2$moltenBurning ? Oad2Config.MOLTEN_EDGE_BURN_INTERVAL.get() : interval;
     }
 
     @Inject(method = "setRemainingFireTicks", at = @At("HEAD"))

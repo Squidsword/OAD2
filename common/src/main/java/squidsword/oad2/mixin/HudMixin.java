@@ -19,7 +19,8 @@ import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.compat.DetailArmorBarCompat;
 import squidsword.oad2.platform.Services;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Mixin(Gui.class)
@@ -29,11 +30,6 @@ public abstract class HudMixin {
     private static final ResourceLocation OAD2_OVERLOADED_LEFT = Constants.id("hud/armor_overloaded_left");
     @Unique
     private static final ResourceLocation OAD2_OVERLOADED_RIGHT = Constants.id("hud/armor_overloaded_right");
-    /** Each point past 20 takes the color of the tier that first adds it. */
-    @Unique
-    private static final List<Oad2Tier> OAD2_OVERLOADED_TIERS = Arrays.stream(Oad2Tier.values())
-            .filter(tier -> tier.overloadedArmor() > tier.previous().map(Oad2Tier::overloadedArmor).orElse(0))
-            .toList();
     @Unique
     private static final boolean OAD2_DETAIL_ARMOR_BAR = Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID);
 
@@ -56,15 +52,27 @@ public abstract class HudMixin {
             }
             return;
         }
-        int overloaded = Math.min(player.getArmorValue() - 20, OAD2_OVERLOADED_TIERS.size());
+        List<Oad2Tier> tiers = oad2$overloadedTiers();
+        int overloaded = Math.min(player.getArmorValue() - 20, tiers.size());
         RenderSystem.enableBlend();
         for (int point = 0; point < overloaded; point++) {
             ResourceLocation half = point % 2 == 0 ? OAD2_OVERLOADED_LEFT : OAD2_OVERLOADED_RIGHT;
-            int color = OAD2_OVERLOADED_TIERS.get(point).nameColor();
+            int color = tiers.get(point).nameColor();
             RenderSystem.setShaderColor((color >> 16 & 0xFF) / 255F, (color >> 8 & 0xFF) / 255F, (color & 0xFF) / 255F, 1F);
             graphics.blitSprite(half, xLeft + point / 2 * 8, yLineArmor, 9, 9);
         }
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.disableBlend();
+    }
+
+    /** Each point past 20 takes the color of the tier that first adds it. */
+    @Unique
+    private static List<Oad2Tier> oad2$overloadedTiers() {
+        List<Oad2Tier> tiers = new ArrayList<>();
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            int added = tier.overloadedArmor() - tier.previous().map(Oad2Tier::overloadedArmor).orElse(0);
+            tiers.addAll(Collections.nCopies(Math.max(0, added), tier));
+        }
+        return tiers;
     }
 }

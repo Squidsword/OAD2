@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import squidsword.oad2.config.Oad2Config;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.platform.Services;
@@ -224,7 +225,9 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         Oad2Tier teaser = teaserTier();
         List<Component> lines = new ArrayList<>(List.of(tabName(ResearchTab.TEASER)));
         for (ResearchUpgrade upgrade : ResearchUpgrade.TEASERS.get(teaser)) {
-            lines.add(Component.literal("\u2726 ").append(upgrade.teaser()).withColor(teaser.researchColor()));
+            if (upgrade.enabled()) {
+                lines.add(Component.literal("\u2726 ").append(upgrade.teaser()).withColor(teaser.researchColor()));
+            }
         }
         return lines;
     }
@@ -360,7 +363,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         }
         Item cost = Oad2Items.previousMaterial(tier);
         graphics.renderItem(new ItemStack(cost), x + BUTTON_WIDTH / 2 - 14, y + BUTTON_HEIGHT + 4);
-        graphics.drawString(font, String.valueOf(ResearchTableMenu.DISCOVER_COST), x + BUTTON_WIDTH / 2 + 4, y + BUTTON_HEIGHT + 8, textColor);
+        graphics.drawString(font, String.valueOf(Oad2Config.DISCOVER_PRICE.get()), x + BUTTON_WIDTH / 2 + 4, y + BUTTON_HEIGHT + 8, textColor);
     }
 
     // Panes

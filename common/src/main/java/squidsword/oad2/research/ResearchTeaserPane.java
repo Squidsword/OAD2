@@ -62,7 +62,7 @@ final class ResearchTeaserPane {
 
     /** Teased Signatures first, so the preview leads with what it shows. */
     private static List<ResearchUpgrade> signatures(Oad2Tier tier) {
-        return ResearchUpgrade.byTier().stream().filter(upgrade -> upgrade.onlyAt().orElse(null) == tier)
+        return ResearchUpgrade.byTier().stream().filter(upgrade -> upgrade.appliesTo(tier) && upgrade.onlyAt().isPresent())
                 .sorted((a, b) -> Boolean.compare(teased(tier, b), teased(tier, a))).toList();
     }
 

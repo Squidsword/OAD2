@@ -13,6 +13,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.jetbrains.annotations.Nullable;
+import squidsword.oad2.ToolMaterial;
+import squidsword.oad2.mixin.ItemComponentsAccessor;
 import squidsword.oad2.Constants;
 import squidsword.oad2.Oad2ArmorItem;
 import squidsword.oad2.Oad2Tier;
@@ -23,8 +36,11 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
 public final class Oad2Items {
@@ -52,16 +68,128 @@ public final class Oad2Items {
             UPGRADE_TEMPLATES.put(tier, item(registrar, tier, tier.id() + "_upgrade_smithing_template", properties -> upgradeTemplate(tier), new Item.Properties()));
             Map<Oad2ToolType, Item> tools = new EnumMap<>(Oad2ToolType.class);
             for (Oad2ToolType type : Oad2ToolType.values()) {
-                tools.put(type, item(registrar, tier, tier.id() + "_" + type.id(), properties -> type.create(tier.toolMaterial(), properties), new Item.Properties().fireResistant()));
+                tools.put(type, retunable(item(registrar, tier, tier.id() + "_" + type.id(), properties -> type.create(new LiveTier(tier), properties), new Item.Properties().fireResistant()),
+                        tool(tier, type)));
             }
             TOOLS.put(tier, tools);
 
             Map<ArmorItem.Type, Item> armor = new EnumMap<>(ArmorItem.Type.class);
             for (ArmorItem.Type type : ARMOR_TYPES) {
-                armor.put(type, item(registrar, tier, tier.id() + "_" + type.getName(), properties -> new Oad2ArmorItem(armorMaterial(tier), type, properties),
-                        new Item.Properties().durability(type.getDurability(tier.armorDurability())).fireResistant()));
+                armor.put(type, retunable(item(registrar, tier, tier.id() + "_" + type.getName(), properties -> new Oad2ArmorItem(tier, armorMaterial(tier), type, properties),
+                        new Item.Properties().durability(type.getDurability(tier.armorDurability())).fireResistant()), armor(tier, type)));
             }
             ARMOR.put(tier, armor);
+        }
+    }
+
+    /**
+     * Gear components follow the tier's stats in play, which a world only fixes once it starts. Every stack keeps the component map its item
+     * had when the stack was made, so rather than swap that map, the map itself reads the latest stats.
+     */
+    private static final class Retunable implements DataComponentMap {
+
+        private final DataComponentMap startup;
+        private final UnaryOperator<DataComponentMap> retune;
+        private volatile DataComponentMap current;
+
+        Retunable(DataComponentMap startup, UnaryOperator<DataComponentMap> retune) {
+            this.startup = startup;
+            this.retune = retune;
+            this.current = retune.apply(startup);
+        }
+
+        @Override
+        @Nullable
+        public <T> T get(DataComponentType<? extends T> type) {
+            return current.get(type);
+        }
+
+        @Override
+        public Set<DataComponentType<?>> keySet() {
+            return current.keySet();
+        }
+
+        void rebuild() {
+            current = retune.apply(startup);
+        }
+    }
+
+    private static final List<Retunable> RETUNABLE = new ArrayList<>();
+
+    private static Item retunable(Item item, UnaryOperator<DataComponentMap> retune) {
+        Retunable components = new Retunable(item.components(), retune);
+        ((ItemComponentsAccessor) item).oad2$setComponents(components);
+        RETUNABLE.add(components);
+        return item;
+    }
+
+    /** Points every piece of gear at the tier stats in play. Run once a world's stats apply, and again once they clear. */
+    public static void rebuildComponents() {
+        RETUNABLE.forEach(Retunable::rebuild);
+    }
+
+    private static UnaryOperator<DataComponentMap> armor(Oad2Tier tier, ArmorItem.Type type) {
+        return components -> DataComponentMap.builder().addAll(components)
+                .set(DataComponents.MAX_DAMAGE, type.getDurability(tier.armorDurability()))
+                .set(DataComponents.ATTRIBUTE_MODIFIERS, Oad2ArmorItem.attributes(tier.armorMaterial(), type))
+                .build();
+    }
+
+    /** Shifts the startup attack damage by the change in the tier's, and points mining rules at its speed. Hoes keep their flat damage, and swords mine at their own speeds. */
+    private static UnaryOperator<DataComponentMap> tool(Oad2Tier tier, Oad2ToolType type) {
+        float startupDamage = tier.stats().attackDamage();
+        return components -> {
+            ToolMaterial material = tier.toolMaterial();
+            float shift = type == Oad2ToolType.HOE ? 0 : material.attackDamageBonus() - startupDamage;
+            ItemAttributeModifiers startup = components.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+            List<ItemAttributeModifiers.Entry> attributes = startup.modifiers().stream()
+                    .map(entry -> entry.attribute().is(Attributes.ATTACK_DAMAGE) ? new ItemAttributeModifiers.Entry(entry.attribute(),
+                            new AttributeModifier(entry.modifier().id(), entry.modifier().amount() + shift, entry.modifier().operation()), entry.slot()) : entry)
+                    .toList();
+            DataComponentMap.Builder retuned = DataComponentMap.builder().addAll(components)
+                    .set(DataComponents.MAX_DAMAGE, material.durability())
+                    .set(DataComponents.ATTRIBUTE_MODIFIERS, new ItemAttributeModifiers(attributes, startup.showInTooltip()));
+            Tool tool = components.get(DataComponents.TOOL);
+            if (tool != null && type != Oad2ToolType.SWORD) {
+                retuned.set(DataComponents.TOOL, new Tool(tool.rules().stream()
+                        .map(rule -> rule.speed().isPresent() ? new Tool.Rule(rule.blocks(), Optional.of(material.speed()), rule.correctForDrops()) : rule).toList(),
+                        tool.defaultMiningSpeed(), tool.damagePerBlock()));
+            }
+            return retuned.build();
+        };
+    }
+
+    /** A tool's Tier that reads the tier's stats on each call, so enchantability and repairs follow the world's config. */
+    private record LiveTier(Oad2Tier tier) implements Tier {
+
+        @Override
+        public int getUses() {
+            return tier.toolMaterial().getUses();
+        }
+
+        @Override
+        public float getSpeed() {
+            return tier.toolMaterial().getSpeed();
+        }
+
+        @Override
+        public float getAttackDamageBonus() {
+            return tier.toolMaterial().getAttackDamageBonus();
+        }
+
+        @Override
+        public TagKey<Block> getIncorrectBlocksForDrops() {
+            return tier.toolMaterial().getIncorrectBlocksForDrops();
+        }
+
+        @Override
+        public int getEnchantmentValue() {
+            return tier.toolMaterial().getEnchantmentValue();
+        }
+
+        @Override
+        public Ingredient getRepairIngredient() {
+            return tier.toolMaterial().getRepairIngredient();
         }
     }
 

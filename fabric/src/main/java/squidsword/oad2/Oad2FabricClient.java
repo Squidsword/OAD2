@@ -1,5 +1,10 @@
 package squidsword.oad2;
 
+import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import squidsword.oad2.config.ConfigEvents;
+import squidsword.oad2.network.GearSync;
 import squidsword.oad2.network.VersionCheck;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import squidsword.oad2.platform.Services;
@@ -25,6 +30,9 @@ public class Oad2FabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientConfigurationNetworking.registerGlobalReceiver(VersionCheck.TYPE, (payload, context) -> {
         });
+        ClientConfigurationNetworking.registerGlobalReceiver(GearSync.TYPE, (payload, context) -> context.client().execute(() -> ConfigEvents.applyGear(payload.stats())));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> ConfigEvents.applyGear(null));
+        ConfigScreenFactoryRegistry.INSTANCE.register(Constants.MOD_ID, ConfigurationScreen::new);
         MenuScreens.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new);
         BlockEntityRendererRegistry.register(Oad2BlockEntities.RESEARCH_TABLE, ResearchTableRenderer::new);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> Oad2Tooltips.modify(stack, lines, Minecraft.getInstance().player));

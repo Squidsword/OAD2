@@ -14,8 +14,6 @@ import squidsword.oad2.registry.Oad2Items;
 
 /** Aetherite's Signature upgrade: an anvil combines an Elytra into an Aetherite chestplate or better, which then glides and shows wings. A grindstone splits it back out. */
 public final class Skyborne {
-
-    public static final int ANVIL_COST = 5;
     private static final String WINGED = "oad2:winged";
 
     /** The winged chestplate, or empty if these inputs don't combine. */

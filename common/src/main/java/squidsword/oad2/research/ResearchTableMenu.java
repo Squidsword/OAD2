@@ -12,6 +12,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import squidsword.oad2.config.Oad2Config;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.bonus.Oad2Bonuses;
 import squidsword.oad2.platform.Services;
@@ -26,15 +27,9 @@ import java.util.stream.Stream;
 
 public class ResearchTableMenu extends AbstractContainerMenu {
 
-    public static final int DISCOVER_COST = 24;
     /** Every upgrade also takes one of the tier's own gem, so a tier can't be maxed without finding its ore. */
     /** Holding the consume button can fire several clicks a tick, so the chime is spaced out. */
     private static final int CONSUME_SOUND_TICKS = 4;
-    /** A consume this long after the last one counts as a fresh click rather than part of a hold. */
-    private static final int CONSUME_HOLD_GAP = 10;
-    private static final int CONSUME_FIRST_DOUBLING = 60;
-    private static final int CONSUME_DOUBLING_SPEEDUP = 2;
-    private static final int CONSUME_FASTEST_DOUBLING = 10;
 
     private static final Oad2Tier[] TIERS = Oad2Tier.values();
     private static final ResearchUpgrade[] UPGRADES = ResearchUpgrade.values();
@@ -58,7 +53,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     /** Opened with /research rather than from a table, so there's no block to stay near. */
     private final boolean portable;
     private long nextConsumeSound;
-    private long lastConsume = -CONSUME_HOLD_GAP;
+    private long lastConsume = -Oad2Config.CONSUME_HOLD_GAP.get();
     private long holdStart;
 
     public ResearchTableMenu(int containerId, Inventory inventory) {
@@ -102,7 +97,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     }
 
     public static boolean canDiscover(Oad2Tier tier, Player player) {
-        return Services.PLATFORM.getResearch(player).isUnlockable(tier) && canAfford(tier, DISCOVER_COST, player);
+        return Services.PLATFORM.getResearch(player).isUnlockable(tier) && canAfford(tier, Oad2Config.DISCOVER_PRICE.get(), player);
     }
 
     public static boolean canUpgrade(Oad2Tier tier, ResearchUpgrade upgrade, Player player) {
@@ -116,7 +111,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int id) {
         if (id >= 0 && id < TIERS.length) {
             Oad2Tier tier = TIERS[id];
-            return canDiscover(tier, player) && purchase(player, tier, DISCOVER_COST, 0, SoundEvents.ENCHANTMENT_TABLE_USE,
+            return canDiscover(tier, player) && purchase(player, tier, Oad2Config.DISCOVER_PRICE.get(), 0, SoundEvents.ENCHANTMENT_TABLE_USE,
                     research -> research.discover(tier));
         }
         int slot = id - TIERS.length;
@@ -135,7 +130,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
             }
             access.execute((level, pos) -> {
                 long now = level.getGameTime();
-                if (now - lastConsume > CONSUME_HOLD_GAP) {
+                if (now - lastConsume > Oad2Config.CONSUME_HOLD_GAP.get()) {
                     holdStart = now;
                 }
                 ResearchData current = Services.PLATFORM.getResearch(player);
@@ -145,7 +140,7 @@ public class ResearchTableMenu extends AbstractContainerMenu {
                 ResearchData research = current.consume(tier, amount);
                 Services.PLATFORM.setResearch(player, research);
                 Oad2Bonuses.refresh(player);
-                if (now - lastConsume > CONSUME_HOLD_GAP) {
+                if (now - lastConsume > Oad2Config.CONSUME_HOLD_GAP.get()) {
                     level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.0F, 0.6F);
                     nextConsumeSound = now + CONSUME_SOUND_TICKS;
                 } else if (now >= nextConsumeSound) {
@@ -167,9 +162,9 @@ public class ResearchTableMenu extends AbstractContainerMenu {
     /** Each consume click doubles in worth while the button's held, each doubling 2 ticks sooner than the last, up to what the count can hold. */
     static int consumeBatch(long heldTicks, int consumed) {
         int doublings = 0;
-        for (long step = CONSUME_FIRST_DOUBLING; heldTicks >= step && doublings < 31; doublings++) {
+        for (long step = Oad2Config.CONSUME_FIRST_DOUBLING.get(); heldTicks >= step && doublings < 31; doublings++) {
             heldTicks -= step;
-            step = Math.max(CONSUME_FASTEST_DOUBLING, step - CONSUME_DOUBLING_SPEEDUP);
+            step = Math.max(Oad2Config.CONSUME_FASTEST_DOUBLING.get(), step - Oad2Config.CONSUME_DOUBLING_SPEEDUP.get());
         }
         return (int) Math.min(1L << doublings, Integer.MAX_VALUE - (long) consumed);
     }

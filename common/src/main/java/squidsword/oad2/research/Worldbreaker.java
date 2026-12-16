@@ -9,17 +9,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import squidsword.oad2.registry.Oad2GameRules;
+import squidsword.oad2.config.Oad2Config;
 
 /** Eternium's Signature upgrade, with an Eternium pickaxe in hand: bedrock mines like a very hard pickaxe block and drops itself. */
 public final class Worldbreaker {
 
-    public static final float HARDNESS = 500.0F;
 
     public static float progress(Player player, BlockState state, float progress) {
         if (!state.is(Blocks.BEDROCK) || !breaks(player)) {
             return progress;
         }
-        return player.getDestroySpeed(Blocks.OBSIDIAN.defaultBlockState()) / HARDNESS / 30;
+        return player.getDestroySpeed(Blocks.OBSIDIAN.defaultBlockState()) / Oad2Config.WORLDBREAKER_HARDNESS.get().floatValue() / 30;
     }
 
     public static void drop(ServerLevel level, BlockPos pos, BlockState state) {

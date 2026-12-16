@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import squidsword.oad2.config.Oad2Config;
 
 /** Vein GameTests that need a live level. They run far from the other tests, where no one else's research can reach. */
 public final class OreVeinGameTests {
@@ -36,7 +37,7 @@ public final class OreVeinGameTests {
     }
 
     /**
-     * Pink Sapphire veins show between {@link ResearchDiscovery#MIN_VEIN_SIZE} and {@link ResearchDiscovery#maxVeinSize} blocks: 2 to 4
+     * Pink Sapphire veins show between {@link Oad2Config#MIN_VEIN_SIZE} and {@link ResearchDiscovery#maxVeinSize} blocks: 2 to 4
      * for new research, 2 to 6 at 64 mined, and 2 to 8 at 512, where each size is equally likely.
      */
     @SuppressWarnings("removal")
@@ -44,7 +45,7 @@ public final class OreVeinGameTests {
         GameTestStats stats = new GameTestStats(helper);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         int[] mined = {0, 64, 512};
-        int[][] sizes = new int[mined.length][ResearchDiscovery.MAX_VEIN_SIZE + 1];
+        int[][] sizes = new int[mined.length][ResearchDiscovery.maxVeinSize() + 1];
         ChunkPos start = new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(-FAR, 0, 0));
         for (int dx = 0; dx < 20; dx++) {
             for (int dz = 0; dz < 20; dz++) {
@@ -63,11 +64,11 @@ public final class OreVeinGameTests {
         for (int i = 0; i < mined.length; i++) {
             int max = ResearchDiscovery.maxVeinSize(mined[i]);
             for (int size = 0; size < sizes[i].length; size++) {
-                boolean allowed = size >= ResearchDiscovery.MIN_VEIN_SIZE && size <= max;
+                boolean allowed = size >= Oad2Config.MIN_VEIN_SIZE.get() && size <= max;
                 helper.assertTrue(allowed == sizes[i][size] > 0, "Sizes at " + mined[i] + " mined, from 2 to " + max + ": " + Arrays.toString(sizes[i]));
             }
         }
-        stats.assertUniform("Vein sizes at 512 mined", Arrays.copyOfRange(sizes[2], ResearchDiscovery.MIN_VEIN_SIZE, ResearchDiscovery.MAX_VEIN_SIZE + 1));
+        stats.assertUniform("Vein sizes at 512 mined", Arrays.copyOfRange(sizes[2], Oad2Config.MIN_VEIN_SIZE.get(), ResearchDiscovery.maxVeinSize() + 1));
         helper.succeed();
     }
 
@@ -90,7 +91,7 @@ public final class OreVeinGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         ResearchData research = ResearchData.EMPTY;
         for (Oad2Tier tier : Oad2Tier.values()) {
-            research = research.discover(tier).withMined(tier, ResearchDiscovery.MAX_MINED);
+            research = research.discover(tier).withMined(tier, Oad2Config.MINED_CAP.get());
         }
         Services.PLATFORM.setResearch(player, research);
         player.moveTo(Vec3.atBottomCenterOf(vein.max().above(2)));

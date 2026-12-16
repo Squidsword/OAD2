@@ -5,20 +5,19 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import squidsword.oad2.registry.Oad2Components;
+import squidsword.oad2.config.Oad2Config;
 
 /** Pink Sapphire's Signature upgrade, worn with Pink Sapphire boots or better: grindstones give back 60% of the experience spent on an item. */
 public final class Salvage {
 
-    public static final double REFUND = 0.6;
-
     /** On top of vanilla's roll, so loot with no record pays as usual. */
     public static int experience(Player player, ItemStack top, ItemStack bottom, int vanilla) {
-        return ResearchUpgrade.SALVAGE.isActive(player) ? vanilla + (int) Math.round((spent(top) + spent(bottom)) * REFUND) : vanilla;
+        return ResearchUpgrade.SALVAGE.isActive(player) ? vanilla + (int) Math.round((spent(top) + spent(bottom)) * Oad2Config.SALVAGE_REFUND.get()) : vanilla;
     }
 
     /** Shown only at a grindstone, and only for items with a record. */
     public static int shownRefund(ItemStack stack, @Nullable Player player) {
-        return player != null && player.containerMenu instanceof GrindstoneMenu && ResearchUpgrade.SALVAGE.isActive(player) ? (int) Math.round(spent(stack) * REFUND) : 0;
+        return player != null && player.containerMenu instanceof GrindstoneMenu && ResearchUpgrade.SALVAGE.isActive(player) ? (int) Math.round(spent(stack) * Oad2Config.SALVAGE_REFUND.get()) : 0;
     }
 
     /** Adds the levels a player is about to pay on an item to its record, as points at their current level. */

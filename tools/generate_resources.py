@@ -1,4 +1,4 @@
-import json, os, sys
+import json, os, re, sys
 root = sys.argv[1] + "/common/src/main/resources"
 manifest = os.path.join(sys.argv[1], "tools/generated_resources.txt")
 written = set()
@@ -69,6 +69,8 @@ lang = {
     "research.oad2.master_first": "Master %s to discover this ore",
     "research.oad2.unlock_ore": "Discover this ore in the §eDiscover§r tab",
     "commands.oad2.research.reset": "Reset research for %s player(s)",
+    "commands.oad2.config.reloaded": "Reloaded the OAD2 config. Gear stats change when the server restarts.",
+    "commands.oad2.config.invalid": "The OAD2 config file isn't valid TOML, so nothing changed.",
     "research.oad2.mastered_info": "You've mastered everything %s has to offer.",
     "research.oad2.review": "Review Research",
     "research.oad2.back_to_lore": "Back to Lore",
@@ -170,8 +172,10 @@ lang = {
     "research.oad2.details.symbiosis": "Hold either one to link them\nPickaxe blocks mine exactly like the linked pickaxe\nShovel blocks mine exactly like the linked shovel\nThe linked tool takes the durability",
     "research.oad2.upgrade.deepdelve": "Deepdelve",
     "research.oad2.description.deepdelve": "Deepslate mines as fast as stone\nObsidian mines twice as fast",
+    "research.oad2.description.deepdelve.tuned": "Deepslate and obsidian mine %sx as fast",
     "research.oad2.teaser.deepdelve": "Mine deepslate as fast as stone",
     "research.oad2.teaser.quickfire": "Smelt 40% faster",
+    "research.oad2.teaser.quickfire.tuned": "Smelt %s faster",
     "research.oad2.teaser.symbiosis": "Link your pickaxe and shovel",
     "research.oad2.teaser.kinship": "Tame animals on your first try",
     "research.oad2.teaser.skyborne": "Fuse an Elytra into your chestplate",
@@ -183,6 +187,7 @@ lang = {
     "gamerule.oad2.bedrock_drops": "Mined bedrock drops itself",
     "research.oad2.upgrade.molten_edge": "Molten Edge",
     "research.oad2.description.molten_edge": "Fire Aspect and Flame tick 40% faster",
+    "research.oad2.description.molten_edge.tuned": "Fire Aspect and Flame tick %s faster",
     "research.oad2.upgrade.everlit": "Everlit",
     "research.oad2.description.everlit": "Torches gain Infinity",
     "research.oad2.details.everlit": "Torchbearer can now work without torches",
@@ -196,12 +201,15 @@ lang = {
     "research.oad2.description.limitless": "Anvil work is no longer limited to 40 levels",
     "research.oad2.upgrade.undying": "Undying",
     "research.oad2.description.undying": "Totems of Undying have a 40% chance not to be consumed",
+    "research.oad2.description.undying.tuned": "Totems of Undying have a %s chance not to be consumed",
     "research.oad2.upgrade.prismatic_mending": "Prismatic Mending",
     "research.oad2.description.prismatic_mending": "Mending repairs twice as much per experience orb",
+    "research.oad2.description.prismatic_mending.tuned": "Mending repairs %sx as much per experience orb",
     "research.oad2.upgrade.torchbearer": "Torchbearer",
     "research.oad2.description.torchbearer": "Middle-click with a pickaxe to place a torch from your inventory",
     "research.oad2.upgrade.quickfire": "Quickfire",
     "research.oad2.description.quickfire": "Items you put in furnaces smelt 40% faster",
+    "research.oad2.description.quickfire.tuned": "Items you put in furnaces smelt %s faster",
     "research.oad2.upgrade.bowyer": "Bowyer",
     "research.oad2.description.bowyer": "Repair bows and crossbows with string at an anvil",
     "research.oad2.upgrade.blacksmith": "Blacksmith",
@@ -209,6 +217,7 @@ lang = {
     "research.oad2.details.blacksmith": "Works when combining two of the same item too",
     "research.oad2.upgrade.everburn": "Everburn",
     "research.oad2.description.everburn": "Fuel you put in furnaces lasts 40% longer",
+    "research.oad2.description.everburn.tuned": "Fuel you put in furnaces lasts %s longer",
     "research.oad2.upgrade.molten_crown": "Molten Crown",
     "research.oad2.description.molten_crown": "See clearly in lava\nFalling blocks break on your head",
     "research.oad2.upgrade.soft_landing": "Soft Landing",
@@ -217,35 +226,45 @@ lang = {
     "research.oad2.description.skyborne": "Combine an Elytra into your chestplate at an anvil",
     "research.oad2.upgrade.burrower": "Burrower",
     "research.oad2.description.burrower": "Crawl twice as fast",
+    "research.oad2.description.burrower.tuned": "Crawl %sx as fast",
     "research.oad2.upgrade.herder": "Herder",
     "research.oad2.description.herder": "Lure animals from thrice as far",
+    "research.oad2.description.herder.tuned": "Lure animals from %sx as far",
     "research.oad2.upgrade.molten_core": "Molten Core",
     "research.oad2.description.molten_core": "You can keep sprinting until you're down to one drumstick",
+    "research.oad2.description.molten_core.tuned": "You can keep sprinting until you're down to %s drumsticks",
     "research.oad2.upgrade.gourmand": "Gourmand",
     "research.oad2.description.gourmand": "You eat and drink 40% faster",
+    "research.oad2.description.gourmand.tuned": "You eat and drink %s faster",
     "research.oad2.upgrade.ravenous": "Ravenous",
     "research.oad2.description.ravenous": "Eat and drink on the move",
     "research.oad2.upgrade.salvage": "Salvage",
     "research.oad2.description.salvage": "Grindstones recover 60% of spent experience",
+    "research.oad2.description.salvage.tuned": "Grindstones recover %s of spent experience",
     "research.oad2.upgrade.weightless": "Weightless",
     "research.oad2.description.weightless": "Remove airborne mining penalty",
     "research.oad2.upgrade.sleepless": "Sleepless",
     "research.oad2.description.sleepless": "Phantoms no longer target you",
     "research.oad2.upgrade.barbed": "Barbed",
     "research.oad2.description.barbed": "Thorns no longer consumes durability\nThorns deals double damage",
+    "research.oad2.description.barbed.tuned": "Thorns no longer consumes durability\nThorns deals %sx damage",
     "research.oad2.upgrade.wellspring": "Wellspring",
     "research.oad2.description.wellspring": "Farmland you till stays hydrated",
     "research.oad2.upgrade.everstride": "Everstride",
     "research.oad2.description.everstride": "You step up full blocks without jumping",
+    "research.oad2.description.everstride.tuned": "You step up %s blocks without jumping",
     "research.oad2.upgrade.siphon": "Siphon",
     "research.oad2.description.siphon": "Double experience pickup range\nGain 20% more experience",
+    "research.oad2.description.siphon.tuned": "%sx experience pickup range\nGain %s more experience",
     "research.oad2.upgrade.skyward": "Skyward",
     "research.oad2.description.skyward": "Fireworks have a 40% chance not to be consumed",
+    "research.oad2.description.skyward.tuned": "Fireworks have a %s chance not to be consumed",
     "research.oad2.upgrade.fletcher": "Fletcher",
     "research.oad2.description.fletcher": "Crossbows can have Infinity\nInfinity works on any arrow type",
     "research.oad2.details.fletcher": "Combine a Crossbow with an Infinity Book at an Anvil",
     "research.oad2.upgrade.marksman": "Marksman",
     "research.oad2.description.marksman": "Bows and crossbows draw 40% faster",
+    "research.oad2.description.marksman.tuned": "Bows and crossbows draw %s faster",
     "research.oad2.upgrade.everdraw": "Everdraw",
     "research.oad2.description.everdraw": "Infinity and Mending can now combine",
     "research.oad2.details.everdraw": "Combine at an Anvil, like an Infinity Bow with a Mending Book",
@@ -267,12 +286,14 @@ lang = {
     "research.oad2.description.pacify": "Nearby creepers don't break blocks",
     "research.oad2.upgrade.plunder": "Plunder",
     "research.oad2.description.plunder": "Unlock Looting IV",
+    "research.oad2.description.plunder.tuned": "Unlock Looting %s",
     "research.oad2.details.plunder": "Combine two Looting III Swords or Books at an Anvil",
     "research.oad2.upgrade.prune": "Prune",
     "research.oad2.description.prune": "Your axe works as shears",
     "research.oad2.details.prune": "Sneak to collect leaves, grass and cobwebs as blocks",
     "research.oad2.upgrade.prospector": "Prospector",
     "research.oad2.description.prospector": "Unlock Fortune IV",
+    "research.oad2.description.prospector.tuned": "Unlock Fortune %s",
     "research.oad2.details.salvage": "Counts experience spent at Enchanting Tables and Anvils\nFound gear not affected",
     "research.oad2.details.prospector": "Combine two Fortune III Pickaxes or Books at an Anvil",
     "research.oad2.details.unshaken": "Covers burning, poison, wither, drowning, starvation, and more",
@@ -434,6 +455,19 @@ def wrapped_lines(text, limit=292):
 for key, text in lang.items():
     if key.startswith("research.oad2.lore.") and wrapped_lines(text) > 4:
         sys.exit(f"{key} wraps to {wrapped_lines(text)} lines; lore must fit in 4")
+# Config screen labels. Keys are read from the spec, so a new setting gets a label for free; tooltips come from its comment.
+config_src = open(os.path.join(sys.argv[1], "common/src/main/java/squidsword/oad2/config/Oad2Config.java")).read()
+config_words = {"ticks": "(ticks)"}
+for key in sorted(set(re.findall(r'(?:define|defineList)\(builder[^;]*?"([a-z][a-z_]*)"', config_src)) | set(re.findall(r'push\("([a-z_]+)"\)', config_src))):
+    lang[f"oad2.configuration.{key}"] = " ".join(config_words.get(x, x.capitalize()) for x in key.split("_"))
+upgrades_src = open(os.path.join(sys.argv[1], "common/src/main/java/squidsword/oad2/research/ResearchUpgrade.java")).read()
+for effect in re.findall(r'new Effect\("([a-z_]+)"', upgrades_src):
+    lang[f"oad2.configuration.{effect}_per_level"] = f"{title(effect)} per Level"
+for t in tiers:
+    lang[f"oad2.configuration.{t}"] = title(t)
+for key in [k for k in lang if k.startswith("research.oad2.upgrade.")]:
+    lang["oad2.configuration." + key.removeprefix("research.oad2.upgrade.")] = lang[key]
+lang["oad2.configuration.title"] = "OAD2 Config"
 w("assets/oad2/lang/en_us.json", lang)
 # Delete files an earlier run wrote that this one didn't, so retired features leave no orphans.
 if os.path.exists(manifest):

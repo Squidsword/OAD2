@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import squidsword.oad2.config.Oad2Config;
 
 class ResearchDiscoveryTest {
 
@@ -20,7 +21,7 @@ class ResearchDiscoveryTest {
 
     @Test
     void eachOreMinedBoostsSpawnChanceLessThanTheLast() {
-        for (int mined = 1; mined < ResearchDiscovery.MAX_MINED; mined++) {
+        for (int mined = 1; mined < Oad2Config.MINED_CAP.get(); mined++) {
             double gain = 1 / ResearchDiscovery.rarity(mined + 1) - 1 / ResearchDiscovery.rarity(mined);
             double previous = 1 / ResearchDiscovery.rarity(mined) - 1 / ResearchDiscovery.rarity(mined - 1);
             assertTrue(gain < previous, "spawn chance gain grew at " + mined);

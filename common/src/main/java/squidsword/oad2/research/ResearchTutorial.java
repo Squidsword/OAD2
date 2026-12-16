@@ -9,6 +9,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import squidsword.oad2.config.Oad2Config;
 import squidsword.oad2.Oad1Import;
 import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
@@ -139,14 +140,14 @@ final class ResearchTutorial {
             Oad2Tier next = Arrays.stream(Oad2Tier.values()).filter(screen.research()::isUnlockable).findFirst().orElseThrow();
             return List.of(welcome, new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.imported"),
                     Component.translatable("research.oad2.tutorial.hotkey", key), List.of(ResearchPicture.row(
-                    ResearchPicture.slot(Oad2Items.previousMaterial(next), ResearchTableMenu.DISCOVER_COST), ResearchPicture.ARROW,
+                    ResearchPicture.slot(Oad2Items.previousMaterial(next), Oad2Config.DISCOVER_PRICE.get()), ResearchPicture.ARROW,
                     ResearchPicture.slot(Oad2Items.MATERIALS.get(next), 1)))), quickstart);
         }
         return List.of(
                 welcome,
                 new Step(ResearchTab.OVERVIEW, this::discoverSpotlights, Component.translatable("research.oad2.tutorial.discover"),
                         Component.translatable("research.oad2.tutorial.hotkey", key), List.of(ResearchPicture.row(
-                        ResearchPicture.slot(Items.DIAMOND, ResearchTableMenu.DISCOVER_COST), ResearchPicture.ARROW,
+                        ResearchPicture.slot(Items.DIAMOND, Oad2Config.DISCOVER_PRICE.get()), ResearchPicture.ARROW,
                         ResearchPicture.slot(Oad2Items.MATERIALS.get(Oad2Tier.values()[0]), 1)))),
                 quickstart);
     }

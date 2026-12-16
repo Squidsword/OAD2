@@ -7,6 +7,7 @@ import java.util.function.ToDoubleFunction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import squidsword.oad2.config.Oad2Config;
 
 /**
  * Vanilla diamond per chunk: 7 small, 4 buried and 1/9 large on a triangle from -144 to 16, plus 2 medium spread evenly over -64 to -4.
@@ -21,7 +22,7 @@ class OreVeinsTest {
     @Test
     void placesDensityTimesDiamondsVeinsPerChunk() {
         double diamondVeins = (7 + 4 + 1 / 9.0) * TRIANGLE_IN_WORLD + 2;
-        Stats.assertMean("Invisible veins per chunk", perChunk(1, List::size), OreLanes.DENSITY * diamondVeins);
+        Stats.assertMean("Invisible veins per chunk", perChunk(1, List::size), Oad2Config.ORE_DENSITY.get() * diamondVeins);
     }
 
     /** Vanilla's air discard: 0.5 for small and medium, 0.7 for large, 1 for buried. */
@@ -29,7 +30,7 @@ class OreVeinsTest {
     void caveWallsKeepDiamondsShareOfVeins() {
         double diamondCaveVeins = (7 * 0.5 + 4 * 0 + 1 / 9.0 * 0.3) * TRIANGLE_IN_WORLD + 2 * 0.5;
         ToDoubleFunction<List<OreVeins.Vein>> kept = veins -> veins.stream().mapToDouble(vein -> 1 - vein.airDiscard()).sum();
-        Stats.assertMean("Veins kept on cave walls per chunk", perChunk(2, kept), OreLanes.DENSITY * diamondCaveVeins);
+        Stats.assertMean("Veins kept on cave walls per chunk", perChunk(2, kept), Oad2Config.ORE_DENSITY.get() * diamondCaveVeins);
     }
 
     /** Veins are never saved, so the same salt and chunk must always lay out the same veins, and another salt a different layout. */

@@ -127,6 +127,7 @@ import squidsword.oad2.research.ResearchUpgrade;
 import squidsword.oad2.research.Torchbearer;
 import squidsword.oad2.research.Undying;
 import squidsword.oad2.research.Voidstep;
+import squidsword.oad2.config.Oad2Config;
 
 /** Loader-neutral bodies for the research GameTests. Each loader registers them under its own GameTest API. */
 public final class ResearchGameTests {
@@ -155,8 +156,8 @@ public final class ResearchGameTests {
                 tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE)));
         float lowerTierBase = progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE)));
 
-        helper.assertValueEqual(researched, base * Deepdelve.SPEED, "Black Opal pickaxe on deepslate");
-        helper.assertValueEqual(higherTier, higherTierBase * Deepdelve.SPEED, "Eternium pickaxe on deepslate");
+        helper.assertValueEqual(researched, base * Oad2Config.DEEPDELVE_SPEED.get().floatValue(), "Black Opal pickaxe on deepslate");
+        helper.assertValueEqual(higherTier, higherTierBase * Oad2Config.DEEPDELVE_SPEED.get().floatValue(), "Eternium pickaxe on deepslate");
         helper.assertValueEqual(lowerTier, lowerTierBase, "Pink Sapphire pickaxe on deepslate");
 
         helper.setBlock(BLOCK, Blocks.STONE);
@@ -167,7 +168,7 @@ public final class ResearchGameTests {
         helper.setBlock(BLOCK, Blocks.OBSIDIAN);
         float obsidian = progress(helper, player(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.DEEPDELVE), EquipmentSlot.MAINHAND, blackOpal));
         float obsidianBase = progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, blackOpal));
-        helper.assertValueEqual(obsidian, obsidianBase * Deepdelve.SPEED, "Black Opal pickaxe on obsidian");
+        helper.assertValueEqual(obsidian, obsidianBase * Oad2Config.DEEPDELVE_SPEED.get().floatValue(), "Black Opal pickaxe on obsidian");
         helper.succeed();
     }
 
@@ -178,7 +179,7 @@ public final class ResearchGameTests {
         helper.setBlock(BLOCK, Blocks.OBSIDIAN);
         float obsidian = progress(helper, player);
         helper.setBlock(BLOCK, Blocks.BEDROCK);
-        helper.assertTrue(Math.abs(progress(helper, player) - obsidian * 50 / Worldbreaker.HARDNESS) < 1e-7F, "Bedrock with Worldbreaker");
+        helper.assertTrue(Math.abs(progress(helper, player) - obsidian * 50 / Oad2Config.WORLDBREAKER_HARDNESS.get().floatValue()) < 1e-7F, "Bedrock with Worldbreaker");
         helper.assertValueEqual(progress(helper, player(helper, ResearchData.EMPTY, EquipmentSlot.MAINHAND, eternium)), 0.0F, "Bedrock without research");
 
         GameRules rules = helper.getLevel().getGameRules();
@@ -417,12 +418,12 @@ public final class ResearchGameTests {
         ResearchData prospector = research(Oad2Tier.PINK_SAPPHIRE, ResearchUpgrade.PROSPECTOR);
         Item pinkSapphire = tool(Oad2Tier.PINK_SAPPHIRE, Oad2ToolType.PICKAXE);
         helper.assertValueEqual(combinedFortune(helper, ResearchData.EMPTY, pinkSapphire), 3, "Fortune without research");
-        helper.assertValueEqual(combinedFortune(helper, prospector, pinkSapphire), Prospector.MAX_FORTUNE, "Fortune with Prospector");
+        helper.assertValueEqual(combinedFortune(helper, prospector, pinkSapphire), Oad2Config.PROSPECTOR_MAX_FORTUNE.get(), "Fortune with Prospector");
         helper.assertValueEqual(combinedFortune(helper, prospector, Items.DIAMOND_PICKAXE), 3, "Fortune on a diamond pickaxe");
-        helper.assertValueEqual(combinedFortune(helper, prospector, Items.ENCHANTED_BOOK), Prospector.MAX_FORTUNE, "Fortune on books with Prospector");
+        helper.assertValueEqual(combinedFortune(helper, prospector, Items.ENCHANTED_BOOK), Oad2Config.PROSPECTOR_MAX_FORTUNE.get(), "Fortune on books with Prospector");
         helper.assertValueEqual(combinedFortune(helper, ResearchData.EMPTY, Items.ENCHANTED_BOOK), 3, "Fortune on books without research");
-        helper.assertValueEqual(anvilFortune(helper, ResearchData.EMPTY, new ItemStack(Items.DIAMOND_PICKAXE), fortuneBook(helper, Prospector.MAX_FORTUNE)),
-                Prospector.MAX_FORTUNE, "A Fortune IV book on a diamond pickaxe, without research");
+        helper.assertValueEqual(anvilFortune(helper, ResearchData.EMPTY, new ItemStack(Items.DIAMOND_PICKAXE), fortuneBook(helper, Oad2Config.PROSPECTOR_MAX_FORTUNE.get())),
+                Oad2Config.PROSPECTOR_MAX_FORTUNE.get(), "A Fortune IV book on a diamond pickaxe, without research");
         helper.succeed();
     }
 
@@ -431,10 +432,10 @@ public final class ResearchGameTests {
         ResearchData plunder = research(Oad2Tier.EMPYRIUM, ResearchUpgrade.PLUNDER);
         Item empyrium = tool(Oad2Tier.EMPYRIUM, Oad2ToolType.SWORD);
         helper.assertValueEqual(combinedLooting(helper, ResearchData.EMPTY, looted(helper, empyrium, 3)), 3, "Looting without research");
-        helper.assertValueEqual(combinedLooting(helper, plunder, looted(helper, empyrium, 3)), Plunder.MAX_LOOTING, "Looting with Plunder");
+        helper.assertValueEqual(combinedLooting(helper, plunder, looted(helper, empyrium, 3)), Oad2Config.PLUNDER_MAX_LOOTING.get(), "Looting with Plunder");
         helper.assertValueEqual(combinedLooting(helper, plunder, looted(helper, Items.DIAMOND_SWORD, 3)), 3, "Looting on a diamond sword");
-        helper.assertValueEqual(lootingAfter(helper, ResearchData.EMPTY, new ItemStack(Items.DIAMOND_SWORD), lootingBook(helper, Plunder.MAX_LOOTING)),
-                Plunder.MAX_LOOTING, "A Looting IV book on a diamond sword, without research");
+        helper.assertValueEqual(lootingAfter(helper, ResearchData.EMPTY, new ItemStack(Items.DIAMOND_SWORD), lootingBook(helper, Oad2Config.PLUNDER_MAX_LOOTING.get())),
+                Oad2Config.PLUNDER_MAX_LOOTING.get(), "A Looting IV book on a diamond sword, without research");
         helper.succeed();
     }
 
@@ -883,7 +884,7 @@ public final class ResearchGameTests {
         helper.assertValueEqual(totemsKept(helper, stats, research(Oad2Tier.ETERNIUM, ResearchUpgrade.UNDYING), mythril, 50), 0,
                 "totems kept with a Mythril chestplate");
         int kept = totemsKept(helper, stats, research(Oad2Tier.ETERNIUM, ResearchUpgrade.UNDYING), eternium, UNDYING_TRIALS);
-        stats.assertBinomial("Undying totems kept", kept, UNDYING_TRIALS, Undying.SAVE_CHANCE);
+        stats.assertBinomial("Undying totems kept", kept, UNDYING_TRIALS, Oad2Config.UNDYING_SAVE_CHANCE.get().floatValue());
         helper.succeed();
     }
 
@@ -1056,7 +1057,7 @@ public final class ResearchGameTests {
         Player burrower = player(helper, research(Oad2Tier.MYTHRIL, ResearchUpgrade.BURROWER), EquipmentSlot.LEGS, leggings);
         float walking = burrower.getSpeed();
         burrower.setPose(Pose.SWIMMING);
-        helper.assertValueEqual(burrower.getSpeed(), walking * Burrower.MULTIPLIER, "Crawling with Burrower");
+        helper.assertValueEqual(burrower.getSpeed(), walking * Oad2Config.BURROWER_SPEED.get().floatValue(), "Crawling with Burrower");
         Player plain = player(helper, ResearchData.EMPTY, EquipmentSlot.LEGS, leggings);
         plain.setPose(Pose.SWIMMING);
         helper.assertValueEqual(plain.getSpeed(), walking, "Crawling without research");
@@ -1085,7 +1086,7 @@ public final class ResearchGameTests {
         Item chestplate = Oad2Items.ARMOR.get(Oad2Tier.BLACK_OPAL).get(ArmorItem.Type.CHESTPLATE);
         helper.assertValueEqual(thornsDealt(helper, ResearchData.EMPTY, chestplate), 2.0F, "Thorns without research");
         float barbed = thornsDealt(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate);
-        helper.assertTrue(Math.abs(barbed - 2.0F * Barbed.DAMAGE * 1.01F) < 1e-4, "Thorns with Barbed and its 1% Collection boost dealt " + barbed);
+        helper.assertTrue(Math.abs(barbed - 2.0F * Oad2Config.BARBED_DAMAGE.get().floatValue() * 1.01F) < 1e-4, "Thorns with Barbed and its 1% Collection boost dealt " + barbed);
         helper.assertValueEqual(thornsWear(helper, ResearchData.EMPTY, chestplate), 2, "Thorns wear without research");
         helper.assertValueEqual(thornsWear(helper, research(Oad2Tier.BLACK_OPAL, ResearchUpgrade.BARBED), chestplate), 0, "Thorns wear with Barbed");
         helper.succeed();
@@ -1644,7 +1645,7 @@ public final class ResearchGameTests {
         Consumer<ItemStack> loot = SignatureCollection.loot(killer, helper.getLevel(), dropped::add);
         loot.accept(new ItemStack(Items.ARROW, 100));
         loot.accept(new ItemStack(Items.DIAMOND_SWORD));
-        helper.assertValueEqual(dropped.stream().filter(stack -> stack.is(Items.ARROW)).mapToInt(ItemStack::getCount).sum(), 100 + SignatureCollection.SIGNATURES.size(), "Arrows dropped");
+        helper.assertValueEqual(dropped.stream().filter(stack -> stack.is(Items.ARROW)).mapToInt(ItemStack::getCount).sum(), 100 + SignatureCollection.signatures().size(), "Arrows dropped");
         helper.assertValueEqual(dropped.stream().filter(stack -> stack.is(Items.DIAMOND_SWORD)).count(), 1L, "Swords dropped");
         helper.succeed();
     }
@@ -1925,7 +1926,7 @@ public final class ResearchGameTests {
         Vec3 feet = helper.absoluteVec(Vec3.atBottomCenterOf(BLOCK.above()));
         player.moveTo(feet);
         double distance = Math.sqrt(10 * 10 + player.getEyeHeight() / 2 * player.getEyeHeight() / 2);
-        double expected = 10 / distance * Math.pow(1 - distance / Siphon.RANGE, 2) * 0.1;
+        double expected = 10 / distance * Math.pow(1 - distance / Oad2Config.SIPHON_RANGE.get(), 2) * 0.1;
         assertNear(helper, (float) followPull(helper, feet.add(10, 0, 0)), (float) expected, "Pull at 10 blocks");
         assertNear(helper, (float) followPull(helper, feet.add(17, 0, 0)), 0, "Pull at 17 blocks");
         player.connection.disconnect(Component.empty());
@@ -1946,7 +1947,7 @@ public final class ResearchGameTests {
     /** Every upgrade maxed at every tier, as a late game player would have it. */
     /** A maxed player owns every Signature, each stretching their hits by 1%. */
     private static float collectionBoost() {
-        return 1 + SignatureCollection.SIGNATURES.size() / 100F;
+        return 1 + SignatureCollection.signatures().size() / 100F;
     }
 
     private static ResearchData maxed() {

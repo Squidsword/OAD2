@@ -14,7 +14,7 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.effects.EnchantmentValueEffect;
-import squidsword.oad2.Oad2Tier;
+import squidsword.oad2.config.Oad2Config;
 
 /** Worn defense totals, and what a raw hit leaves of them step for step with the damage pipeline: armor, then Protection, then Final Damage Reduction. */
 public record Defense(int armor, float toughness, float protection, double reduction) {
@@ -44,9 +44,9 @@ public record Defense(int armor, float toughness, float protection, double reduc
         return CombatRules.BASE_ARMOR_TOUGHNESS + toughness / 4;
     }
 
-    /** Armor's share of a hit blocked before toughness, capped at {@link Oad2Tier#ARMOR_CAP}. */
+    /** Armor's share of a hit blocked before toughness, capped at {@link Oad2Config#ARMOR_CAP}. */
     float armorBlocked() {
-        return Math.min(armor, Oad2Tier.ARMOR_CAP) / CombatRules.ARMOR_PROTECTION_DIVIDER;
+        return Math.min(armor, Oad2Config.ARMOR_CAP.get().floatValue()) / CombatRules.ARMOR_PROTECTION_DIVIDER;
     }
 
     float protectionBlocked() {
@@ -54,7 +54,7 @@ public record Defense(int armor, float toughness, float protection, double reduc
     }
 
     float afterArmor(float damage) {
-        float realArmor = Mth.clamp(armor - damage / penetrationResistance(), armor * CombatRules.MIN_ARMOR_RATIO, Oad2Tier.ARMOR_CAP);
+        float realArmor = Mth.clamp(armor - damage / penetrationResistance(), armor * CombatRules.MIN_ARMOR_RATIO, Oad2Config.ARMOR_CAP.get().floatValue());
         return damage * (1 - realArmor / CombatRules.ARMOR_PROTECTION_DIVIDER);
     }
 

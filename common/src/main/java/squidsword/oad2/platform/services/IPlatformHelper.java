@@ -7,6 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import squidsword.oad2.research.ResearchData;
 
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 
@@ -144,4 +145,11 @@ public interface IPlatformHelper {
      * @param positions The packed positions.
      */
     void setAirDiscarded(LevelChunk chunk, Set<Long> positions);
+
+    /**
+     * Gets the file the loaded OAD2 config was read from.
+     *
+     * @return The path.
+     */
+    Path configFile();
 }

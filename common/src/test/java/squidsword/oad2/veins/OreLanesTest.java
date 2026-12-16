@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.PrimitiveIterator;
 import java.util.function.DoubleSupplier;
 import java.util.stream.IntStream;
+import squidsword.oad2.config.Oad2Config;
 
 /** Draws vein numbers and checks each tier lands at 1 / (its rarity against diamond) per real diamond vein. */
 class OreLanesTest {
@@ -92,7 +93,7 @@ class OreLanesTest {
                 rarest = Math.max(rarest, rarity);
             }
         }
-        int draws = (int) (RAREST_HITS * rarest * OreLanes.DENSITY);
+        int draws = (int) (RAREST_HITS * rarest * Oad2Config.ORE_DENSITY.get());
 
         long[] observed = new long[TIERS.length + 1];
         for (int i = 0; i < draws; i++) {
@@ -107,7 +108,7 @@ class OreLanesTest {
         double ores = 0;
         for (Oad2Tier tier : TIERS) {
             names[tier.ordinal()] = tier.id();
-            expected[tier.ordinal()] = draws / rarityAgainstDiamond[tier.ordinal()] / OreLanes.DENSITY;
+            expected[tier.ordinal()] = draws / rarityAgainstDiamond[tier.ordinal()] / Oad2Config.ORE_DENSITY.get();
             ores += expected[tier.ordinal()];
         }
         names[TIERS.length] = "stone";

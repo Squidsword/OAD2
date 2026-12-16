@@ -15,6 +15,7 @@ import net.minecraft.world.item.ArmorItem;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.Oad2ToolType;
 import squidsword.oad2.bonus.Oad2Bonuses;
+import squidsword.oad2.config.Oad2Config;
 import squidsword.oad2.platform.Services;
 import squidsword.oad2.registry.Oad2Items;
 
@@ -144,16 +145,23 @@ public enum ResearchUpgrade implements StringRepresentable {
         }
     }
 
-    /** One stat an upgrade raises. Each completed level, across every tier so far, adds one step. A base makes the pane show the total, not the bonus. */
-    public record Effect(String id, float step, boolean percent, double base) {
+    /**
+     * One stat an upgrade raises. Each completed level, across every tier so far, adds one step, which the config can change from its default.
+     * A base makes the pane show the total, not the bonus.
+     */
+    public record Effect(String id, float defaultStep, boolean percent, double base) {
 
-        Effect(String id, float step, boolean percent) {
-            this(id, step, percent, 0);
+        Effect(String id, float defaultStep, boolean percent) {
+            this(id, defaultStep, percent, 0);
+        }
+
+        public float step() {
+            return Oad2Config.step(this);
         }
 
         /** The stat after this many levels, boosted by the Singularity multiplier. */
         public double total(int levels, double multiplier) {
-            return base + step * levels * multiplier;
+            return base + step() * levels * multiplier;
         }
 
         public Component displayName() {
@@ -177,8 +185,8 @@ public enum ResearchUpgrade implements StringRepresentable {
     private final Gear gear;
     private final ResearchSection section;
     private final String id;
-    /** Each level's price in the previous material. */
-    private final int[] costs;
+    /** Each level's price in the previous material, before the config. */
+    private final List<Integer> defaultCosts;
     private final List<Effect> effects;
 
     /** Generic upgrades have a level per price. */
@@ -196,7 +204,7 @@ public enum ResearchUpgrade implements StringRepresentable {
         this.gear = gear;
         this.section = section;
         this.id = name().toLowerCase(Locale.ROOT);
-        this.costs = costs;
+        this.defaultCosts = Arrays.stream(costs).boxed().toList();
         this.effects = List.of(effects);
     }
 
@@ -204,8 +212,13 @@ public enum ResearchUpgrade implements StringRepresentable {
         return costs;
     }
 
+    /** Disabled upgrades apply nowhere, so they leave the table, its mastery and every list of upgrades. */
     public boolean appliesTo(Oad2Tier tier) {
-        return onlyAt == null || onlyAt == tier;
+        return enabled() && (onlyAt == null || onlyAt == tier);
+    }
+
+    public boolean enabled() {
+        return Oad2Config.enabled(this);
     }
 
     /** The two Signatures an undiscovered ore's tab previews on hover. */
@@ -269,32 +282,48 @@ public enum ResearchUpgrade implements StringRepresentable {
         return false;
     }
 
+    /** Words like "twice" only fit the shipped numbers, so a tuned upgrade switches to a ".tuned" line that names its config's numbers. */
     public Component description() {
-        return Component.translatable("research.oad2.description." + id);
+        return text("research.oad2.description." + id);
     }
 
     /** A shorter line for the teaser tab's sneak peek, where one is written. */
     public Component teaser() {
         String key = "research.oad2.teaser." + id;
-        return Language.getInstance().has(key) ? Component.translatable(key) : description();
+        String suffix = Oad2Config.descriptionArgs(this).isPresent() ? ".tuned" : "";
+        return Language.getInstance().has(key + suffix) ? text(key) : description();
+    }
+
+    private Component text(String key) {
+        return Oad2Config.descriptionArgs(this).map(args -> Component.translatable(key + ".tuned", args)).orElseGet(() -> Component.translatable(key));
     }
 
     public ResearchSection section() {
         return section;
     }
 
+    public List<Integer> defaultCosts() {
+        return defaultCosts;
+    }
+
     public int maxLevel() {
-        return costs.length;
+        return Oad2Config.prices(this).size();
     }
 
     public int cost(int nextLevel) {
-        return costs[nextLevel - 1];
+        return Oad2Config.prices(this).get(nextLevel - 1);
     }
 
-    /** Own gems for this level, by its price: 1 up to 4, 2 up to 12, 4 up to 30, else 6. */
+    /** Own gems for this level, by its price: by default 1 up to 4, 2 up to 12, 4 up to 30, else 6. */
     public int gemCost(int level) {
         int cost = cost(level);
-        return cost <= 4 ? 1 : cost <= 12 ? 2 : cost <= 30 ? 4 : 6;
+        List<? extends Integer> steps = Oad2Config.OWN_GEM_PRICE_STEPS.get();
+        List<? extends Integer> gems = Oad2Config.OWN_GEM_COSTS.get();
+        int step = 0;
+        while (step < steps.size() && cost > steps.get(step)) {
+            step++;
+        }
+        return gems.get(Math.min(step, gems.size() - 1));
     }
 
     public List<Effect> effects() {

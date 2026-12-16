@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import squidsword.oad2.config.Oad2Config;
 import squidsword.oad2.Oad2Chat;
 import squidsword.oad2.Oad2Tier;
 import squidsword.oad2.registry.Oad2Items;
@@ -85,7 +86,7 @@ final class ResearchQuickstartPane {
         int color = ResearchWidgets.opaque(tier.nameColor());
         int previousColor = tier.previous().map(previous -> ResearchWidgets.opaque(previous.nameColor())).orElse(ResearchWidgets.DIAMOND);
         Component key = KeyMapping.createNameSupplier(ResearchKey.NAME).get();
-        int cost = ResearchTableMenu.DISCOVER_COST;
+        int cost = Oad2Config.DISCOVER_PRICE.get();
         Component netherite = Component.literal("Netherite").withColor(NETHERITE);
         Component currentOre = Component.translatable("research.oad2.quickstart.current_ore").withColor(previousColor);
         Component nextOre = Component.translatable("research.oad2.quickstart.next_ore").withColor(color);

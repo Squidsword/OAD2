@@ -18,10 +18,10 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import squidsword.oad2.config.Oad2Config;
 
 public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchUpgrade, Integer>> levels, Map<Oad2Tier, Integer> mined, Map<Oad2Tier, Integer> consumed, int consumedDiamond, Set<String> seen) {
 
-    private static final double SINGULARITY_EXPONENT = 0.4;
     public static final ResearchData EMPTY = new ResearchData(Set.of(), Map.of(), Map.of(), Map.of(), 0, Set.of());
     public static final MapCodec<ResearchData> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.STRING.listOf().<Set<Oad2Tier>>xmap(names -> Set.copyOf(lenientKeys(Oad2Tier.CODEC, names)),
@@ -61,8 +61,9 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return discovered.contains(tier);
     }
 
+    /** Saved levels stay as they are, but a disabled upgrade reads as unresearched and a shortened one as maxed. */
     public int level(Oad2Tier tier, ResearchUpgrade upgrade) {
-        return levels.getOrDefault(tier, Map.of()).getOrDefault(upgrade, 0);
+        return upgrade.enabled() ? Math.min(upgrade.maxLevel(), levels.getOrDefault(tier, Map.of()).getOrDefault(upgrade, 0)) : 0;
     }
 
     public ResearchData discover(Oad2Tier tier) {
@@ -83,13 +84,13 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
 
     /** Natural ores of the previous tier broken, which feeds this tier's Discovery. */
     public int mined(Oad2Tier tier) {
-        return Math.min(ResearchDiscovery.MAX_MINED, mined.getOrDefault(tier, 0));
+        return Math.min(Oad2Config.MINED_CAP.get(), mined.getOrDefault(tier, 0));
     }
 
     public ResearchData mine(Oad2Tier tier) {
         Map<Oad2Tier, Integer> updated = new EnumMap<>(Oad2Tier.class);
         updated.putAll(mined);
-        updated.put(tier, Math.min(ResearchDiscovery.MAX_MINED, mined(tier) + 1));
+        updated.put(tier, Math.min(Oad2Config.MINED_CAP.get(), mined(tier) + 1));
         return new ResearchData(discovered, levels, Map.copyOf(updated), consumed, consumedDiamond, seen);
     }
 
@@ -177,10 +178,10 @@ public record ResearchData(Set<Oad2Tier> discovered, Map<Oad2Tier, Map<ResearchU
         return total;
     }
 
-    /** 0.5 * (weight * n)^0.4 %, where the weight doubles every two materials: 1 for Diamond up to 8 for Eternium. */
+    /** By default 0.5 * (weight * n)^0.4 %, where the weight doubles every two materials: 1 for Diamond up to 8 for Eternium. */
     public static double singularityBonus(Oad2Tier tier, int count) {
         int index = tier == null ? 0 : tier.ordinal() + 1;
-        return 0.5 * Math.pow(Math.pow(Math.sqrt(2), index) * count, SINGULARITY_EXPONENT);
+        return Oad2Config.SINGULARITY_SCALE.get() * Math.pow(Math.pow(Oad2Config.SINGULARITY_WEIGHT_GROWTH.get(), index) * count, Oad2Config.SINGULARITY_EXPONENT.get());
     }
 
     public ResearchData withMined(Oad2Tier tier, int count) {

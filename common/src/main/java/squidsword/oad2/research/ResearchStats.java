@@ -294,7 +294,7 @@ final class ResearchStats {
         for (String stat : SignatureCollection.STATS) {
             lines.add(total(Component.translatable("research.oad2.collection." + stat), value, null, owned > 0, ResearchWidgets.MASTERED, null));
         }
-        return new Card(new ItemStack(Items.NETHER_STAR), null, Component.translatable("research.oad2.stats.collection", owned, SignatureCollection.SIGNATURES.size()), lines,
+        return new Card(new ItemStack(Items.NETHER_STAR), null, Component.translatable("research.oad2.stats.collection", owned, SignatureCollection.signatures().size()), lines,
                 SignatureCollection.details(research));
     }
 

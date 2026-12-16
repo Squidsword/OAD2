@@ -7,6 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
 
 import java.util.function.BiFunction;
 
@@ -16,12 +17,12 @@ public enum Oad2ToolType {
     PICKAXE("pickaxe", (material, properties) -> new PickaxeItem(material, properties.attributes(DiggerItem.createAttributes(material, 1.0F, -2.8F)))),
     AXE("axe", (material, properties) -> new AxeItem(material, properties.attributes(DiggerItem.createAttributes(material, 5.0F, -3.0F)))),
     /** Hoes have no damage of their own, so they keep only Netherite's +1. */
-    HOE("hoe", (material, properties) -> new HoeItem(material, properties.attributes(DiggerItem.createAttributes(material, 1 - material.attackDamageBonus(), 0.0F))));
+    HOE("hoe", (material, properties) -> new HoeItem(material, properties.attributes(DiggerItem.createAttributes(material, 1 - material.getAttackDamageBonus(), 0.0F))));
 
     private final String id;
-    private final BiFunction<ToolMaterial, Item.Properties, Item> factory;
+    private final BiFunction<Tier, Item.Properties, Item> factory;
 
-    Oad2ToolType(String id, BiFunction<ToolMaterial, Item.Properties, Item> factory) {
+    Oad2ToolType(String id, BiFunction<Tier, Item.Properties, Item> factory) {
         this.id = id;
         this.factory = factory;
     }
@@ -30,7 +31,7 @@ public enum Oad2ToolType {
         return id;
     }
 
-    public Item create(ToolMaterial material, Item.Properties properties) {
+    public Item create(Tier material, Item.Properties properties) {
         return factory.apply(material, properties);
     }
 }

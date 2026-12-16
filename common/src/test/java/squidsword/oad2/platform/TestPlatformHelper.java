@@ -8,13 +8,15 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import squidsword.oad2.platform.services.IPlatformHelper;
 import squidsword.oad2.research.ResearchData;
 
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 
-/** Stands in for the loader in unit tests. Every player shares one {@link #research}, which tests set directly. */
+/** Stands in for the loader in unit tests. Every player shares one {@link #research}, which tests set directly, as is {@link #configFile}. */
 public class TestPlatformHelper implements IPlatformHelper {
 
     public static ResearchData research = ResearchData.EMPTY;
+    public static Path configFile;
 
     @Override
     public String getPlatformName() {
@@ -89,5 +91,10 @@ public class TestPlatformHelper implements IPlatformHelper {
 
     @Override
     public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
+    }
+
+    @Override
+    public Path configFile() {
+        return configFile;
     }
 }

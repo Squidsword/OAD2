@@ -1,5 +1,6 @@
 package squidsword.oad2.platform;
 
+import net.neoforged.fml.config.ModConfigs;
 import squidsword.oad2.Constants;
 import net.neoforged.fml.ModList;
 import squidsword.oad2.platform.services.IPlatformHelper;
@@ -14,6 +15,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Set;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -149,5 +151,10 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public void setAirDiscarded(LevelChunk chunk, Set<Long> positions) {
         chunk.setData(AIR_DISCARDED, Set.copyOf(positions));
         chunk.setUnsaved(true);
+    }
+
+    @Override
+    public Path configFile() {
+        return ModConfigs.getModConfigs(Constants.MOD_ID).getFirst().getFullPath();
     }
 }
