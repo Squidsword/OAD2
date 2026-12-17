@@ -39,7 +39,7 @@ import squidsword.oad2.config.Oad2Config;
  * Invisible copies of diamond veins that show as OAD2 ore, whole, once any part is exposed near a player.
  *
  * <p>Veins are never stored. Each chunk's veins are a pure function of the world seed and chunk position, so old chunks work with no
- * retrogen. Chunks only save which vein blocks vanilla's air discard dropped or players mined. A vein block is ore only while it touches air or fluid and a player is within {@link Oad2Config#SHOW_RADIUS}. Once nobody is within
+ * retrogen. Chunks only save which vein blocks vanilla's air discard dropped or players mined. A vein block is ore only while it touches air or fluid (or always, with {@link Oad2Config#SHOW_BURIED}) and a player is within {@link Oad2Config#SHOW_RADIUS}. Once nobody is within
  * {@link Oad2Config#HIDE_RADIUS}, it reverts to stone or deepslate. Mining it while shown is the only way to keep it.
  */
 public final class OreVeins {
@@ -179,7 +179,7 @@ public final class OreVeins {
                     && isBase(level.getBlockState(pos)) && isExposed(level, pos) && !isAirDiscarded(level, pos));
             boolean nearlyExposed = !exposed && shown.shape().stream().anyMatch(pos -> level.isLoaded(pos)
                     && isBase(level.getBlockState(pos)) && isNearlyExposed(level, pos));
-            if (shown.blocks().isEmpty() && !exposed && !nearlyExposed) {
+            if (shown.blocks().isEmpty() && !exposed && !nearlyExposed && !Oad2Config.SHOW_BURIED.get()) {
                 continue;
             }
             boolean revealed = false;

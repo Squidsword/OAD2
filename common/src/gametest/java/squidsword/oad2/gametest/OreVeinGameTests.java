@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import squidsword.oad2.config.Oad2Config;
 
 /** Vein GameTests that need a live level. They run far from the other tests, where no one else's research can reach. */
@@ -89,11 +90,7 @@ public final class OreVeinGameTests {
         level.setBlockAndUpdate(origin.relative(open), Blocks.AIR.defaultBlockState());
 
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ResearchData research = ResearchData.EMPTY;
-        for (Oad2Tier tier : Oad2Tier.values()) {
-            research = research.discover(tier).withMined(tier, Oad2Config.MINED_CAP.get());
-        }
-        Services.PLATFORM.setResearch(player, research);
+        Services.PLATFORM.setResearch(player, fullResearch());
         player.moveTo(Vec3.atBottomCenterOf(vein.max().above(2)));
 
         helper.runAfterDelay(45, () -> {
@@ -106,6 +103,44 @@ public final class OreVeinGameTests {
             level.setChunkForced(vein.chunk().x, vein.chunk().z, false);
             helper.succeed();
         });
+    }
+
+    /** A vein sealed in stone stays stone, until {@link Oad2Config#SHOW_BURIED} shows it anyway. */
+    @SuppressWarnings({"removal", "unchecked"})
+    public static void showBuriedShowsSealedVeins(GameTestHelper helper) {
+        ModConfigSpec.ConfigValue<Boolean> showBuried = (ModConfigSpec.ConfigValue<Boolean>) Oad2Config.SPEC.getValues().get("veins.show_buried");
+        ServerLevel level = helper.getLevel();
+        Candidate vein = buriedVein(level, new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(0, 0, FAR)));
+        level.setChunkForced(vein.chunk().x, vein.chunk().z, true);
+        BlockPos.betweenClosedStream(vein.min().offset(-1, -1, -1), vein.max().offset(1, 1, 1)).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+        BlockPos origin = vein.shape().getFirst();
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Services.PLATFORM.setResearch(player, fullResearch());
+        player.moveTo(Vec3.atBottomCenterOf(vein.max().above(2)));
+
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(level.getBlockState(origin).is(Blocks.STONE), "Sealed vein showed as " + level.getBlockState(origin));
+            showBuried.set(true);
+            helper.runAfterDelay(25, () -> {
+                try {
+                    helper.assertTrue(level.getBlockState(origin).is(Oad2Blocks.ORES.get(vein.tier())), "Sealed vein with show_buried became " + level.getBlockState(origin));
+                } finally {
+                    showBuried.set(false);
+                    player.connection.disconnect(Component.empty());
+                    level.setChunkForced(vein.chunk().x, vein.chunk().z, false);
+                }
+                helper.succeed();
+            });
+        });
+    }
+
+    private static ResearchData fullResearch() {
+        ResearchData research = ResearchData.EMPTY;
+        for (Oad2Tier tier : Oad2Tier.values()) {
+            research = research.discover(tier).withMined(tier, Oad2Config.MINED_CAP.get());
+        }
+        return research;
     }
 
     /** A buried vein with room around it inside one chunk, its box clear of every other vein. */

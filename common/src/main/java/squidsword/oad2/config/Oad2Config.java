@@ -48,6 +48,7 @@ public final class Oad2Config {
     public static final Setting<Integer> HIDE_RADIUS;
     public static final Setting<Integer> RESEARCH_RADIUS;
     public static final Setting<Integer> VEIN_UPDATE_TICKS;
+    public static final Setting<Boolean> SHOW_BURIED;
 
     public static final Setting<Integer> DISCOVER_PRICE;
     public static final Setting<List<? extends Integer>> OWN_GEM_PRICE_STEPS;
@@ -152,6 +153,8 @@ public final class Oad2Config {
         HIDE_RADIUS = define(builder.comment("Veins turn back to stone once no player is this close"), "hide_radius", 112, 1, 1024);
         RESEARCH_RADIUS = define(builder.comment("Players this close to a vein lend it their research"), "research_radius", 128, 1, 1024);
         VEIN_UPDATE_TICKS = define(builder.comment("Ticks between vein checks"), "update_ticks", 20, 1, 1200);
+        SHOW_BURIED = define(builder.comment("Show veins near players even while buried, so x-ray mods can find them. Off shows a vein only once it's uncovered"),
+                "show_buried", false);
         builder.pop();
 
         builder.comment("Research Table prices").push("research_table");
