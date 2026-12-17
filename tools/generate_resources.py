@@ -344,7 +344,7 @@ for i, t in enumerate(tiers):
         lang[f"block.oad2.{o}"] = title(o)
         w(f"data/oad2/loot_table/blocks/{o}.json", {"type": "minecraft:block", "pools": [{"entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "conditions": [{"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}], "name": f"oad2:{o}"},
-            {"type": "minecraft:item", "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}], "name": f"oad2:{t}"}]}], "rolls": 1}],
+            {"type": "minecraft:item", "functions": [{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"function": "minecraft:explosion_decay"}], "name": f"oad2:{t}"}]}], "rolls": 1}],
             "random_sequence": f"oad2:blocks/{o}"})
     b = f"{t}_block"
     w(f"assets/oad2/blockstates/{b}.json", {"variants": {"": {"model": f"oad2:block/{b}"}}})

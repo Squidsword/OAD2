@@ -90,6 +90,7 @@ public final class Oad2GameTests {
             Map.entry("marksman", ResearchGameTests::marksmanDrawsFaster),
             Map.entry("molten_stride", ResearchGameTests::moltenStrideSwimsLava),
             Map.entry("pink_sapphire_ore", ResearchGameTests::pinkSapphireOreNeedsNetherite),
+            Map.entry("fortune_ore_drops", ResearchGameTests::fortuneMultipliesOreDrops),
             Map.entry("molten_edge_flame", ResearchGameTests::moltenEdgeQuickensFlame),
             Map.entry("molten_crown", ResearchGameTests::moltenCrownBreaksFallingBlocks),
             Map.entry("herder", ResearchGameTests::herderTemptsFromThriceAsFar),
