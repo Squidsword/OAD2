@@ -168,6 +168,7 @@ lang = {
     "research.oad2.description.kinship": "Befriend animals on your first try\nYou can no longer hurt your pets",
     "research.oad2.upgrade.symbiosis": "Symbiosis",
     "tooltip.oad2.symbiosis_active": "Symbiotically Linked",
+    "tooltip.oad2.symbiosis_seeking": "Seeking a Symbiont",
     "research.oad2.description.symbiosis": "Your best Mythril or better pickaxe and shovel inherit each other's properties",
     "research.oad2.details.symbiosis": "Hold either one to link them\nPickaxe blocks mine exactly like the linked pickaxe\nShovel blocks mine exactly like the linked shovel\nThe linked tool takes the durability",
     "research.oad2.upgrade.deepdelve": "Deepdelve",

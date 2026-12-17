@@ -121,6 +121,7 @@ import squidsword.oad2.research.MoltenEdge;
 import squidsword.oad2.research.Burrower;
 import squidsword.oad2.research.ResearchData;
 import squidsword.oad2.research.ResearchTableMenu;
+import squidsword.oad2.research.Symbiosis;
 import squidsword.oad2.research.Foresight;
 import squidsword.oad2.research.Quickfire;
 import squidsword.oad2.research.ResearchUpgrade;
@@ -945,8 +946,10 @@ public final class ResearchGameTests {
 
         Player miner = player(helper, symbiosis, EquipmentSlot.MAINHAND, shovel);
         helper.assertFalse(miner.hasCorrectToolForDrops(stone), "Shovel on stone without a pickaxe");
+        helper.assertTrue(Symbiosis.isSeeking(miner, miner.getMainHandItem()) && !Symbiosis.isLinked(miner, miner.getMainHandItem()), "Lone shovel seeks a pickaxe");
         miner.getInventory().add(new ItemStack(pickaxe));
         helper.assertTrue(miner.hasCorrectToolForDrops(stone), "Shovel harvests stone with a pickaxe");
+        helper.assertTrue(Symbiosis.isLinked(miner, miner.getMainHandItem()) && !Symbiosis.isSeeking(miner, miner.getMainHandItem()), "Shovel linked to the pickaxe");
         helper.assertValueEqual(miner.getDestroySpeed(stone), holdingPickaxe.getDestroySpeed(stone), "Shovel on stone at pickaxe speed");
 
         Player vanilla = player(helper, symbiosis, EquipmentSlot.MAINHAND, shovel);

@@ -93,6 +93,8 @@ public final class Oad2Tooltips {
             }
             if (Symbiosis.isLinked(player, stack)) {
                 lines.add(Component.literal(" ").append(Component.translatable("tooltip.oad2.symbiosis_active").withStyle(ChatFormatting.GREEN)));
+            } else if (Symbiosis.isSeeking(player, stack)) {
+                lines.add(Component.literal(" ").append(Component.translatable("tooltip.oad2.symbiosis_seeking").withStyle(ChatFormatting.YELLOW)));
             }
         }
     }

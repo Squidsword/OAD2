@@ -47,6 +47,15 @@ public final class Symbiosis {
 
     /** Whether this stack is one of the two linked tools, for its tooltip. */
     public static boolean isLinked(Player player, ItemStack stack) {
+        return candidate(player, stack) && !linked(player, ItemTags.PICKAXES).isEmpty() && !linked(player, ItemTags.SHOVELS).isEmpty();
+    }
+
+    /** Whether this stack would link, but its partner isn't carried yet. */
+    public static boolean isSeeking(Player player, ItemStack stack) {
+        return candidate(player, stack) && !isLinked(player, stack);
+    }
+
+    private static boolean candidate(Player player, ItemStack stack) {
         return Services.PLATFORM.getResearch(player).has(ResearchUpgrade.SYMBIOSIS, Oad2Tier.MYTHRIL) && !stack.isEmpty()
                 && (stack == linked(player, ItemTags.PICKAXES) || stack == linked(player, ItemTags.SHOVELS));
     }
