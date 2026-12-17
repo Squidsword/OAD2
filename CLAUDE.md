@@ -19,6 +19,7 @@ NeoForge works the same way with `:neoforge:runServer`, `neoforge/runs/server` a
 
 - Unit tests: `./gradlew --console=plain build`
 - Gametests: `./gradlew --console=plain -I docs/dev/gametest.init.gradle :neoforge:runGameTestServer`, then `:fabric:runGameTest` with the same init script. Without it, Fabric's task isn't found.
+- Join benchmark: `docs/dev/bench-join.sh` joins a fresh world as Dev, records vanilla's 10 second `/perf`, and prints tick times and OAD2's `oad2_*` profiler sections. The Fabric dev server must be stopped first.
 - Lang, recipes, tags and models come from `tools/generate_resources.py`. Edit it, then run `python3 tools/generate_resources.py .`. Never hand-edit `en_us.json`.
 
 `docs/` is gitignored, so the scripts above are local only.
