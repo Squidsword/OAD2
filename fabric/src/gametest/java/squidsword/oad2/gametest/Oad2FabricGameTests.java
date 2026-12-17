@@ -446,8 +446,8 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest(maxTicks = 100)
-    public void showBuried(GameTestHelper helper) {
-        OreVeinGameTests.showBuriedShowsSealedVeins(helper);
+    public void hideBuried(GameTestHelper helper) {
+        OreVeinGameTests.hideBuriedKeepsSealedVeinsStone(helper);
     }
 
     @GameTest
