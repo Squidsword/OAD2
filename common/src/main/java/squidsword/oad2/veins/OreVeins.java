@@ -7,6 +7,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -74,18 +76,23 @@ public final class OreVeins {
         if (level == null) {
             return;
         }
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("oad2_heal");
         while (!TO_HEAL.isEmpty()) {
             heal(level, TO_HEAL.poll());
         }
+        profiler.pop();
         if (++ticks % Oad2Config.VEIN_UPDATE_TICKS.get() != 0) {
             return;
         }
+        profiler.push("oad2_veins");
         for (ServerPlayer player : level.players()) {
             if (!player.isSpectator()) {
                 showNear(level, player);
             }
         }
         updateShown(level);
+        profiler.pop();
     }
 
     public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
@@ -174,16 +181,16 @@ public final class OreVeins {
                 continue;
             }
             // A vein shows all at once: once any block of it is exposed, or one dig away from it, every block appears, buried ones included.
-            boolean exposed = shown.shape().stream().anyMatch(pos -> level.isLoaded(pos)
+            boolean exposed = shown.shape().stream().anyMatch(pos -> isReady(level, pos)
                     && isBase(level.getBlockState(pos)) && isExposed(level, pos) && !isAirDiscarded(level, pos));
-            boolean nearlyExposed = !exposed && shown.shape().stream().anyMatch(pos -> level.isLoaded(pos)
+            boolean nearlyExposed = !exposed && shown.shape().stream().anyMatch(pos -> isReady(level, pos)
                     && isBase(level.getBlockState(pos)) && isNearlyExposed(level, pos));
             if (shown.blocks().isEmpty() && !exposed && !nearlyExposed && Oad2Config.HIDE_BURIED.get()) {
                 continue;
             }
             boolean revealed = false;
             for (BlockPos pos : shown.shape()) {
-                if (shown.blocks().containsKey(pos) || !level.isLoaded(pos)) {
+                if (shown.blocks().containsKey(pos) || !isReady(level, pos)) {
                     continue;
                 }
                 BlockState base = level.getBlockState(pos);
@@ -201,7 +208,7 @@ public final class OreVeins {
 
     private static void revert(ServerLevel level, Shown shown) {
         shown.blocks().forEach((pos, base) -> {
-            if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof Oad2OreBlock) {
+            if (isReady(level, pos) && level.getBlockState(pos).getBlock() instanceof Oad2OreBlock) {
                 level.setBlock(pos, base, Block.UPDATE_CLIENTS);
             }
         });
@@ -227,7 +234,7 @@ public final class OreVeins {
                 continue;
             }
             for (BlockPos pos : shape(vein.origin(), new XoroshiroRandomSource(vein.shapeSeed()))) {
-                if (!level.isLoaded(pos)) {
+                if (!isReady(level, pos)) {
                     continue;
                 }
                 BlockState state = level.getBlockState(pos);
@@ -321,6 +328,11 @@ public final class OreVeins {
 
     // Helpers
 
+    /** Whether this block's chunk is fully loaded. Unlike {@link Level#isLoaded}, never waits on a chunk that's still generating. */
+    private static boolean isReady(ServerLevel level, BlockPos pos) {
+        return level.isInValidBounds(pos) && level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
+    }
+
     private static boolean isBase(BlockState state) {
         return state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE);
     }
@@ -329,7 +341,7 @@ public final class OreVeins {
     private static boolean touchesAir(ServerLevel level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             BlockPos next = pos.relative(direction);
-            if (level.isLoaded(next) && level.getBlockState(next).isAir()) {
+            if (isReady(level, next) && level.getBlockState(next).isAir()) {
                 return true;
             }
         }
@@ -340,7 +352,7 @@ public final class OreVeins {
     private static boolean isNearlyExposed(ServerLevel level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             BlockPos next = pos.relative(direction);
-            if (level.isLoaded(next) && !level.getBlockState(next).isAir() && isExposed(level, next)) {
+            if (isReady(level, next) && !level.getBlockState(next).isAir() && isExposed(level, next)) {
                 return true;
             }
         }
@@ -350,7 +362,7 @@ public final class OreVeins {
     private static boolean isExposed(ServerLevel level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             BlockPos next = pos.relative(direction);
-            if (!level.isLoaded(next)) {
+            if (!isReady(level, next)) {
                 continue;
             }
             BlockState neighbor = level.getBlockState(next);
