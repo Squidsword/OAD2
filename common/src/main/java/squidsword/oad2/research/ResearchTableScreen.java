@@ -158,7 +158,10 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
             boolean hovered = ResearchWidgets.isInside(mouseX, mouseY, x, y, TAB_WIDTH, TAB_HEIGHT - 2);
             graphics.fill(x, y, x + TAB_WIDTH, y + TAB_HEIGHT, ResearchWidgets.PANEL_BORDER);
             graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, y + TAB_HEIGHT, hovered ? ResearchWidgets.CARD_HOVER : ResearchWidgets.LOCKED);
-            extractTabIcon(graphics, tabs.get(i), x + 5, y + 3);
+            // 1.21.1 draws items above later fills, so the raised selected tab can't cover its old icon
+            if (!tabs.get(i).equals(selectedTab())) {
+                extractTabIcon(graphics, tabs.get(i), x + 5, y + 3);
+            }
             if (hovered && tabs.get(i) == ResearchTab.TEASER) {
                 ResearchGui.tooltip(graphics, font, teaserLines(), Optional.empty(), mouseX, mouseY);
             } else if (hovered) {
@@ -171,13 +174,17 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
 
     /** The guide shows under the Discover tab it opened from. */
     private void extractSelectedTab(GuiGraphics graphics) {
-        ResearchTab selected = tab == ResearchTab.QUICKSTART ? ResearchTab.OVERVIEW : tab;
+        ResearchTab selected = selectedTab();
         int i = tabs().indexOf(selected);
         int x = tabX(i);
         int y = topPos - TAB_HEIGHT;
         graphics.fill(x, y, x + TAB_WIDTH, topPos, ResearchWidgets.PANEL_BORDER);
         graphics.fill(x + 1, y + 1, x + TAB_WIDTH - 1, topPos + 1, ResearchWidgets.PANEL);
         extractTabIcon(graphics, selected, x + 5, y + 3);
+    }
+
+    private ResearchTab selectedTab() {
+        return tab == ResearchTab.QUICKSTART ? ResearchTab.OVERVIEW : tab;
     }
 
     private void extractTabIcon(GuiGraphics graphics, ResearchTab tab, int x, int y) {
