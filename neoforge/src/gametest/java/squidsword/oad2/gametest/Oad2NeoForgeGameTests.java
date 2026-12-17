@@ -99,6 +99,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("marksman", ResearchGameTests::marksmanDrawsFaster),
             Map.entry("molten_stride", ResearchGameTests::moltenStrideSwimsLava),
             Map.entry("pink_sapphire_ore", ResearchGameTests::pinkSapphireOreNeedsNetherite),
+            Map.entry("fortune_ore_drops", ResearchGameTests::fortuneMultipliesOreDrops),
             Map.entry("second_wind", ResearchGameTests::secondWindSparesLungeHunger),
             Map.entry("molten_edge_flame", ResearchGameTests::moltenEdgeQuickensFlame),
             Map.entry("molten_crown", ResearchGameTests::moltenCrownBreaksFallingBlocks),

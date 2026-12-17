@@ -401,6 +401,11 @@ public class Oad2FabricGameTests {
     }
 
     @GameTest
+    public void fortuneOreDrops(GameTestHelper helper) {
+        ResearchGameTests.fortuneMultipliesOreDrops(helper);
+    }
+
+    @GameTest
     public void secondWind(GameTestHelper helper) {
         ResearchGameTests.secondWindSparesLungeHunger(helper);
     }

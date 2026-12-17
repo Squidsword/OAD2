@@ -1,5 +1,6 @@
 package squidsword.oad2.gametest;
 
+import com.google.common.collect.Iterables;
 import net.minecraft.world.level.block.TripWireBlock;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.advancements.AdvancementHolder;
@@ -1928,6 +1929,25 @@ public final class ResearchGameTests {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** Fortune III gives more than one gem from some of 50 ores of every tier. Without it, each ore drops exactly one. */
+    public static void fortuneMultipliesOreDrops(GameTestHelper helper) {
+        ItemStack fortune = new ItemStack(Items.NETHERITE_PICKAXE);
+        fortune.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 3);
+        for (Block ore : Iterables.concat(Oad2Blocks.ORES.values(), Oad2Blocks.DEEPSLATE_ORES.values())) {
+            int most = 0;
+            for (int i = 0; i < 50; i++) {
+                most = Math.max(most, gemsDropped(helper, ore, fortune));
+            }
+            helper.assertTrue(most > 1, ore + " never dropped more than one gem with Fortune III");
+            helper.assertValueEqual(gemsDropped(helper, ore, new ItemStack(Items.NETHERITE_PICKAXE)), 1, ore + " drops without Fortune");
+        }
+        helper.succeed();
+    }
+
+    private static int gemsDropped(GameTestHelper helper, Block ore, ItemStack tool) {
+        return Block.getDrops(ore.defaultBlockState(), helper.getLevel(), helper.absolutePos(BLOCK), null, null, tool).stream().mapToInt(ItemStack::getCount).sum();
     }
 
     /** Gravel falling onto a researched player in an Eternium helmet drops as an item; without research it lands on them as a block. */
