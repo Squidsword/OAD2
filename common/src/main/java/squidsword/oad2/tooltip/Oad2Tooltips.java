@@ -50,6 +50,9 @@ public final class Oad2Tooltips {
         }
         Oad2Tier tier = Oad2Items.TIERS.get(stack.getItem());
         if (tier == null) {
+            if (player != null) {
+                uniqueLines(stack, lines, Services.PLATFORM.getResearch(player));
+            }
             return;
         }
         lines.set(0, lines.get(0).copy().withStyle(style -> style.withBold(true)).withColor(tier.nameColor()));
@@ -87,15 +90,20 @@ public final class Oad2Tooltips {
                     }
                 }
             }
-            for (ResearchUpgrade upgrade : ResearchUpgrade.byTier()) {
-                if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
-                    lines.add(uniqueLine(upgrade));
-                }
-            }
+            uniqueLines(stack, lines, research);
             if (Symbiosis.isLinked(player, stack)) {
                 lines.add(Component.literal(" ").append(Component.translatable("tooltip.oad2.symbiosis_active").withStyle(ChatFormatting.GREEN)));
             } else if (Symbiosis.isSeeking(player, stack)) {
                 lines.add(Component.literal(" ").append(Component.translatable("tooltip.oad2.symbiosis_seeking").withStyle(ChatFormatting.YELLOW)));
+            }
+        }
+    }
+
+    /** Signatures show on any gear they work through, vanilla bows and crossbows included. */
+    private static void uniqueLines(ItemStack stack, List<Component> lines, ResearchData research) {
+        for (ResearchUpgrade upgrade : ResearchUpgrade.byTier()) {
+            if (upgrade.meetsGear(stack) && hasUnique(research, upgrade)) {
+                lines.add(uniqueLine(upgrade));
             }
         }
     }
