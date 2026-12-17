@@ -514,6 +514,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
         ResearchGui.clear();
         if (!tutorial.isShowing()) {
             super.render(graphics, mouseX, mouseY, partialTick);
+            renderTooltip(graphics, mouseX, mouseY);
             ResearchGui.flush();
             return;
         }

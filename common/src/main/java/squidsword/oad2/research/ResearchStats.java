@@ -211,12 +211,12 @@ final class ResearchStats {
         List<StatTally.Row> rows = new ArrayList<>();
         double total = base(stat, stack);
         if (!stat.percent()) {
-            Component label = stat.fromPlayer() ? Component.translatable("research.oad2.stats.base") : Oad2Tooltips.itemIcon(stack.getItem());
-            rows.add(new StatTally.Row(label, Component.literal(Oad2Tooltips.amount(total, false)).withColor(ResearchWidgets.TEXT_DIM)));
+            Component amount = Component.literal(Oad2Tooltips.amount(total, false)).withColor(ResearchWidgets.TEXT_DIM);
+            rows.add(stat.fromPlayer() ? new StatTally.Row(Component.translatable("research.oad2.stats.base"), amount) : new StatTally.Row(stack.getItem(), 0xFFFFFF, amount));
         }
         double enchanted = enchanted(stat, stack);
         if (enchanted > 0) {
-            rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(Items.ENCHANTED_BOOK), Component.literal(Oad2Tooltips.amount(enchanted, false)).withColor(ResearchWidgets.TEXT_DIM)));
+            rows.add(new StatTally.Row(Items.ENCHANTED_BOOK, 0xFFFFFF, Component.literal(Oad2Tooltips.amount(enchanted, false)).withColor(ResearchWidgets.TEXT_DIM)));
             total += enchanted;
         }
         boolean contributes = false;
@@ -225,7 +225,7 @@ final class ResearchStats {
             if (level > 0) {
                 double amount = stat.effect().step() * level * research.singularityMultiplier(stat.upgrade);
                 boolean active = upTo != null && step.ordinal() <= upTo.ordinal();
-                rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(Oad2Items.MATERIALS.get(step)).copy().withColor(active ? 0xFFFFFF : INACTIVE),
+                rows.add(new StatTally.Row(Oad2Items.MATERIALS.get(step), active ? 0xFFFFFF : INACTIVE,
                         Component.literal(Oad2Tooltips.amount(amount, stat.percent())).withColor(active ? step.researchColor() : INACTIVE)));
                 total += active ? amount : 0;
                 contributes |= active;
@@ -239,7 +239,7 @@ final class ResearchStats {
         if (multiplier > 1) {
             rows.add(StatTally.Row.RULE);
             rows.add(new StatTally.Row(Component.empty(), Component.literal(Oad2Tooltips.amount(total, true)).withColor(ResearchWidgets.TEXT_DIM)));
-            rows.add(new StatTally.Row(Oad2Tooltips.itemIcon(Items.NETHER_STAR),
+            rows.add(new StatTally.Row(Items.NETHER_STAR, 0xFFFFFF,
                     Component.literal("×" + Oad2Tooltips.amount(multiplier, false)).withColor(ResearchWidgets.MASTERED)));
             total = ((1 + total / 100) * multiplier - 1) * 100;
         }

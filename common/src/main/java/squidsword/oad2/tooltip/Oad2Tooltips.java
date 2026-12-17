@@ -136,15 +136,7 @@ public final class Oad2Tooltips {
         Item sprite = Oad2Items.previousPickaxe(tier);
         int color = tier.previous().map(Oad2Tier::nameColor).orElse(NETHERITE_COLOR);
         Component pickaxe = Component.translatable(sprite.getDescriptionId()).withColor(color);
-        return Component.translatable("tooltip.oad2.requires").withColor(LABEL_GRAY)
-                .append(itemIcon(sprite))
-                .append(" ")
-                .append(pickaxe);
-    }
-
-    /** 1.21.1 text can't show sprites, so items go unpictured. */
-    public static Component itemIcon(Item item) {
-        return Component.empty();
+        return Component.translatable("tooltip.oad2.requires").withColor(LABEL_GRAY).append(pickaxe);
     }
 
     /** A stat amount the way vanilla's attribute lines print it, with a % for percent stats. */
