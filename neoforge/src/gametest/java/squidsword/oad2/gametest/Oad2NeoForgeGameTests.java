@@ -108,6 +108,7 @@ public class Oad2NeoForgeGameTests {
             Map.entry("template_bases", ResearchGameTests::previousTemplatesUpgradeIntoTheNextOne),
             Map.entry("vein_sizes", OreVeinGameTests::veinSizesSpreadUpToTheResearchedMax),
             Map.entry("air_discard", OreVeinGameTests::airDiscardLeavesExposedBlocksStone),
+            Map.entry("show_buried", OreVeinGameTests::showBuriedShowsSealedVeins),
             Map.entry("disabled_upgrade", ResearchGameTests::aDisabledUpgradeCantBeBoughtAndDoesNothing),
             Map.entry("tier_stats", ResearchGameTests::tierStatsReachCombat));
 

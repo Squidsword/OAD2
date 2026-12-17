@@ -445,6 +445,11 @@ public class Oad2FabricGameTests {
         OreVeinGameTests.airDiscardLeavesExposedBlocksStone(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void showBuried(GameTestHelper helper) {
+        OreVeinGameTests.showBuriedShowsSealedVeins(helper);
+    }
+
     @GameTest
     public void disabledUpgrade(GameTestHelper helper) {
         ResearchGameTests.aDisabledUpgradeCantBeBoughtAndDoesNothing(helper);
