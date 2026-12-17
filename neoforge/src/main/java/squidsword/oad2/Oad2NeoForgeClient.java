@@ -11,6 +11,10 @@ import squidsword.oad2.compat.DetailArmorBarCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import squidsword.oad2.research.Marksman;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -37,6 +41,8 @@ public class Oad2NeoForgeClient {
         if (Services.PLATFORM.isModLoaded(DetailArmorBarCompat.MOD_ID)) {
             eventBus.addListener(FMLClientSetupEvent.class, event -> DetailArmorBarCompat.register());
         }
+        eventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() ->
+                ItemProperties.register(Items.BOW, ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) -> Marksman.pull(stack, entity))));
         eventBus.addListener(RegisterMenuScreensEvent.class, event -> event.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new));
         eventBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> event.registerBlockEntityRenderer(Oad2BlockEntities.RESEARCH_TABLE, ResearchTableRenderer::new));
         eventBus.addListener(RegisterKeyMappingsEvent.class, event -> {

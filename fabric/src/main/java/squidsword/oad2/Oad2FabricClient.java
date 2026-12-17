@@ -16,6 +16,10 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import squidsword.oad2.research.Marksman;
 import net.minecraft.client.gui.screens.MenuScreens;
 import squidsword.oad2.registry.Oad2BlockEntities;
 import squidsword.oad2.registry.Oad2Menus;
@@ -34,6 +38,7 @@ public class Oad2FabricClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> ConfigEvents.applyGear(null));
         ConfigScreenFactoryRegistry.INSTANCE.register(Constants.MOD_ID, ConfigurationScreen::new);
         MenuScreens.register(Oad2Menus.RESEARCH_TABLE, ResearchTableScreen::new);
+        ItemProperties.register(Items.BOW, ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) -> Marksman.pull(stack, entity));
         BlockEntityRendererRegistry.register(Oad2BlockEntities.RESEARCH_TABLE, ResearchTableRenderer::new);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> Oad2Tooltips.modify(stack, lines, Minecraft.getInstance().player));
         KeyMapping researchKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(ResearchKey.NAME, ResearchKey.DEFAULT, ResearchKey.CATEGORY));
