@@ -1,5 +1,6 @@
 package squidsword.oad2.tooltip;
 
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -165,6 +166,17 @@ public final class Oad2Tooltips {
             return List.of(ResearchUpgrade.CROP_HARVEST);
         }
         return List.of();
+    }
+
+    /** A stat vanilla gear never shows, like mining efficiency or step height: a research-style line, with Mining Efficiency read as Efficiency. */
+    public static Consumer<Component> researched(Consumer<Component> lines) {
+        return line -> lines.accept(Component.literal(" \u2726 ").append(trimmed(line)));
+    }
+
+    /** Vanilla indents base-value lines with a leading space; the research mark replaces it. */
+    private static Component trimmed(Component line) {
+        return line.getContents() instanceof PlainTextContents.LiteralContents literal && literal.text().equals(" ") && !line.getSiblings().isEmpty()
+                ? line.getSiblings().getFirst().copy().withStyle(line.getStyle()) : line;
     }
 
     private static Component researchLine(ResearchUpgrade.Effect effect, double value, Oad2Tier tier) {

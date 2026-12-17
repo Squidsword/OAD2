@@ -1,5 +1,8 @@
 package squidsword.oad2.mixin;
 
+import squidsword.oad2.tooltip.Oad2Tooltips;
+import net.minecraft.ChatFormatting;
+import java.util.function.Consumer;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -80,6 +83,19 @@ public abstract class ItemStackMixin {
         original.call(stack, group, consumer);
         if (remainingRef.get() != null) {
             remainingRef.get().forEach((attribute, amount) -> consumer.accept(attribute, new AttributeModifier(Constants.id("bonus"), amount, AttributeModifier.Operation.ADD_VALUE)));
+        }
+    }
+
+    /** Research-only lines, added below as oad2:bonus modifiers, carry the research mark, and Mining Efficiency reads as Efficiency. */
+    @WrapMethod(method = "addModifierTooltip")
+    private void oad2$markResearched(Consumer<Component> lines, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier, Operation<Void> original) {
+        if (!modifier.id().equals(Constants.id("bonus"))) {
+            original.call(lines, player, attribute, modifier);
+        } else if (attribute.is(Attributes.MINING_EFFICIENCY)) {
+            Oad2Tooltips.researched(lines).accept(Component.translatable("attribute.modifier.plus.0", ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(modifier.amount()),
+                    Component.translatable("research.oad2.effect.excavation_efficiency")).withStyle(ChatFormatting.BLUE));
+        } else {
+            original.call(Oad2Tooltips.researched(lines), player, attribute, modifier);
         }
     }
 
