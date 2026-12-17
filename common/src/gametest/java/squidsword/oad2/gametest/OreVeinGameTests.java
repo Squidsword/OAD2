@@ -105,7 +105,7 @@ public final class OreVeinGameTests {
         });
     }
 
-    /** A vein sealed in stone stays stone, until {@link Oad2Config#SHOW_BURIED} shows it anyway. */
+    /** A vein sealed in stone stays stone with {@link Oad2Config#SHOW_BURIED} off, and shows anyway with it on. */
     @SuppressWarnings({"removal", "unchecked"})
     public static void showBuriedShowsSealedVeins(GameTestHelper helper) {
         ModConfigSpec.ConfigValue<Boolean> showBuried = (ModConfigSpec.ConfigValue<Boolean>) Oad2Config.SPEC.getValues().get("veins.show_buried");
@@ -114,6 +114,7 @@ public final class OreVeinGameTests {
         level.setChunkForced(vein.chunk().x(), vein.chunk().z(), true);
         BlockPos.betweenClosedStream(vein.min().offset(-1, -1, -1), vein.max().offset(1, 1, 1)).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
         BlockPos origin = vein.shape().getFirst();
+        showBuried.set(false);
 
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Services.PLATFORM.setResearch(player, fullResearch());
@@ -126,7 +127,7 @@ public final class OreVeinGameTests {
                 try {
                     helper.assertTrue(level.getBlockState(origin).is(Oad2Blocks.ORES.get(vein.tier())), "Sealed vein with show_buried became " + level.getBlockState(origin));
                 } finally {
-                    showBuried.set(false);
+                    showBuried.set(true);
                     player.connection.disconnect(Component.empty());
                     level.setChunkForced(vein.chunk().x(), vein.chunk().z(), false);
                 }
